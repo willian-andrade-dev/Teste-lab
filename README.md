@@ -1,3 +1,71 @@
+# Ajuste v0.26 — entrada compacta e placas por país
+
+Atualização para Brasil e Colômbia, a partir de 7dcc818 (v0.25).
+
+## Atualização no Apps Script
+
+Substitua **Index.html, Estilos.html, ColombiaUI.html, Chegada.gs, Colombia.gs e Patio.gs**, salve e publique **Deploy → Manage deployments → Edit → Version → New version → Deploy** no projeto que atende ao aplicativo. Confira **teste 0.26** no rodapé. Nenhuma preparação ou migração de planilha precisa ser executada nesta atualização. Não há novo cabeçalho, aba, propriedade, escopo ou arquivo de imagem.
+
+## Entrada no mesmo padrão compacto da saída
+
+Entrada e saída agora reutilizam um único componente de cartão:
+
+1. **Nome do motorista · placa do veículo**.
+2. **Empresa · tempo** — espera desde a chegada na entrada; permanência desde a entrada física na saída.
+
+O cartão inteiro abre a conferência. Todas as placas, documento, finalidade, dados de chegada e observações ficam no formulário. O acesso às informações/foto de transferência está dentro dessa conferência; uma resposta atrasada de outro registro não abre sobre o motorista atual.
+
+O painel permanente de aprovações mantém motivos e responsáveis. A fila de entrada não duplica veículos que aguardam autorização. Uma avaliação já aprovada é sinalizada no cartão e ainda exige confirmação de entrada física. Registros não confirmados continuam desabilitados e identificados. Tempos avançam localmente, sem RPC por cronômetro.
+
+## Validação de placa colombiana
+
+A regra anterior aceitava **5 a 10 caracteres alfanuméricos**, inclusive sequências apenas numéricas. Era um filtro genérico, não uma descrição fiel do padrão colombiano. Para novos cadastros, o sistema agora valida os seguintes grupos comuns:
+
+| Grupo | Exemplos normalizados aceitos |
+|---|---|
+| Automóveis/caminhões | ABC123 |
+| Motocicletas | ABC12D e a série ABC12 |
+| Remolques/semirremolques | R12345; também S12345 conforme o prefixo aceito no manual do INVIAS |
+
+Espaços e hífens são removidos e letras normalizadas para maiúsculas. Sequências como 123456, A1B2C3 ou ABC1234567 não são aceitas em um novo cadastro. A regra brasileira permanece aceitando ABC-1234/ABC1234 e ABC1D23.
+
+Isso é **validação de formato**, não consulta de existência ou situação no RUNT. Não prova que o veículo está registrado, nem substitui conferir o documento físico ou identificar o tipo de veículo. Séries especiais, diplomáticas e estrangeiras não são inferidas desses grupos comuns: exigem mapeamento próprio antes de serem habilitadas para novos cadastros. Não foi afirmado que a expressão contempla todas as categorias de placas colombianas.
+
+### Fontes oficiais consultadas em 30/11/2026
+
+- Ministerio de Transporte, conceito de 08/08/2025, radicado 20251341014701: três letras/três dígitos para veículos; séries de motocicletas com três letras/dois dígitos e uma letra final, além da série de cinco caracteres. https://mintransporte.gov.co/info/mintransporte/media/anexos/JIoSctnJ.pdf
+- RNDC, dicionário de veículos do manual Web Service v3: rígidos/tractocamiones com três letras/três números e remolques com R seguido de cinco números. https://rndc.mintransporte.gov.co/LinkClick.aspx?fileticket=024lc_Rpl0k%3D&language=es-MX&tabid=204
+- INVIAS, manual de solicitantes: registro de remolque/semirremolque com seis caracteres e prefixo R ou S. Essa referência amplia o prefixo em relação ao manual RNDC citado, que descreve R. https://tramites.invias.gov.co/Publica/formato/Manual_Solicitantes.pdf
+
+## Mensagens do país ativo
+
+O erro de placa no Brasil só apresenta os exemplos brasileiros. O erro da Colômbia só apresenta os exemplos colombianos. Isso se aplica à mensagem junto ao campo e às mensagens de erro retornadas pelo servidor, em português, espanhol e inglês. A escolha é feita pelo país ativo da operação; a autorização e a planilha continuam derivadas do contexto do servidor.
+
+## Histórico, fila e idempotência
+
+Registros existentes não são alterados nem apagados. Consultas ao histórico continuam aceitando a normalização antiga para encontrar placas gravadas anteriormente. Reenvios de chegadas, comandos de pré-cadastro e inclusões de estoque **já confirmados** usam a regra de normalização anterior para comparar a solicitação original; continuam exigindo o mesmo hash, autor, unidade e país. O navegador não escolhe essa exceção.
+
+Um pedido antigo ainda não confirmado, contendo uma placa fora dos grupos agora suportados, permanece na fila com erro para correção/cancelamento pelo fluxo existente; não é descartado nem alterado automaticamente. Novos cadastros e pré-cadastros são validados na tela e no servidor.
+
+## Testes
+
+**324 testes Node passaram**, com Google/Drive/Sheets e DOM simulados: 25 acesso, 33 chegada, 47 operação, 14 sessão, 109 interface, 49 gravação incremental, 30 Colômbia, 13 fila e 4 medições.
+
+Novos cenários: entrada com duas linhas, tempo correto de espera, abertura de todos os dados, aprovação/pendência sem entrada automática, transferência dentro da conferência e resposta atrasada, mensagens exclusivas por país nos três idiomas, formatos colombianos comuns e rejeição de sequências arbitrárias, pré-cadastro antes da fila e reenvio/histórico de registros legados sem modificar o conteúdo.
+
+Execute: `for f in testes/*.cjs; do node "$f" || exit 1; done`.
+
+Não houve renderização em navegador real, uso de tablet físico, acesso às planilhas/Drive/Apps Script reais ou consulta ao RUNT. A limitação de navegador do ambiente de teste permanece; estes testes não constituem homologação operacional ou verificação legal de um veículo.
+
+## Conferência operacional
+
+1. Em BR e CO, abra Entrada: duas linhas por veículo, com espera desde a chegada. Toque e confira documento, todas as placas e os dados. Uma transferência deve manter o botão de consultar as informações dentro do formulário.
+2. Confira registro aprovado e pendente: o primeiro ainda precisa confirmar entrada; o segundo não permite avançar enquanto não confirmado. Motivos de aprovação continuam no painel.
+3. No Brasil, erre uma placa: deve aparecer apenas ABC-1234/ABC1D23. Na Colômbia, teste ABC123, R12345 e erro 123456; a mensagem não deve mencionar o modelo brasileiro. Repita em PT/ES/EN.
+4. Confira no tablet nomes/empresas longos, toque no cartão, os temas e a legibilidade da informação completa no formulário. Confirme os exemplos reais com a operação antes de habilitar tipos especiais ou estrangeiros.
+
+---
+
 # Ajuste v0.25 — avaliação em segundo plano e saída conforme a carga
 
 Atualização para **Brasil e Colômbia**, a partir de 0419bcb (v0.24).

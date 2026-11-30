@@ -26,9 +26,8 @@ function adicionarCarretaPatioBackend(d){
   if(!['GERENTE','ADMINISTRADOR'].includes(c.usuario.Perfil))falhar_('ACESSO_NEGADO');
   const key=textoChegada_(d.solicitacao,'solicitacao',80,true);
   if(!/^[a-zA-Z0-9-]{16,80}$/.test(key))falhar_('REQUISICAO_INVALIDA');
-  const dados={placa:placaChegada_(d.placa,c.pais.Pais,true),motivo:textoChegada_(d.motivo,'motivo',500,true)};
-  const ss=planilhaPais_(c),rows=rowsChegadas_(ss).rows,eventos=eventosV3_(ss),hash=hashV3_({acao:'PATIO_ADICIONAR',dados});
-  const anterior=eventos.find(e=>e[1]===key);
+  const ss=planilhaPais_(c),rows=rowsChegadas_(ss).rows,eventos=eventosV3_(ss),anterior=eventos.find(e=>e[1]===key);
+  const dados={placa:placaChegada_(d.placa,c.pais.Pais,true,!!anterior),motivo:textoChegada_(d.motivo,'motivo',500,true)},hash=hashV3_({acao:'PATIO_ADICIONAR',dados});
   if(anterior){
    if(anterior[6]!=='PATIO_ADICIONAR'||anterior[2]!==hash||anterior[4]!==r.unidade.Codigo||anterior[5]!==c.pais.Pais||anterior[8]!==c.email)falhar_('SOLICITACAO_CONFLITANTE');
   }else{

@@ -85,10 +85,10 @@ function documentoChegada_(v,pais) {
   }else if(!/^[A-Z0-9]{4,24}$/.test(s))falhar_('DOCUMENTO_INVALIDO');
   return s;
 }
-function placaChegada_(v,pais,required) {
+function placaChegada_(v,pais,required,legada=false) {
   const s=textoChegada_(v,'placa',12,required).replace(/[\s-]/g,'').toUpperCase();
   if(!s)return '';
-  const pattern=pais==='BR'?/^[A-Z]{3}(?:\d{4}|\d[A-Z]\d{2})$/:/^[A-Z0-9]{5,10}$/;
+  const pattern=pais==='BR'?/^[A-Z]{3}(?:\d{4}|\d[A-Z]\d{2})$/:(legada?/^[A-Z0-9]{5,10}$/:/^(?:[A-Z]{3}\d{3}|[A-Z]{3}\d{2}[A-Z]?|[RS]\d{5})$/);
   if(!pattern.test(s))falhar_('PLACA_INVALIDA');return s;
 }
 function containerChegada_(v) {
@@ -98,7 +98,7 @@ function containerChegada_(v) {
   let total=0;for(let i=0;i<10;i++)total+=(i<4?letras[s[i]]:Number(s[i]))*Math.pow(2,i);
   if((total%11)%10!==Number(s[10]))falhar_('CONTAINER_INVALIDO');return s;
 }
-function validarChegada_(d,c,ss) {
+function validarChegada_(d,c,ss,placasLegadas=false) {
   if(!d||typeof d!=='object'||Array.isArray(d))falhar_('REQUISICAO_INVALIDA');
   const pais=c.pais.Pais,fin=textoChegada_(d.finalidade,'finalidade',32,true);
   const campos=FINALIDADES_[pais]&&FINALIDADES_[pais][fin];if(!campos)falhar_('FINALIDADE_INVALIDA');
@@ -107,7 +107,7 @@ function validarChegada_(d,c,ss) {
   out.motorista=textoChegada_(d.motorista,'motorista',160,true);
   out.telefone=textoChegada_(d.telefone,'telefone',30,pais==='CO');
   if(out.telefone&&!/^\+?[\d\s().-]{7,30}$/.test(out.telefone))falhar_('CAMPO_INVALIDO:telefone');
-  out.placa1=placaChegada_(d.placa1,pais,true);out.placa2=placaChegada_(d.placa2,pais,false);out.placa3=pais==='BR'?placaChegada_(d.placa3,pais,false):'';
+  out.placa1=placaChegada_(d.placa1,pais,true,placasLegadas);out.placa2=placaChegada_(d.placa2,pais,false,placasLegadas);out.placa3=pais==='BR'?placaChegada_(d.placa3,pais,false):'';
   const placas=[out.placa1,out.placa2,out.placa3].filter(Boolean);if(new Set(placas).size!==placas.length)falhar_('PLACAS_DUPLICADAS');
   out.empresa=textoChegada_(d.empresa,'empresa',160,true);
   if(!req('empresaOutra')&&!catalogo_(ss,'Transportadoras_v2').some(t=>t.nome===out.empresa))falhar_('TRANSPORTADORA_INVALIDA');
@@ -152,11 +152,12 @@ function registrarChegadaCore_(dados,med) {
     const key=textoChegada_(dados.solicitacao,'solicitacao',80,true);
     if(!/^[a-zA-Z0-9-]{16,80}$/.test(key))falhar_('REQUISICAO_INVALIDA');
     conferirNaoCancelada_(ss,key,c,r.unidade.Codigo,'CHEGADA');
-    const novo=validarChegada_(dados,c,ss),table=rowsChegadas_(ss);
+    const table=rowsChegadas_(ss),repetida=table.rows.find(row=>row[1]===key);
+    // Reenvio já confirmado usa a regra original; autor, escopo e hash ainda precisam coincidir.
+    const novo=validarChegada_(dados,c,ss,!!repetida);
     if(dados.fotoLacre)falhar_('FOTO_NAO_APLICAVEL_CHEGADA');
     validarCadastroMotoristas_(ss);
     const hash=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(Object.assign({},novo,{fotoLacre:validarFotoLacre_(dados.fotoLacre)})),Utilities.Charset.UTF_8));
-    const repetida=table.rows.find(row=>row[1]===key);
     if(repetida){
       if(repetida[3]!==c.pais.Pais||repetida[4]!==r.unidade.Codigo||repetida[10]!==c.email||repetida[2]!==hash)falhar_('SOLICITACAO_CONFLITANTE');
       med.marcar('validacao_leitura');med.gravacaoIniciada=true;
@@ -190,7 +191,7 @@ function listarChegadasBackend(codigo) {
 function buscarHistoricoChegadaBackend(codigo,filtro) {
   const r=contextoUnidade_(codigo),pais=r.contexto.pais.Pais;
   const documento=filtro&&filtro.documento?documentoChegada_(filtro.documento,pais):'';
-  const placa=filtro&&filtro.placa?placaChegada_(filtro.placa,pais,true):'';
+  const placa=filtro&&filtro.placa?placaChegada_(filtro.placa,pais,true,true):'';
   if(!documento&&!placa)falhar_('FILTRO_OBRIGATORIO');
   const ss=planilhaPais_(r.contexto),eventos=eventosV3_(ss);
   return rowsChegadas_(ss).rows.filter(row=>row[3]===pais&&row[4]===r.unidade.Codigo&&

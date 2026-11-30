@@ -1,13 +1,13 @@
-Colgate v0.25 — 311 testes Node simulados aprovados.
-25 acesso; 33 chegada; 47 operação; 14 sessão; 100 frontend; 49 gravação; 26 Colômbia; 13 fila; 4 medições.
-Baseline v0.24: 296 testes Node aprovados antes das alterações.
-RETER usa fila persistente e fecha modal após salvar localmente; erro local conserva formulário.
-Causas de pneus/interior no Brasil, múltipla seleção/Outro e validação no servidor, versão BR-2.
-Aprovações antigas e reenvios legados preservados; CO-2 permanece colombiano.
-Pergunta sobre carga independe de carretas; itens de carga/lacre ocultos quando Não.
-Saídas SAIDA-2 não aceitam NA como resposta de carga; itens ocultos usam NA e não Conforme.
-Carro sem carreta com carga validado, incluindo documentos e foto de lacre exigidos.
-Logo corporativo oficial incorporado nos temas claro e escuro, sem chamada externa em execução.
-Não houve Apps Script/Google/Drive/Sheets real, tablet físico ou teste real de concorrência/carga.
-Renderização real indisponível: download do navegador de testes retornou HTTP 403.
-Nenhuma aba, cabeçalho, escopo ou propriedade nova; sem migração nesta atualização.
+Colgate v0.26 — 324 testes Node simulados aprovados.
+25 acesso; 33 chegada; 47 operação; 14 sessão; 109 frontend; 49 gravação; 30 Colômbia; 13 fila; 4 medições.
+Entrada e saída reutilizam cartões de duas linhas com cronômetro da etapa correta.
+Dados completos e informações de transferência ficam na conferência; respostas atrasadas são ignoradas.
+Aprovação não registra entrada física; pendência permanece bloqueada.
+Mensagens de placa exclusivas do país ativo em PT/ES/EN, tanto no campo quanto na mensagem de erro.
+CO: formatos comuns de veículo/moto/remolque em vez de qualquer sequência alfanumérica de 5-10 caracteres.
+BR: modelos antigo e Mercosul preservados.
+Formatos especiais/estrangeiros dependem de mapeamento operacional; não foi realizada consulta ao RUNT.
+Histórico, leituras legadas e reenvios confirmados preservam conteúdo/hash/autor/escopo.
+Pedidos ainda não confirmados fora do novo formato permanecem na fila, sem descarte automático.
+Sem Google/Drive/Sheets/Apps Script reais, tablet físico ou renderização no navegador real.
+Sem preparação, migração, novo cabeçalho, aba, escopo ou propriedade nesta versão.

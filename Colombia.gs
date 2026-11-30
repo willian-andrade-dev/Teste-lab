@@ -56,15 +56,16 @@ function salvarCadastroColombia_(d,med){
     const key=textoChegada_(d.solicitacao,'solicitacao',80,true);
     if(!/^[a-zA-Z0-9-]{16,80}$/.test(key))falhar_('REQUISICAO_INVALIDA');
     conferirNaoCancelada_(ss,key,c,r.unidade.Codigo,'CADASTRO');
+    const sh=ss.getSheetByName('Cadastros_CO_v1'),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,12).getDisplayValues():[];
     const entidade=d.entidade;
     if(!['MOTORISTA','VEICULO'].includes(entidade))falhar_('CAMPO_INVALIDO:entidade');
-    const chave=entidade==='MOTORISTA'?documentoChegada_(d.chave,'CO'):placaChegada_(d.chave,'CO',true),nome=textoChegada_(d.nome,'motorista',160,entidade==='MOTORISTA'),empresa=textoChegada_(d.empresa,'empresa',160,entidade==='MOTORISTA'),telefone=textoChegada_(d.telefone,'telefone',30,entidade==='MOTORISTA');
+    const chave=entidade==='MOTORISTA'?documentoChegada_(d.chave,'CO'):placaChegada_(d.chave,'CO',true,rows.some(x=>x[0]===key)),nome=textoChegada_(d.nome,'motorista',160,entidade==='MOTORISTA'),empresa=textoChegada_(d.empresa,'empresa',160,entidade==='MOTORISTA'),telefone=textoChegada_(d.telefone,'telefone',30,entidade==='MOTORISTA');
     if(telefone&&!/^\+?[\d\s().-]{7,30}$/.test(telefone))falhar_('CAMPO_INVALIDO:telefone');
     const tipo=entidade==='VEICULO'?textoChegada_(d.tipo,'tipo',20,true):'';
     if(tipo&&!['CARRO','CAMINHONETE','CAMINHAO','CARRETA','NA'].includes(tipo))falhar_('CAMPO_INVALIDO:tipo');
     const obs=textoChegada_(d.observacao,'observacao',2000,false),hash=hashV3_({
       entidade,chave,nome,empresa,telefone,tipo,obs
-    }),sh=ss.getSheetByName('Cadastros_CO_v1'),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,12).getDisplayValues():[];
+    });
     let event=rows.find(x=>x[0]===key);
     if(event){
       if(event[1]!==hash||event[2]!==c.email||event[3]!==r.unidade.Codigo)falhar_('SOLICITACAO_CONFLITANTE');
@@ -98,7 +99,7 @@ function salvarCadastroColombia_(d,med){
   }
 }
 function buscarVeiculoColombiaBackend(unidade,placa){
-  const r=contextoColombia_(unidade),ss=planilhaPais_(r.contexto),p=placaChegada_(placa,'CO',true),sh=ss.getSheetByName('Veiculos_CO_v1');
+  const r=contextoColombia_(unidade),ss=planilhaPais_(r.contexto),p=placaChegada_(placa,'CO',true,true),sh=ss.getSheetByName('Veiculos_CO_v1');
   conferirCabecalho_(sh,CO_VEICULO_HEADERS_);
   const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,5).getDisplayValues():[],v=rows.find(x=>x[0]==='CO'&&x[1]===p);
   return v?{
@@ -107,7 +108,7 @@ function buscarVeiculoColombiaBackend(unidade,placa){
   :null;
 }
 function observacoesColombiaBackend(unidade,filtro){
-  const r=contextoColombia_(unidade),c=r.contexto,ss=planilhaPais_(c),doc=filtro?.documento?documentoChegada_(filtro.documento,'CO'):'',placa=filtro?.placa?placaChegada_(filtro.placa,'CO',true):'';
+  const r=contextoColombia_(unidade),c=r.contexto,ss=planilhaPais_(c),doc=filtro?.documento?documentoChegada_(filtro.documento,'CO'):'',placa=filtro?.placa?placaChegada_(filtro.placa,'CO',true,true):'';
   if(!doc&&!placa)falhar_('FILTRO_OBRIGATORIO');
   const units=new Set(c.unidades.map(x=>x.Codigo)),events=indiceEventos_(eventosV3_(ss));
   return rowsChegadas_(ss).rows.filter(x=>x[3]==='CO'&&units.has(x[4])&&((doc&&x[13]===doc)||(placa&&x.slice(17,20).includes(placa)))).reverse().slice(0,20).map(x=>{
@@ -150,7 +151,7 @@ function causasEquivalentesColombia_(a,b){
   return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 }
 function historicoVeiculoColombiaBackend(unidade,placa){
-  const r=contextoColombia_(unidade),c=r.contexto,ss=planilhaPais_(c),p=placaChegada_(placa,'CO',true),units=new Set(c.unidades.map(x=>x.Codigo)),events=indiceEventos_(eventosV3_(ss));
+  const r=contextoColombia_(unidade),c=r.contexto,ss=planilhaPais_(c),p=placaChegada_(placa,'CO',true,true),units=new Set(c.unidades.map(x=>x.Codigo)),events=indiceEventos_(eventosV3_(ss));
   return rowsChegadas_(ss).rows.filter(x=>x[3]==='CO'&&units.has(x[4])&&x.slice(17,20).includes(p)).reverse().slice(0,20).map(x=>({
     data:x[7],hora:x[8],origem:(c.unidades.find(u=>u.Codigo===x[4])||{}).Nome||x[4],motorista:x[14],empresa:x[16],finalidade:x[12],status:estadoViagem_(x,events[x[0]]||[]).status
   }));

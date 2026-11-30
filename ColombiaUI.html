@@ -312,7 +312,7 @@ function openCoRegistry(){
     const d={
       unidade:unit,solicitacao:request,entidade:value('coEntity'),chave:value('coKey'),nome:value('coEntity')==='MOTORISTA'?value('coName'):'',empresa:value('coEntity')==='MOTORISTA'?value('coCompany'):'',telefone:value('coEntity')==='MOTORISTA'?value('coPhone'):'',tipo:value('coEntity')==='VEICULO'?value('coType'):'',observacao:value('coNote')
     };
-    const keyPattern=d.entidade==='VEICULO'?/^[A-Z0-9]{5,10}$/:/^[A-Z0-9]{4,24}$/;if(!keyPattern.test(d.chave.replace(/[\s.\/-]/g,'').toUpperCase())){coFieldError('coKey',d.entidade==='VEICULO'?'PLATE_ERROR':'DOC_ERROR');return;}if(!d.entidade||!d.chave||(d.entidade==='MOTORISTA'&&(!d.nome||!d.empresa||!/^\+?[\d\s().-]{7,30}$/.test(d.telefone)))||(d.entidade==='VEICULO'&&!d.tipo)){
+    const keyPattern=d.entidade==='VEICULO'?platePattern():/^[A-Z0-9]{4,24}$/;d.chave=d.chave.replace(d.entidade==='VEICULO'?/[\s-]/g:/[\s.\/-]/g,'').toUpperCase();if(!keyPattern.test(d.chave)){coFieldError('coKey',d.entidade==='VEICULO'?'PLATE_ERROR':'DOC_ERROR');return;}if(!d.entidade||!d.chave||(d.entidade==='MOTORISTA'&&(!d.nome||!d.empresa||!/^\+?[\d\s().-]{7,30}$/.test(d.telefone)))||(d.entidade==='VEICULO'&&!d.tipo)){
       message('invalid');
       return;
     }

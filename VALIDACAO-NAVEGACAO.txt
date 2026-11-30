@@ -30,7 +30,7 @@ PASS Entrada nunca mostra ver foto; saída só quando foto existe
 PASS Opção N/A fica restrita aos itens específicos
 PASS Transferência marca nota e lacre como obrigatórios na interface
 PASS Saída carregada exige nota e lacre sem opção pré-marcada
-PASS Finalidade aparece antes da transportadora no cartão e no formulário
+PASS Lista de entrada é compacta e finalidade fica na conferência
 PASS Entrada brasileira apresenta dois espaços de assinatura independentes
 PASS Saída descarregada esconde destino/nota/lacre e abre extras em sequência
 PASS Troca de saída carregada para descarregada limpa dados ocultos
@@ -83,7 +83,7 @@ PASS Conferência atualiza as placas efetivas quando uma carreta é trocada
 PASS Cronômetro do cartão compacto avança sem reconstruir o cartão nem fazer RPC
 PASS Saída pendente aparece sem confirmação e segue bloqueada depois de liberar outra chamada
 PASS Texto do motorista é tratado como texto e não cria elementos HTML
-PASS Conferência de placas e foto ficam na saída, sem sobrecarregar a entrada
+PASS Entrada mostra placas no formulário sem exibir foto de entrada inexistente
 PASS Versão e estilos possuem referência explícita para conferir a atualização
 PASS Idioma muda o texto da ação sem mudar respostas ou invalidar aprovação
 PASS Cartão sem instante de entrada mostra ausência de dado em vez de tempo inventado
@@ -98,7 +98,16 @@ PASS Descarregado oculta carga e lacres e limpa respostas antigas
 PASS Saída nova não aceita NA como resposta de carga mesmo sem carreta
 PASS Logo corporativo está incorporado nos dois temas sem requisição externa
 PASS Captura de foto não reabre vistoria e causas brasileiras já aprovadas
+PASS Entrada usa as mesmas duas linhas da saída, com espera desde a chegada
+PASS Espera do cartão de entrada avança localmente e não usa instante de entrada
+PASS Entrada pendente permanece desabilitada e aprovação continua exigindo conferência
+PASS Informações da transferência saem do cartão e ficam disponíveis na conferência
+PASS Resposta atrasada de transferência não abre dados sobre outro motorista
+PASS Mensagem de placa no Brasil não menciona Colômbia nos três idiomas
+PASS Mensagem colombiana não sugere modelos brasileiros nos três idiomas
+PASS Validação colombiana aceita grupos comuns e rejeita números soltos e combinações arbitrárias
+PASS Pré-cadastro de veículo valida placa colombiana antes de criar solicitação
 
-100 testes de lógica do frontend em VM/DOM simulado.
+109 testes de lógica do frontend em VM/DOM simulado.
 Trinta trocas de aba após carga inicial sem RPC.
 Não é uma medição de latência nem um teste visual no navegador real.

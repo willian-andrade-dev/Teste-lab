@@ -1,3 +1,21 @@
+# Atualização v0.26 — entrada compacta e formatos de placa
+
+| Pedido | Situação | Evidência / limite |
+|---|---|---|
+| Entrada minimalista como saída | Implementado e testado | Duas linhas: nome/placa e empresa/espera. Mesmo componente, sem duplicar regras. |
+| Detalhes somente ao abrir | Implementado e testado | Placas/documento e dados da chegada no formulário; transferência mantida dentro da conferência. |
+| Mensagem exclusiva do país | Implementado e testado | PT/ES/EN: BR só exemplos BR, CO só exemplos CO; campo e mensagem de servidor. |
+| Validação CO | Implementada para grupos comuns | Veículo ABC123, motos ABC12D/ABC12, remolques R12345/S12345; não é consulta ao RUNT. Fontes oficiais e distinções no README. |
+| Placas especiais/estrangeiras | Dependência de configuração operacional | Não se presumiu que a regra de grupos comuns cubra todas as categorias. Confirmar formatos reais antes de habilitar novos casos. |
+| Registros históricos e reenvio | Preservados nos testes | Leitura legada e reenvio já confirmado mantêm formato/hash/autor/escopo. Pendência inválida é conservada para correção. |
+| Tablet/renderização real | Dependência externa | Mesmo CSS compacto da saída, DOM simulado; sem revisão visual real. |
+
+Atualizar Index.html, Estilos.html, ColombiaUI.html, Chegada.gs, Colombia.gs e Patio.gs; publicar New version e conferir teste 0.26. Sem preparação/migração de planilha. 324 testes Node simulados aprovados.
+
+As dependências anteriores de formulário original completo, configuração real e homologação operacional permanecem.
+
+---
+
 # Atualização v0.25 — sincronização e aplicabilidade
 
 | Pedido | Situação | Evidência / limite |

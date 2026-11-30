@@ -24,4 +24,8 @@ PASS Carreta manual colombiana integra HUD e troca de saída sem alterar fonte h
 PASS Colômbia permite saída sem carreta como NA, preservando destino e foto conjunta obrigatórios
 PASS Sem carreta na saída mantém a antiga no estoque, mas NA com a original é bloqueado
 PASS Colômbia publica o mesmo catálogo e saída moderna vazia mantém foto conjunta e destino
+PASS Placas colombianas são validadas pelo formato comum, sem aplicar Mercosul
+PASS Novos registros não podem usar o país ou a opção legada enviados pelo navegador para ignorar formato
+PASS Chegada antiga fora do formato comum conserva histórico e reenvio idempotente
+PASS Comandos antigos de veículo e estoque preservam chave, hash e idempotência
 Serviços Google/Drive simulados. Sem acesso à planilha real.

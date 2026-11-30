@@ -226,4 +226,16 @@ body:has(dialog[open]) { overflow: hidden; }
   .operation-card-line { gap: 8px; } .operation-company { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .sync-active .sync-icon { animation: none; } }
+/* HUDs compactos: busca por toque, detalhes somente ao abrir o registro. */
+.transfer-panel h2 { font-size: 14px; margin: 0; }
+.transfer-list { display: grid; gap: 8px; max-height: 30dvh; overflow: auto; margin-top: 8px; }
+.transfer-list .operation-card { padding: 12px; min-height: 80px; }
+.transfer-list .operation-driver { font-size: 13px; }
+.transfer-list .operation-company, .transfer-list .plate-chip { font-size: 12px; }
+.transfer-list .operation-card-line { gap: 8px; }
+.hud-search { margin: 10px 0; }
+.hud-search label { display: block; font-size: 12px; margin-bottom: 5px; }
+.hud-search input { width: 100%; min-width: 0; min-height: 44px; }
+.patio-actions { flex-shrink: 0; }
+@media (max-width: 1000px) { .transfer-list { max-height: 140px; } }
 </style>

@@ -1,13 +1,12 @@
-Colgate v0.26 — 324 testes Node simulados aprovados.
-25 acesso; 33 chegada; 47 operação; 14 sessão; 109 frontend; 49 gravação; 30 Colômbia; 13 fila; 4 medições.
-Entrada e saída reutilizam cartões de duas linhas com cronômetro da etapa correta.
-Dados completos e informações de transferência ficam na conferência; respostas atrasadas são ignoradas.
-Aprovação não registra entrada física; pendência permanece bloqueada.
-Mensagens de placa exclusivas do país ativo em PT/ES/EN, tanto no campo quanto na mensagem de erro.
-CO: formatos comuns de veículo/moto/remolque em vez de qualquer sequência alfanumérica de 5-10 caracteres.
-BR: modelos antigo e Mercosul preservados.
-Formatos especiais/estrangeiros dependem de mapeamento operacional; não foi realizada consulta ao RUNT.
-Histórico, leituras legadas e reenvios confirmados preservam conteúdo/hash/autor/escopo.
-Pedidos ainda não confirmados fora do novo formato permanecem na fila, sem descarte automático.
-Sem Google/Drive/Sheets/Apps Script reais, tablet físico ou renderização no navegador real.
-Sem preparação, migração, novo cabeçalho, aba, escopo ou propriedade nesta versão.
+Colgate v0.27 — 343 testes Node simulados aprovados.
+25 acesso; 33 chegada; 47 operação; 14 sessão; 119 frontend; 58 gravação; 30 Colômbia; 13 fila; 4 medições.
+Transferência brasileira cria reserva em trânsito, fora da fila de entrada e do estoque físico.
+Confirmação na portaria registra autor/hora reais e leva à entrada após confirmação do servidor.
+HUD de duas linhas, mais antigas primeiro; cronômetro local, busca por nome e busca de placa no pátio.
+Viagem 00:20→02:30 = 2h10; espera até entrada 02:45 = 15min.
+Reenvio, duas contas concorrentes, revisões desatualizadas e cancelamento verificados em simulação.
+Documentos/fotos/estoque preservados; chegada não substitui checklist/assinaturas/entrada física.
+Reservas antigas sem atendimento passam ao HUD; registros atendidos preservam sua história.
+Fluxo colombiano e validações brasileiras anteriores preservados nos testes.
+Sem Google/Drive/Sheets/Apps Script reais, tablet físico ou renderização real de navegador nesta sessão.
+Sem migração obrigatória; preparação BR existente é opcional para reconstruir projeções antigas.

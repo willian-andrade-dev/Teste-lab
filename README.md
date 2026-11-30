@@ -1,3 +1,47 @@
+# Atualização v0.27 — chegada de transferências na portaria
+
+**Esta seção substitui o recebimento direto na entrada descrito nas versões anteriores.** A transferência automática entre unidades continua exclusiva do Brasil. A Colômbia mantém seu fluxo; a busca do pátio funciona nos dois países.
+
+## Publicar no Apps Script
+
+Para quem já está na v0.26, substitua **Index.html, Estilos.html e Operacao.gs**. Salve e publique **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Confira **teste 0.27** no rodapé. Não basta apenas recarregar a implantação antiga.
+
+Não há novo arquivo de código, cabeçalho, aba, escopo ou propriedade. Não é necessário executar preparação/migração para usar o fluxo. Nenhuma configuração de planilha real foi alterada nesta sessão.
+
+## Fluxo e HUD
+
+1. A unidade de origem confirma a saída carregada para outra unidade brasileira configurada. O servidor cria uma reserva **Em trânsito** no destino, sem registrar chegada nem entrada física.
+2. O destino vê **Transferências a caminho** nas telas de Chegada, Entrada e Saída. Cartões de duas linhas mostram motorista/placa e origem/tempo de viagem. Quem saiu há mais tempo aparece primeiro; isso não é uma previsão de chegada.
+3. Ao motorista se apresentar na portaria, o operador toca no cartão, confere documento, telefone, todas as placas, notas, lacres e observações. O botão de informações da transferência permite consultar a foto do lacre da origem, sem carregá-la em todas as listas.
+4. **Confirmar chegada na portaria** registra horário do servidor e a conta real do operador, e leva à fila de Entrada somente após confirmação do servidor. A vistoria, assinaturas e foto aplicável continuam na entrada física.
+5. Saída às **00:20**, chegada à portaria às **02:30**: viagem **2h 10m**. Entrada às **02:45**: espera na portaria **0h 15m**. Permanência na planta começa às 02:45. O detalhe conserva o tempo total de viagem após a chegada; o cartão em trânsito avança a cada 30 segundos, sem consultar o servidor para cada cronômetro.
+
+As lupas abrem buscas locais: **nome do motorista**, com busca parcial e sem diferença de acento, nas transferências; **placa**, inclusive parcial/com hífen, em Carretas na planta. A busca é limpa ao trocar unidade/país. Os controles usam os temas e espaçamento responsivo existentes, com botões confortáveis para toque.
+
+## Histórico e confiabilidade
+
+CONF_CHEGADA usa Eventos_v3 e a fila persistente de MOVIMENTO existentes. Reserva e documentos de origem são preservados; as projeções usam a chegada confirmada. Reenvio da mesma solicitação é validado por hash/autor/escopo. Dois operadores confirmando a mesma transferência não criam duas chegadas nem substituem a primeira identidade/data. ENTRADA/RETER antes da chegada são recusadas no servidor; confirmar chegada não ocupa o estoque físico de carretas.
+
+Transferências automáticas antigas **sem atendimento** aparecem no novo HUD sem modificar a linha-fonte. As que já tiveram retenção, aprovação, rejeição, entrada ou saída preservam sua história e não retornam ao trânsito. Transferência cadastrada manualmente na chegada não é convertida em reserva.
+
+O relatório Controle_BR é atualizado por viagem na confirmação. Para reconstruir imediatamente também as projeções de reservas antigas sem atendimento, um **ADMINISTRADOR do Brasil** pode executar a preparação administrativa existente **prepararOperacao()** com a sessão do Brasil previamente selecionada no aplicativo pela mesma conta; ela reconstrói a apresentação a partir das fontes preservadas. Isso é opcional para esta versão, não apague abas/fontes. A preparação respeita o país da sessão anterior (ou o padrão do cadastro se não houver sessão); usuários multipaís devem selecionar Brasil antes e conferir BR nos logs.
+
+Envios antigos de entrada que ainda estejam na fila continuam preservados: se recusados por chegada não confirmada, confira a situação real, cancele/corrija a pendência pelos controles existentes, confirme a chegada no HUD e reabra a vistoria com a revisão atual. Um envio local pendente nunca é autorização para movimentar o veículo.
+
+## Validação e roteiro
+
+**343 testes Node aprovados**: 25 acesso, 33 chegada, 47 operação, 14 sessão, 119 interface, 58 gravação incremental, 30 Colômbia, 13 fila e 4 medições. Google/Drive/Sheets, autorização e DOM são simulados. Foram verificados ordenação, cronômetros, filtros sem RPC, confirmação, conta real, idempotência, dois operadores, cancelamento, revisão antiga, reserva sem origem válida, recebimento antes de entrada e compatibilidade dos registros anteriores. Não houve teste real com Apps Script, Drive, planilha ou tablet, nem renderização visual real nesta sessão.
+
+Roteiro curto de homologação:
+
+1. No Brasil, confirme saída de Jaguaré para Anchieta com notas, lacres, foto e carreta disponíveis. No destino, confira que aparece apenas no HUD A caminho, sem ocupar Carretas na planta.
+2. Faça outra transferência de teste e confira a ordenação; busque por parte do nome e depois limpe pela lupa. Busque parte de uma placa no pátio.
+3. Toque no motorista, confira origem, horário local, tempo, dados e foto. Confirme a chegada e acompanhe a sincronização: até o servidor confirmar, cartão pendente desabilitado; depois, somente na fila de Entrada.
+4. Confira Controle_BR no destino: chegada com horário/operador atuais, sem entrada física. Faça a vistoria e confirme entrada: somente agora a carreta ocupa o pátio e começa a permanência.
+5. Confira retenção/aprovação e saída habituais. Teste Colômbia sem HUD brasileiro, com busca de placa e demais operações preservadas.
+
+---
+
 # Ajuste v0.26 — entrada compacta e placas por país
 
 Atualização para Brasil e Colômbia, a partir de 7dcc818 (v0.25).

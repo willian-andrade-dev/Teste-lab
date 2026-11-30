@@ -34,11 +34,20 @@ PASS Outro usuário não cancela evento já gravado por uma conta diferente
 PASS Reenvio de entrada já gravada na versão anterior confirma sem inventar EPI nem duplicar
 PASS Destino exclui a unidade atual e servidor recusa destino próprio
 PASS Saída com lacre exige foto antes de gravar e destino externo não cria transferência
-PASS Transferência cria uma entrada com documentos e foto autorizada apenas no destino
+PASS Transferência cria reserva em trânsito com documentos e foto autorizada apenas no destino
 PASS Reenvio repara recebimento após falha parcial sem duplicar saída
 PASS Destino com motorista ativo impede saída antes da gravação
 PASS Outro destino mantém texto livre sem criar recebimento interno
 PASS Recebimento só ocupa pátio após checklist e assinaturas na planta de destino
+PASS Confirmação de chegada registra conta e horário reais sem entrada física
+PASS Tempo de viagem 00:20 a 02:30 é 2h10; espera começa na portaria
+PASS Reenvio de chegada e confirmação concorrente não duplicam nem mudam horário
+PASS Confirmação recusa unidade sem acesso, revisão antiga e chegada manual
+PASS Cancelamento de chegada impede gravação atrasada sem excluir transferência
+PASS Reserva antiga sem atendimento passa ao HUD; transferência já atendida preserva história
+PASS Dois vigilantes confirmando a mesma transferência preservam o primeiro autor e instante
+PASS Reserva sem saída correspondente não pode ter chegada confirmada
+PASS HUD de transferências ordena saída mais antiga primeiro e respeita unidade
 PASS Retenção mantém veículo fora da planta e só gerente ou administrador pode decidir
 PASS Aprovação seguida de entrada aceita o mesmo checklist e bloqueia novos motivos reais
 PASS Telefone informado na chegada fica no cadastro e retorna na consulta pelo CPF
@@ -48,7 +57,7 @@ PASS Aprovação brasileira preserva causas e versão e exige nova avaliação s
 PASS Saída moderna vazia usa NA apenas nos itens não aplicáveis e reenvio é idempotente
 PASS Veículo sem carreta pode sair carregado com conferências e documentos aplicáveis
 
-49 testes com serviços Google simulados.
+58 testes com serviços Google simulados.
 Com vinte viagens anteriores, operações comuns atualizam uma linha em Controle_BR. Transferências criam também a linha do destino.
 A movimentação não leu o conteúdo das imagens dos outros lacres.
 Sem medição de latência no Apps Script real.

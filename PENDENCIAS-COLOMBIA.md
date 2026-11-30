@@ -1,3 +1,19 @@
+# Atualização v0.27 — transferências brasileiras e buscas de HUD
+
+| Pedido | Situação | Evidência / limite |
+|---|---|---|
+| Transferência passa pela portaria antes da entrada | Implementado e testado | Reserva EM_TRANSITO; confirmação CONF_CHEGADA separada de ENTRADA. Exclusivo do Brasil. |
+| HUD minimalista permanente | Implementado e testado | Duas linhas; origem/viagem, mais antigas primeiro; documentos e foto ao abrir. |
+| Cronômetro de viagem e espera separados | Implementado e testado | 00:20→02:30 = 2h10; espera começa na chegada confirmada. Horários de servidor, fuso operacional. |
+| Busca por motorista / placa | Implementado e testado | Filtros locais sem RPC, parcial e sem acento; busca de pátio também na Colômbia. |
+| Histórico, estoque e sincronização | Implementado e testado | Confirmação não registra entrada física; reenvio e dois operadores sem duplicação; cancela pendências sem apagar reserva. |
+| Fluxo colombiano | Preservado nos testes | Nenhuma transferência automática brasileira aplicada à CO; checklist, fotos e permissões mantidos. |
+| Homologação real | Dependência externa | Sem Apps Script/Drive/planilhas/tablet reais ou renderização visual nesta sessão. |
+
+Atualizar **Index.html, Estilos.html e Operacao.gs** a partir da v0.26 e publicar **New version**, rodapé **teste 0.27**. Sem migração obrigatória; reconstrução opcional do Controle_BR antigo e roteiro no início do README. **343 testes Node simulados aprovados.** Dependências colombianas anteriores permanecem.
+
+---
+
 # Atualização v0.26 — entrada compacta e formatos de placa
 
 | Pedido | Situação | Evidência / limite |

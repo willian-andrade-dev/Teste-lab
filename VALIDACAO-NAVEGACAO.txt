@@ -107,7 +107,17 @@ PASS Mensagem de placa no Brasil não menciona Colômbia nos três idiomas
 PASS Mensagem colombiana não sugere modelos brasileiros nos três idiomas
 PASS Validação colombiana aceita grupos comuns e rejeita números soltos e combinações arbitrárias
 PASS Pré-cadastro de veículo valida placa colombiana antes de criar solicitação
+PASS Transferência fica no HUD com cartão em duas linhas e tempo de viagem
+PASS Transferências ordenam maior tempo de viagem primeiro sem alterar fonte
+PASS Busca de transferências ignora acentos e não consulta servidor
+PASS Busca de pátio aceita placa parcial com hífen e limpa ao trocar unidade
+PASS Colômbia não recebe HUD de transferências internas brasileiro
+PASS Conferência de chegada abre documentos e placas sem exigir checklist nem assinatura
+PASS Confirmação fecha após persistir localmente e só vai à entrada após servidor
+PASS Confirmação pendente desabilita cartão e falha local mantém diálogo aberto
+PASS Detalhes de entrada mantêm tempo de viagem fixo após confirmação
+PASS Novos textos e orientações de transferência existem nos três idiomas
 
-109 testes de lógica do frontend em VM/DOM simulado.
+119 testes de lógica do frontend em VM/DOM simulado.
 Trinta trocas de aba após carga inicial sem RPC.
 Não é uma medição de latência nem um teste visual no navegador real.

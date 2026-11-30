@@ -1,3 +1,22 @@
+# Atualização v0.24 — operação mais compacta
+
+| Mudança | Situação | Limite |
+|---|---|---|
+| Ação única na entrada | Implementada e verificada em DOM simulado | Motivo manual, checklist não conforme e pré-retenção usam RETER; não há envio automático apenas ao marcar/digitar. |
+| Motivo manual e observação informativa | Implementado e verificado | Campo explícito para avaliação; observações de chegada/histórico não bloqueiam automaticamente. |
+| Aprovação seguida de entrada | Preservada nos testes de interface | Vistoria e motivo aprovados não são alterados pela tradução; decisão real continua no servidor existente. |
+| Saída em duas linhas | Implementada e verificada | Nome/placa e empresa/permanência; pendência continua desabilitada. |
+| Conferência ao abrir a saída | Implementada e verificada | Todas as placas, troca efetiva, documentos e foto de entrada acessível nos detalhes. |
+| Visual claro/vermelho e escuro/azul | Estilos reorganizados | Estilos.html; revisão visual em navegador/tablet real não realizada. |
+
+**Atualização:** criar HTML **Estilos** e copiar Estilos.html; substituir Index.html, salvar e publicar New version no projeto correto. Rodapé teste 0.24. Nenhuma função de preparação/migração nova.
+
+**Verificação:** 90 testes de frontend em V8/DOM simulado com adaptadores em memória; os 73 anteriores passaram antes das alterações. Ambiente de comandos indisponível, sem Node nativo ou nova execução da suíte completa de backend. Apps Script, Drive, planilhas e tablet reais não foram acessados.
+
+As dependências externas do formulário original completo de saída, configuração real e homologação operacional permanecem abertas. Veja o roteiro no README.
+
+---
+
 # Atualização v0.23 — carretas e tablet nos dois países
 
 | Pedido | Situação | Evidência / limite |

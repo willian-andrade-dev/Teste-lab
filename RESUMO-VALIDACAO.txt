@@ -1,12 +1,14 @@
-Colgate v0.23 — 279 testes simulados aprovados.
-25 acesso; 33 chegada; 47 operação; 14 sessão; 73 frontend; 45 gravação; 25 Colômbia; 13 fila; 4 medições.
-BR: placas ABC-1234 e ABC1D23 aceitas; CO preserva regra de placa própria.
-Sem carreta: NA explícito; com carreta NA bloqueado. CO preserva destino/foto conjunta.
-HUD: estoque por unidade, gestor inclui com motivo/autor/hora, reenvio não duplica, saída tira só as carretas levadas.
-Cronômetros locais com instante persistido e relógio do servidor, sem RPC adicional por atualização do tempo.
-+ único junto ao primeiro campo; segunda carreta somente sob demanda; testes em DOM simulado.
-Históricos, autorizações, fila persistente e permissões anteriores preservados pelos testes de regressão.
-Google/Drive/Sheets e DOM simulados; sem acesso ao Apps Script/planilha/Drive reais ou tablet físico.
-Tentativa Playwright falhou antes de abrir: launcher /usr/bin/chromium presente, binário /usr/lib/chromium/chromium ausente.
-Não houve renderização/validação visual no navegador real ou teste de carga/concorrência real.
-Sem novos cabeçalhos, abas, escopos ou migrações nesta atualização.
+Colgate v0.24 — 90 testes de frontend aprovados em JavaScript V8/DOM simulado.
+Baseline: 73 testes anteriores aprovados no mesmo executor; adicionados 17 cenários.
+Executor com adaptadores em memória para fs/path/vm/assert; não foi execução nativa do Node.
+Ação única de entrada: checklist não conforme, motivo manual, pré-retenção e nova avaliação.
+Motivo aprovado não requer nova autorização sem alteração; idioma preserva a vistoria.
+Cartões de saída em duas linhas, com conferência de todas as placas e dados ao abrir.
+Pendência segue sinalizada e desabilitada; cronômetro local sem RPC adicional.
+Texto tratado com textContent; CSS separado em Estilos.html; três idiomas completos.
+Nenhum arquivo .gs, schema, escopo, propriedade ou conteúdo de planilha modificado.
+Ambiente de comandos indisponível: suíte completa de backend não foi reexecutada nesta sessão.
+Não houve renderização real nem acesso ao Apps Script, Drive, Sheets ou tablet físicos.
+Os 279 testes da v0.23 nas seções históricas do README não representam nova execução.
+Atualização: criar HTML Estilos, substituir Index, salvar e publicar New version.
+Sem preparação/migração de planilha para esta versão.

@@ -1,3 +1,72 @@
+# Ajuste v0.24 — entrada com ação única e saída compacta
+
+**Brasil e Colômbia.** A atualização altera apresentação e encaminhamento da ação de entrada; os serviços de autenticação, aprovações, fotos e persistência permanecem os existentes.
+
+## Instalação no Apps Script
+
+1. No projeto que atende ao aplicativo atual (inclusive se for a nova cópia da planilha), crie um arquivo **HTML chamado Estilos** e copie **Estilos.html** do repositório.
+2. Substitua **Index.html**. Ele inclui Estilos pelo HtmlService; salve os dois arquivos antes de testar.
+3. Publique **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Se o projeto copiado ainda não tiver implantação, use New deployment. Abra o Web app URL dessa implantação.
+4. O rodapé mostra **teste 0.24**, permitindo conferir se o link está abrindo a versão nova.
+
+Não é necessário executar prepararControle, prepararOperacao ou migração em nenhum país nesta atualização. Não há novas abas, colunas, permissões ou propriedades. Não exclua solicitações pendentes para atualizar a interface.
+
+## Entrada e restrição manual
+
+A vistoria tem **um único botão principal**, além de Cancelar:
+
+- Sem impedimento: **Confirmar entrada**.
+- Pergunta não conforme, registro já retido, nova avaliação de vistoria ou texto em **Motivo para avaliação**: **Enviar para aprovação**.
+- O campo explica que o texto é uma restrição explícita. Por exemplo, o vigilante pode descrever sinais observados de incapacidade do condutor para entrar/conduzir. Não precisa marcar artificialmente uma pergunta mecânica como não conforme.
+- Observações informativas da chegada e do histórico não viram bloqueios automáticos.
+- Só marcar uma opção ou digitar não envia o registro; é necessário clicar e aguardar confirmação do servidor.
+- A retenção utiliza a ação RETER existente e não registra entrada física. São mantidas as exigências atuais de checklist, causas, assinaturas e justificativa. Uma pré-retenção sem motivo preenchido exige que o vigilante informe o motivo.
+- A aprovação do gestor libera a confirmação posterior da entrada. Vistoria e motivo aprovados continuam protegidos; **Nova vistoria** inicia outra avaliação. A mudança de idioma só traduz a ação.
+
+## Saída no tablet
+
+Cada cartão é um botão com duas linhas:
+
+1. **Nome do motorista · placa do veículo**.
+2. **Empresa · permanência na planta**.
+
+Não exibe código técnico, finalidade, datas, carretas, aprovação, observações ou botão de foto na lista. Nome e empresa muito longos são abreviados visualmente, com texto completo disponível na conferência.
+
+Ao tocar, o vigilante abre o formulário com:
+
+- Identificação completa, finalidade e empresa.
+- Placas na chegada e **placas efetivas para a saída**, atualizadas ao trocar carretas.
+- Permanência na planta.
+- Documentos, observações, restrição avaliada e autor da decisão em um bloco de detalhes da chegada, quando existem.
+- Foto de lacre de entrada acessível nesse bloco, sem baixar imagens na lista.
+- Campos e fotos obrigatórios de saída conforme o país, sem retirar as regras existentes.
+
+Solicitação pendente continua sinalizada como **Não confirmado** e o cartão fica desabilitado, inclusive após outra chamada terminar. Ela não é uma autorização de movimentação. Concluídos continuam fora da lista de saída.
+
+## Visual e organização
+
+Os estilos agora ficam em **Estilos.html**, com uma única definição por componente: tipografia mais clara, superfícies suaves, abas compactas, menos bordas pesadas e hierarquia consistente. Mantidos claro/vermelho e escuro/azul, foco visível, alvos de toque, respostas sem pré-seleção e preferência por movimento reduzido. A coluna de aprovações e o estoque permanecem presentes nas três etapas. No retrato, os painéis auxiliares ficam compactos acima da operação; na paisagem usam a coluna lateral.
+
+## Verificação desta entrega
+
+**90 testes de frontend passaram em JavaScript V8 com DOM simulado**, executando testes/navegacao.cjs com adaptadores em memória para fs/path/vm/assert. Primeiro os 73 testes anteriores passaram no mesmo executor; depois passaram os 17 novos cenários. Não houve execução nativa do Node nem da suíte completa nesta sessão: o ambiente de comandos ficou indisponível. Os demais resultados da v0.23 abaixo são históricos, não uma nova execução.
+
+Cobertura nova: ação única, motivo livre com checklist conforme em BR/CO, texto informativo sem retenção, pré-retenção, motivo aprovado e nova avaliação, troca de idioma, duas linhas por cartão, conferência de todas as placas/documentos, troca de carreta, cronômetro local, pendência bloqueada, ausência de instante e uso seguro de textContent. Conferidos também inclusão do arquivo de estilos, chaves dos três idiomas e IDs estáticos únicos.
+
+Para executar no Node: `node testes/navegacao.cjs`. Para regressão completa: `for f in testes/*.cjs; do node "$f" || exit 1; done`.
+
+**Validação externa pendente:** aparência/renderização real, tablet retrato/paisagem e fluxo integrado no Apps Script/Drive/Sheets. Não houve acesso a esses ambientes reais e não foi declarada homologação operacional.
+
+## Roteiro curto
+
+1. Em BR e CO, como SEGURANCA, responda conforme e descreva um impedimento no Motivo para avaliação. O botão deve mudar para Enviar para aprovação. Envie: o veículo permanece fora e aparece no painel.
+2. Como GERENTE/ADMINISTRADOR autorizado, avalie e decida com justificativa. Volte como segurança: confirme a entrada com a vistoria aprovada; não deve solicitar nova aprovação sem alteração.
+3. Confira que a saída mostra só duas linhas por veículo. Abra um com duas carretas, notas/lacres e foto: placas visíveis imediatamente; demais dados no bloco da chegada. Troque de carreta e confira a atualização das placas efetivas.
+4. Registre a saída e confira a pendência e posterior confirmação. Ela deve desaparecer da saída somente após confirmação, preservando as regras de estoque.
+5. No tablet, confira claro/escuro, nomes longos, toque no cartão, rolagem, seleção do checklist e a ausência de rolagem horizontal.
+
+---
+
 # Ajuste v0.23 — placas, carretas e controles para tablet
 
 Atualização para **Brasil e Colômbia**, baseada no main de 1701585. Substitua **Chegada.gs, Operacao.gs, Patio.gs e Index.html**, salve e publique em **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Reabra o link `/exec`. **Não é necessário executar função de preparação/migração de planilhas nesta atualização** se a operação já estava preparada. Não há novos cabeçalhos, abas ou escopos. As funções de preparação citadas nas versões anteriores abaixo continuam destinadas àquelas instalações/migrações.

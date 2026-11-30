@@ -1,3 +1,8 @@
+Colgate v0.24 — 90 testes de frontend aprovados em V8/DOM simulado.
+Executor com adaptadores em memória para fs/path/vm/assert; não foi execução nativa do Node.
+Baseline de 73 testes da v0.23 aprovado no mesmo executor antes das alterações.
+Sem navegador/renderização real, Apps Script, planilhas, Drive ou tablet físico.
+
 PASS Trinta trocas de aba com dados recentes não fazem RPC
 PASS Atualização atrasada não bloqueia navegação ou campos
 PASS Checklist pode abrir enquanto o servidor atualiza em segundo plano
@@ -71,7 +76,22 @@ PASS Um único botão mais fica ao lado da primeira nota e lacre, com rótulo ac
 PASS HUD mostra só placa e tempo, permanece nas três telas e restringe inclusão ao gestor
 PASS Cronômetros usam relógio do servidor, avançam localmente e não consultam planilhas
 PASS Cadastro manual usa identidade do pedido em reenvio, sem sucesso otimista no HUD
+PASS Entrada comum e registro já retido têm somente uma ação principal
+PASS Restrição manual conforme solicita avaliação e guarda o texto sem registrar entrada
+PASS Limpar restrição manual ou informar só espaços restaura confirmar entrada
+PASS Observação informativa da chegada não é convertida em retenção
+PASS Restrição manual colombiana também altera a ação principal
+PASS Pré-retenção exige justificativa mesmo sem pergunta não conforme
+PASS Motivo manual aprovado permanece travado e não pede autorização de novo
+PASS Cartão de saída possui exatamente duas linhas e só nome, empresa, placa e tempo
+PASS Tocar no cartão abre conferência com todas as placas e documentos originais
+PASS Conferência atualiza as placas efetivas quando uma carreta é trocada
+PASS Cronômetro do cartão compacto avança sem reconstruir o cartão nem fazer RPC
+PASS Saída pendente aparece sem confirmação e segue bloqueada depois de liberar outra chamada
+PASS Texto do motorista é tratado como texto e não cria elementos HTML
+PASS Conferência de placas e foto ficam na saída, sem sobrecarregar a entrada
+PASS Versão e estilos possuem referência explícita para conferir a atualização
+PASS Idioma muda o texto da ação sem mudar respostas ou invalidar aprovação
+PASS Cartão sem instante de entrada mostra ausência de dado em vez de tempo inventado
 
-73 testes de lógica do frontend em VM/DOM simulado.
-Trinta trocas de aba após carga inicial sem RPC.
-Não é uma medição de latência nem um teste visual no navegador real.
+90 testes de lógica de interface; não constituem medição de latência ou teste visual.

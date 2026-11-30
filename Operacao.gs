@@ -76,14 +76,30 @@ function validarChecklist_(v,keys,permitirNA=CHECK_NA_){
   const out={};keys.forEach(k=>{const x=v[k];if(!x||!['CONFORME','NAO_CONFORME','NA'].includes(x.estado)||(x.estado==='NA'&&!permitirNA.includes(k)))falhar_('CHECKLIST_INCOMPLETO');const causa=textoChegada_(x.causa,k,300,x.estado==='NAO_CONFORME');out[k]={estado:x.estado,causa:x.estado==='NAO_CONFORME'?causa:''};});return out;
 }
 function temNaoConforme_(chk){return Object.keys(chk).some(k=>chk[k].estado==='NAO_CONFORME');}
+/** Catálogo colombiano existente, reutilizado por configuração explícita no Brasil. */
+function regrasChecklistEntrada_(pais){
+ if(pais==='CO')return {versao:CO_REGRAS_.versao,causas:CO_REGRAS_.causas};
+ if(pais==='BR')return {versao:'BR-2',causas:{pneus:CO_REGRAS_.causas.pneus,interior:CO_REGRAS_.causas.container.filter(x=>x!=='NAO_VAZIO')}};
+ falhar_('PAIS_NAO_CONFIGURADO');
+}
+function validarCausasInspecao_(d,checklist,pais){
+ const out={};
+ for(const [key,catalogo]of Object.entries(regrasChecklistEntrada_(pais).causas)){
+  if(checklist[key]?.estado!=='NAO_CONFORME')continue;
+  const item=d.causas?.[key];
+  if(!item||!Array.isArray(item.opcoes)||!item.opcoes.length||new Set(item.opcoes).size!==item.opcoes.length||item.opcoes.some(code=>!catalogo.includes(code)))falhar_('CAUSAS_OBRIGATORIAS');
+  out[key]={opcoes:item.opcoes.slice().sort(),outro:textoChegada_(item.outro,'outro',300,item.opcoes.includes('OUTRO'))};
+ }
+ return out;
+}
 function dadosEntrada_(d,c,unidade,keysLegadas=null){
-  const versao=c.pais.Pais==='CO'&&d.versaoChecklist==='CO-2',permitirNA=c.pais.Pais==='CO'?CO_REGRAS_.na:CHECK_NA_;const checklist=validarChecklist_(d.checklist,keysLegadas||(c.pais.Pais==='BR'?CHECK_BR_:versao?CO_REGRAS_.entrada:CHECK_CO_),permitirNA);
+  const estruturado=d.versaoChecklist===regrasChecklistEntrada_(c.pais.Pais).versao,versao=c.pais.Pais==='CO'&&d.versaoChecklist==='CO-2',permitirNA=c.pais.Pais==='CO'?CO_REGRAS_.na:CHECK_NA_;const checklist=validarChecklist_(d.checklist,keysLegadas||(c.pais.Pais==='BR'?CHECK_BR_:versao?CO_REGRAS_.entrada:CHECK_CO_),permitirNA);
   const imigrantes=c.pais.Pais==='BR'&&/IMIGRANTES/i.test(unidade.Codigo+' '+unidade.Nome);
   const tag=textoChegada_(d.tag,'tag',60,false);if(tag&&!imigrantes)falhar_('TAG_NAO_APLICAVEL');
   const calco=c.pais.Pais==='BR'?textoChegada_(d.calco,'calco',20,true):'NA';if(!['PROPRIO','EMPRESTADO','NA'].includes(calco))falhar_('CAMPO_INVALIDO:calco');
   const divergencia=textoChegada_(d.divergencia,'divergencia',2000,temNaoConforme_(checklist));
   const assinaturas={motorista:assinatura_(d.assinaturaMotorista,true),guarda:assinatura_(d.assinaturaGuarda,true)};
-  return Object.assign({checklist,tag,calco,divergencia,assinaturas},versao?{versaoChecklist:'CO-2',causas:validarCausasColombia_(d,checklist)}:{});
+  return Object.assign({checklist,tag,calco,divergencia,assinaturas},estruturado?{versaoChecklist:regrasChecklistEntrada_(c.pais.Pais).versao,causas:validarCausasInspecao_(d,checklist,c.pais.Pais)}:{});
 }
 function assinatura_(v,required){const s=textoChegada_(v,'assinatura',16000,required);if(s&&!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(s))falhar_('ASSINATURA_INVALIDA');return s;}
 function hashV3_(obj){return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(obj),Utilities.Charset.UTF_8));}
@@ -107,7 +123,8 @@ function registrarMovimentoCore_(d,med){
       dados={justificativa:textoChegada_(d.justificativa,'justificativa',2000,true)};
     }else if(acao==='SAIDA'){
       const checklist=validarChecklist_(d.checklist,CHECK_SAIDA_);
-      const carregado=textoChegada_(d.carregado,'carregado',3,true);if(!['SIM','NAO','NA'].includes(carregado))falhar_('CAMPO_INVALIDO:carregado');
+      if(d.versaoChecklistSaida==='SAIDA-2'&&d.carregado!=='SIM'&&['carga','lacres'].some(k=>checklist[k].estado!=='NA'))falhar_('CHECKLIST_NAO_APLICAVEL');
+      const carregado=textoChegada_(d.carregado,'carregado',3,true);if(!['SIM','NAO','NA'].includes(carregado)||(d.versaoChecklistSaida==='SAIDA-2'&&!['SIM','NAO'].includes(carregado)))falhar_('CAMPO_INVALIDO:carregado');
       // Sem carreta é não aplicável, nunca uma declaração implícita de veículo vazio.
       if(carregado==='NA'&&(d.trocarCarretas==='SIM'&&Array.isArray(d.placasCarretasSaida)?d.placasCarretasSaida:row.slice(18,20).filter(Boolean)).length)falhar_('CAMPO_INVALIDO:carregado');
       if(carregado==='SIM'&&['carga','lacres'].some(k=>checklist[k].estado==='NA'))falhar_('CHECKLIST_INVALIDO');
@@ -118,7 +135,7 @@ function registrarMovimentoCore_(d,med){
       dados={checklist,carregado,destino:(carregado==='SIM'||c.pais.Pais==='CO')?textoChegada_(d.destino,'destino',160,true):'',faturas:listaChegada_(d.faturas||[],'faturas',carregado==='SIM'),lacres:listaChegada_(d.lacres||[],'lacres',carregado==='SIM'),devolucaoCalco:devolucao,observacao:textoChegada_(d.observacao,'observacao',2000,false)};
       if(c.pais.Pais==='BR'&&carregado!=='SIM'&&dados.lacres.length&&!dados.faturas.length)falhar_('CAMPO_OBRIGATORIO:faturas');
     }else falhar_('ACAO_INVALIDA');
-    if(acao==='SAIDA'&&c.pais.Pais==='CO'&&(!anterior||dadosAnteriores.versaoChecklistSaida))dados.versaoChecklistSaida='CO-SAIDA-CONFIRMADO-1';
+    if(acao==='SAIDA'){if(d.versaoChecklistSaida==='SAIDA-2')dados.versaoChecklistSaida='SAIDA-2';else if(c.pais.Pais==='CO'&&(!anterior||dadosAnteriores.versaoChecklistSaida))dados.versaoChecklistSaida='CO-SAIDA-CONFIRMADO-1';}
     if(acao==='SAIDA'&&c.pais.Pais==='BR'&&d.destinoCodigo){const destino=validarDestinoBR_(c,r.unidade,d,anterior);dados.destino=destino.nome;dados.destinoCodigo=destino.codigo;}
     if(acao==='SAIDA'&&(!anterior||Object.prototype.hasOwnProperty.call(dadosAnteriores,'placasCarretasSaida')))dados.placasCarretasSaida=d.trocarCarretas==='SIM'?(Array.isArray(d.placasCarretasSaida)?d.placasCarretasSaida.map(placaPatio_):[]):row.slice(18,20).filter(Boolean);
     const fotoConjunto=validarFotoLacre_(d.fotoConjunto);if(fotoConjunto&&(c.pais.Pais!=='CO'||acao!=='SAIDA'))falhar_('FOTO_NAO_APLICAVEL');if(c.pais.Pais==='CO'&&acao==='SAIDA'&&(!anterior||dadosAnteriores.fotoConjuntoHash)&&!fotoConjunto)falhar_('FOTO_CONJUNTO_OBRIGATORIA');if(fotoConjunto)dados.fotoConjuntoHash=hashV3_(fotoConjunto);

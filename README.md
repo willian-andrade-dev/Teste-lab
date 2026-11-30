@@ -1,3 +1,72 @@
+# Ajuste v0.25 — avaliação em segundo plano e saída conforme a carga
+
+Atualização para **Brasil e Colômbia**, a partir de 0419bcb (v0.24).
+
+## Arquivos e publicação
+
+Substitua **Index.html, Estilos.html, ColombiaUI.html, Chegada.gs, Operacao.gs e Colombia.gs**. Estilos e ColombiaUI são arquivos HTML; os demais .gs mantêm o tipo Script. Salve todos antes de publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**, no projeto que atende ao link atual. O rodapé deve mostrar **teste 0.25**.
+
+Não é necessário executar preparação ou migração em nenhum país. Não há novos cabeçalhos, abas, escopos ou propriedades. Os novos metadados são gravados no JSON dos eventos existentes. Não apague a fila nem os arquivos do Drive para instalar.
+
+## Envio para avaliação
+
+**RETER agora usa a mesma fila persistente de entrada e saída.** Após salvar localmente, o formulário fecha e a sincronização continua em segundo plano. Não espera o Apps Script responder para liberar a interface. Cliques repetidos são impedidos durante a persistência local; se ela falhar, o formulário permanece aberto com os dados.
+
+O registro fica pendente/não confirmado até a resposta real do servidor. Só depois aparece como aguardando autorização no painel. A fila conserva checklist, motivos, causas e assinaturas em caso de falha/reenvio. Corrigir uma retenção que falhou recupera as respostas da solicitação; não transforma a solicitação em entrada física. O servidor continua validando estado, identidade, escopo e revisão.
+
+## Causas de não conformidade no Brasil
+
+A configuração de inspeção agora retorna um catálogo explícito por país, reutilizando as opções já existentes:
+
+- **Pneus:** perno, aro/rin, desgaste inferior a 5 mm, pressão inadequada, defeito visível e Outro.
+- **Interior da carroceria/carreta:** sujeira, odor/substância contaminante, resíduos, filtração de luz, piso, solda e Outro. Não aplica ao Brasil a causa “não está vazio”, pois uma carreta pode chegar carregada legitimamente.
+- Permite múltiplas causas. **Outro exige descrição**, e a seleção é validada antes da fila e no servidor. Causas ocultas não deixam campos obrigatórios presos no formulário.
+
+Novas inspeções brasileiras enviam **BR-2**. A retenção e a entrada guardam a versão e as causas efetivamente respondidas. Aprovações antigas com texto livre continuam utilizáveis sem exigir reavaliação apenas por esta atualização. Os pedidos antigos sem versão continuam aceitos pelo contrato legado para preservar fila/histórico; novos formulários usam o contrato estruturado. A Colômbia permanece em **CO-2**, sem trocar seu checklist por regras brasileiras.
+
+## Saída: carga não depende de carreta
+
+A pergunta **Está saindo com carga? Sim/Não** aparece em todos os veículos, inclusive carro, caminhonete ou caminhão sem carreta. Não é possível inferir carregamento pela quantidade de placas. Isso substitui o comportamento da v0.23/v0.24 que ocultava a pergunta sem carreta.
+
+- Antes de responder, somente a conferência universal do veículo aparece.
+- **Sim:** mostra Carga e acondicionamento e Lacres conferidos, sem resposta pré-selecionada. Mantém documentos, lacres e fotos exigidos pelo fluxo atual.
+- **Não:** oculta essas duas avaliações, desabilita a validação delas e limpa respostas antigas. Elas são gravadas explicitamente como não aplicáveis, sem inventar “Conforme”. A condição do veículo permanece obrigatória.
+- Sem carreta **com carga** continua exibindo as duas avaliações, porque pode haver carga num carro ou caminhão rígido.
+- Não foi criada dispensa automática de documentos/lacres por ser um veículo com uma placa. A foto motorista + caminhão da Colômbia e o destino colombiano continuam obrigatórios conforme as regras existentes.
+
+Novas saídas usam **SAIDA-2**. O servidor rejeita NA como resposta de carregamento nesse contrato e exige NA apenas nos itens realmente não aplicáveis quando o operador respondeu Não. Pedidos antigos sem essa versão preservam o formato e a idempotência anteriores, inclusive os que usavam NA sem carreta.
+
+## Marca
+
+O cabeçalho usa os SVGs corporativos da **Colgate-Palmolive**, em azul para o tema claro e branco para o escuro, incorporados como data URI. O aplicativo não depende de uma chamada externa para exibir a marca nem usa pasta do Drive para isso.
+
+Fontes oficiais dos arquivos, consultadas em 30/11/2026:
+- https://www.colgatepalmolive.com/content/dam/cp-sites-aem/corporate/corporate/global/logo-new.svg
+- https://www.colgatepalmolive.com/content/dam/cp-sites-aem/corporate/corporate/global/logo-white-colgate-palmolive.svg
+- Contexto da identidade: https://www.colgatepalmolive.com/en-us/news/brand-identity-refresh-2025
+
+Os direitos sobre a marca permanecem com a Colgate-Palmolive.
+
+## Testes e limites
+
+**311 testes passaram no Node**, com Google/Drive/Sheets e DOM simulados: 25 acesso, 33 chegada, 47 operação, 14 sessão, 100 interface, 49 gravação incremental, 26 Colômbia, 13 fila e 4 medições. A base v0.24 também foi executada antes da alteração: 296 testes passaram.
+
+Novos cenários incluem retenção enfileirada e fechamento após persistência, falha local mantendo formulário, duplo clique, seleção de causas no Brasil, Outro, causas ocultas, aprovação legada, carro carregado, avaliações ocultas na saída vazia, validação SAIDA-2, reenvio idempotente e preservação das exigências colombianas. A suíte de interface agora aguarda cenários assíncronos antes de gerar o relatório.
+
+Execute na raiz: `for f in testes/*.cjs; do node "$f" || exit 1; done`.
+
+Não houve gravação em Apps Script, planilhas ou Drive reais, nem uso de tablet físico. A tentativa de instalar o navegador de teste foi recusada pelo servidor de download com HTTP 403; portanto não houve renderização/validação visual real nesta sessão. Os testes não são homologação de carga ou concorrência com usuários reais.
+
+## Validação operacional curta
+
+1. Confira teste 0.25 e o logo nos dois temas. Em BR, marque Pneus não conforme, selecione causas e teste Outro sem descrição: deve impedir envio antes da fila.
+2. Complete a vistoria/assinaturas e envie para avaliação. O formulário deve fechar após salvar no dispositivo; aguarde a confirmação. O veículo continua fora da planta, com bloqueio da próxima etapa enquanto pendente.
+3. Aprove como GERENTE/ADMINISTRADOR autorizado e confirme a entrada como vigilante. Confira também um registro antigo aprovado: não deve exigir preencher causas novas.
+4. Abra saída de veículo com uma placa e sem carreta. A pergunta de carga deve aparecer. Sim mostra as avaliações de carga/lacres; Não as esconde. Trocar a resposta limpa o que deixou de se aplicar.
+5. Faça o mesmo em CO e confira destino, foto conjunta e fotos de lacre aplicáveis. Confira a linha de controle, estoque físico e ausência de eventos duplicados após reenvio.
+
+---
+
 # Ajuste v0.24 — entrada com ação única e saída compacta
 
 **Brasil e Colômbia.** A atualização altera apresentação e encaminhamento da ação de entrada; os serviços de autenticação, aprovações, fotos e persistência permanecem os existentes.

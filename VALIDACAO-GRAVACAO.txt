@@ -43,8 +43,12 @@ PASS Retenção mantém veículo fora da planta e só gerente ou administrador p
 PASS Aprovação seguida de entrada aceita o mesmo checklist e bloqueia novos motivos reais
 PASS Telefone informado na chegada fica no cadastro e retorna na consulta pelo CPF
 PASS Administrador multipaís grava pela unidade sem redirecionar envio após troca de país
+PASS Brasil publica catálogo estruturado e valida causa selecionada e Outro no servidor
+PASS Aprovação brasileira preserva causas e versão e exige nova avaliação se mudarem
+PASS Saída moderna vazia usa NA apenas nos itens não aplicáveis e reenvio é idempotente
+PASS Veículo sem carreta pode sair carregado com conferências e documentos aplicáveis
 
-45 testes com serviços Google simulados.
+49 testes com serviços Google simulados.
 Com vinte viagens anteriores, operações comuns atualizam uma linha em Controle_BR. Transferências criam também a linha do destino.
 A movimentação não leu o conteúdo das imagens dos outros lacres.
 Sem medição de latência no Apps Script real.

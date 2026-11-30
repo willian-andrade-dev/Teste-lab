@@ -23,4 +23,5 @@ PASS Gravação atualiza só a viagem alvo mesmo depois de ordenar as linhas do 
 PASS Carreta manual colombiana integra HUD e troca de saída sem alterar fonte histórica
 PASS Colômbia permite saída sem carreta como NA, preservando destino e foto conjunta obrigatórios
 PASS Sem carreta na saída mantém a antiga no estoque, mas NA com a original é bloqueado
+PASS Colômbia publica o mesmo catálogo e saída moderna vazia mantém foto conjunta e destino
 Serviços Google/Drive simulados. Sem acesso à planilha real.

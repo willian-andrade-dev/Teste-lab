@@ -1,14 +1,13 @@
-Colgate v0.24 — 90 testes de frontend aprovados em JavaScript V8/DOM simulado.
-Baseline: 73 testes anteriores aprovados no mesmo executor; adicionados 17 cenários.
-Executor com adaptadores em memória para fs/path/vm/assert; não foi execução nativa do Node.
-Ação única de entrada: checklist não conforme, motivo manual, pré-retenção e nova avaliação.
-Motivo aprovado não requer nova autorização sem alteração; idioma preserva a vistoria.
-Cartões de saída em duas linhas, com conferência de todas as placas e dados ao abrir.
-Pendência segue sinalizada e desabilitada; cronômetro local sem RPC adicional.
-Texto tratado com textContent; CSS separado em Estilos.html; três idiomas completos.
-Nenhum arquivo .gs, schema, escopo, propriedade ou conteúdo de planilha modificado.
-Ambiente de comandos indisponível: suíte completa de backend não foi reexecutada nesta sessão.
-Não houve renderização real nem acesso ao Apps Script, Drive, Sheets ou tablet físicos.
-Os 279 testes da v0.23 nas seções históricas do README não representam nova execução.
-Atualização: criar HTML Estilos, substituir Index, salvar e publicar New version.
-Sem preparação/migração de planilha para esta versão.
+Colgate v0.25 — 311 testes Node simulados aprovados.
+25 acesso; 33 chegada; 47 operação; 14 sessão; 100 frontend; 49 gravação; 26 Colômbia; 13 fila; 4 medições.
+Baseline v0.24: 296 testes Node aprovados antes das alterações.
+RETER usa fila persistente e fecha modal após salvar localmente; erro local conserva formulário.
+Causas de pneus/interior no Brasil, múltipla seleção/Outro e validação no servidor, versão BR-2.
+Aprovações antigas e reenvios legados preservados; CO-2 permanece colombiano.
+Pergunta sobre carga independe de carretas; itens de carga/lacre ocultos quando Não.
+Saídas SAIDA-2 não aceitam NA como resposta de carga; itens ocultos usam NA e não Conforme.
+Carro sem carreta com carga validado, incluindo documentos e foto de lacre exigidos.
+Logo corporativo oficial incorporado nos temas claro e escuro, sem chamada externa em execução.
+Não houve Apps Script/Google/Drive/Sheets real, tablet físico ou teste real de concorrência/carga.
+Renderização real indisponível: download do navegador de testes retornou HTTP 403.
+Nenhuma aba, cabeçalho, escopo ou propriedade nova; sem migração nesta atualização.

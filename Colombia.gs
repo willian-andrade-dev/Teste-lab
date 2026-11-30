@@ -25,18 +25,8 @@ function prepararColombia_(ss){
     sh.setFrozenRows(1);
   });
 }
-function validarCausasColombia_(d,checklist){
-  const out={};
-  for(const [k,opcoes] of Object.entries(CO_REGRAS_.causas)){
-    if(checklist[k]?.estado!=='NAO_CONFORME')continue;
-    const item=d.causas?.[k];
-    if(!item||!Array.isArray(item.opcoes)||!item.opcoes.length||new Set(item.opcoes).size!==item.opcoes.length||item.opcoes.some(x=>!opcoes.includes(x)))falhar_('CAUSAS_OBRIGATORIAS');
-    out[k]={
-      opcoes:item.opcoes.slice().sort(),outro:textoChegada_(item.outro,'outro',300,item.opcoes.includes('OUTRO'))
-    };
-  }
-  return out;
-}
+function validarCausasColombia_(d,checklist){return validarCausasInspecao_(d,checklist,'CO');}
+
 function atualizarVeiculoColombia_(ss,placa,tipo,observacao,utc){
   const sh=ss.getSheetByName('Veiculos_CO_v1');
   conferirCabecalho_(sh,CO_VEICULO_HEADERS_);

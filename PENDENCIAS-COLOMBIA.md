@@ -1,3 +1,20 @@
+# Atualização v0.25 — sincronização e aplicabilidade
+
+| Pedido | Situação | Evidência / limite |
+|---|---|---|
+| Avaliação sem esperar gravação no servidor | Implementado e testado | RETER usa fila persistente; modal fecha só após persistência local; confirmação e autorização continuam distintas. |
+| Logo Colgate-Palmolive | Implementado | SVGs oficiais incorporados em claro/escuro; fontes no README. Sem renderização real nesta sessão. |
+| Causas selecionáveis também no Brasil | Implementado e testado | BR-2 para pneus/interior; catálogo compartilhado explicitamente, sem copiar causa “não está vazio”. CO-2 preservado. |
+| Carga/lacres somente quando sai com carga | Implementado e testado | SAIDA-2 oculta e limpa itens não aplicáveis; servidor valida. |
+| Carro sem carreta pode sair carregado | Implementado e testado | Pergunta Sim/Não independente de número de placas; documentos/fotos aplicáveis preservados. |
+| Registros/pedidos antigos | Preservados nos testes | Vistorias antigas aprovadas e reenvios legados conservam a versão original. |
+
+Atualizar Index.html, Estilos.html, ColombiaUI.html, Chegada.gs, Operacao.gs e Colombia.gs; salvar e publicar New version. Rodapé teste 0.25. Nenhuma preparação/migração de planilha necessária.
+
+311 testes Node com serviços Google/Drive/Sheets e DOM simulados passaram. Sem validação real de tablet/Apps Script/Drive/planilha; download do navegador de teste retornou HTTP 403. As dependências do formulário original completo de saída e da configuração real permanecem abertas.
+
+---
+
 # Atualização v0.24 — operação mais compacta
 
 | Mudança | Situação | Limite |

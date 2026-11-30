@@ -1,5 +1,5 @@
 <script>
-/** Componentes exclusivos CO, usando os serviços e formulários existentes. */
+/** Inspeção por configuração e componentes colombianos, com serviços compartilhados. */
 let coPhoto='',coObservationEpoch=0,coObservationTimer;
 function inspectionCause(k,x,saved){
   const item=saved?.causas?.[k];
@@ -11,13 +11,17 @@ function entryKeys(){
 function entryNeedsPhoto(v){
   return config?.pais==='CO'?!!v.lacres?.length:!!v.faturas?.length;
 }
-function coCauses(k,row){
-  if(config.pais!=='CO'||!config.regrasCO?.causas[k])return;
+function inspectionRules(){
+ if(approvedInspection()&&!movement.viagem.retencao?.versaoChecklist)return {causas:{}};
+ return config.regrasChecklist||(config.pais==='CO'?config.regrasCO:null)||{causas:{}};
+}
+function checklistCauses(k,row){
+  if(!inspectionRules().causas?.[k])return;
   const saved=movement.viagem.retencao?.causas?.[k],group=document.createElement('div');
   group.id='causes-'+k;
   group.className='cause-options';
   const cause=$('cause-'+k);
-  for(const code of config.regrasCO.causas[k]){
+  for(const code of inspectionRules().causas[k]){
     const label=document.createElement('label');
     label.className='choice';
     const input=document.createElement('input');
@@ -28,15 +32,15 @@ function coCauses(k,row){
     const text=document.createElement('span');
     text.dataset.t='cause_'+code;
     label.append(input,text);
-    input.onchange=()=>syncCoCause(k);
+    input.onchange=()=>syncChecklistCause(k);
     group.append(label);
   }
   const other=field('other-'+k,{
-    max:300
+    max:200
   }
   ,group);
   other.value=saved?.outro||'';
-  other.oninput=()=>syncCoCause(k);
+  other.oninput=()=>syncChecklistCause(k);
   row.append(group);
   const radioChange=()=>{
     const nc=document.querySelector('input[name="chk-'+k+'"]:checked')?.value==='NAO_CONFORME';
@@ -44,7 +48,7 @@ function coCauses(k,row){
     cause.required=false;
     cause.hidden=true;
     $('field-other-'+k).hidden=!$('co-'+k+'-OUTRO').checked;
-    other.required=nc&&$('co-'+k+'-OUTRO').checked;
+    other.required=nc&&$('co-'+k+'-OUTRO').checked;other.disabled=!nc;for(const el of group.querySelectorAll('input'))el.disabled=!nc||approvedInspection();
   };
   for(const state of ['CONFORME','NAO_CONFORME','NA']){
     const el=$('chk-'+k+'-'+state);
@@ -58,19 +62,21 @@ function coCauses(k,row){
   }
   radioChange();
 }
-function syncCoCause(k){
-  const selected=config.regrasCO.causas[k].filter(code=>$('co-'+k+'-'+code)?.checked);
+function syncChecklistCause(k){
+  const selected=inspectionRules().causas[k].filter(code=>$('co-'+k+'-'+code)?.checked);
   $('field-other-'+k).hidden=!selected.includes('OUTRO');
-  $('other-'+k).required=selected.includes('OUTRO');
+  $('other-'+k).required=selected.includes('OUTRO');$('other-'+k).disabled=false;
   $('cause-'+k).value=selected.join(', ')+(selected.includes('OUTRO')?' — '+value('other-'+k):'');
+  const valid=selected.length>0&&(!selected.includes('OUTRO')||!!value('other-'+k));$('causes-'+k).classList.toggle('invalid',!valid);$('causes-'+k).setAttribute('aria-invalid',String(!valid));
   updateEntryDecision();
 }
-function readCoCauses(){
+function readChecklistCauses(){
   const result={};
-  for(const k of Object.keys(config.regrasCO?.causas||{})){
+  for(const k of Object.keys(inspectionRules().causas||{})){
     if(document.querySelector('input[name="chk-'+k+'"]:checked')?.value!=='NAO_CONFORME')continue;
-    const opcoes=config.regrasCO.causas[k].filter(code=>$('co-'+k+'-'+code)?.checked);
+    const opcoes=inspectionRules().causas[k].filter(code=>$('co-'+k+'-'+code)?.checked);
     if(!opcoes.length||(opcoes.includes('OUTRO')&&!value('other-'+k))){
+      $('causes-'+k)?.classList.add('invalid');$('causes-'+k)?.setAttribute('aria-invalid','true');
       message('coCausesRequired');
       $('causes-'+k)?.scrollIntoView({
         block:'center'
@@ -83,15 +89,25 @@ function readCoCauses(){
   }
   return result;
 }
+/** Reaplica bloqueios após captura de foto ou chamada que desabilitou o formulário. */
+function restoreInspectionControls(){
+ if(!movement||!['ENTRADA','RETER'].includes(movement.acao))return;
+ const approved=approvedInspection();
+ for(const key of entryKeys()){
+  for(const state of ['CONFORME','NAO_CONFORME','NA']){const input=$('chk-'+key+'-'+state);if(input)input.disabled=approved;}
+  if($('cause-'+key))$('cause-'+key).readOnly=approved;
+  const group=$('causes-'+key);if(group){const nc=document.querySelector('input[name="chk-'+key+'"]:checked')?.value==='NAO_CONFORME';for(const input of group.querySelectorAll('input'))input.disabled=approved||!nc;}
+ }
+ if($('divergencia'))$('divergencia').readOnly=approved;
+}
 function setupColombiaMovement(){
   coPhoto='';
-  if(config.pais!=='CO')return;
   const approved=approvedInspection();
-  for(const k of Object.keys(config.regrasCO?.causas||{})){
+  for(const k of Object.keys(inspectionRules().causas||{})){
     const root=$('causes-'+k);
     if(root)for(const el of root.querySelectorAll('input'))el.disabled=approved;
   }
-  if(movement.acao!=='SAIDA')return;
+  if(config.pais!=='CO'||movement.acao!=='SAIDA')return;
   const area=document.createElement('div');
   area.className='field wide';
   area.id='coJointPhoto';

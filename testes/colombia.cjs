@@ -69,4 +69,7 @@ test('Colômbia permite saída sem carreta como NA, preservando destino e foto c
 
 test('Sem carreta na saída mantém a antiga no estoque, mas NA com a original é bloqueado',()=>{const v=arr(),inside=sandbox.registrarMovimentoBackend(move(v,'ENTRADA')).viagem;blocked(()=>sandbox.registrarMovimentoBackend(exit(inside,{carregado:'NA'})),'CAMPO_INVALIDO:carregado');const r=sandbox.registrarMovimentoBackend(exit(inside,{carregado:'NA',trocarCarretas:'SIM',placasCarretasSaida:[]}));assert.equal(r.viagem.status,'CONCLUIDO');assert(r.patio.some(x=>x.placa===v.placa2));});
 
+
+test('Colômbia publica o mesmo catálogo e saída moderna vazia mantém foto conjunta e destino',()=>{assert.equal(sandbox.obterConfiguracaoChegadaBackend('CO30').regrasChecklist.versao,'CO-2');const v=arr({placa2:''}),inside=sandbox.registrarMovimentoBackend(move(v,'ENTRADA')).viagem;const d=exit(inside,{versaoChecklistSaida:'SAIDA-2',checklist:{veiculo:{estado:'CONFORME',causa:''},carga:{estado:'NA',causa:''},lacres:{estado:'NA',causa:''}}});blocked(()=>sandbox.registrarMovimentoBackend({...d,destino:''}),'CAMPO_OBRIGATORIO:destino');blocked(()=>sandbox.registrarMovimentoBackend({...d,fotoConjunto:''}),'FOTO_CONJUNTO_OBRIGATORIA');assert.equal(sandbox.registrarMovimentoBackend(d).viagem.status,'CONCLUIDO');});
+
 console.log(tests.join('\n'));console.log(`${tests.length} testes colombianos aprovados.`);fs.writeFileSync(path.join(base,'VALIDACAO-COLOMBIA.txt'),tests.join('\n')+'\nServiços Google/Drive simulados. Sem acesso à planilha real.\n');

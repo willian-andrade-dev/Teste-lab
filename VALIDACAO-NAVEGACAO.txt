@@ -1,8 +1,3 @@
-Colgate v0.24 — 90 testes de frontend aprovados em V8/DOM simulado.
-Executor com adaptadores em memória para fs/path/vm/assert; não foi execução nativa do Node.
-Baseline de 73 testes da v0.23 aprovado no mesmo executor antes das alterações.
-Sem navegador/renderização real, Apps Script, planilhas, Drive ou tablet físico.
-
 PASS Trinta trocas de aba com dados recentes não fazem RPC
 PASS Atualização atrasada não bloqueia navegação ou campos
 PASS Checklist pode abrir enquanto o servidor atualiza em segundo plano
@@ -70,7 +65,6 @@ PASS Produtos colombianos permitem seleção por toque, busca e coleta sem Ctrl
 PASS Pré-cadastro fica fora dos campos e empresa mantém posição ao mudar finalidade
 PASS Erro de login mostra correção da configuração antes da mensagem genérica de acesso
 PASS Placas brasileiras antigas e Mercosul são normalizadas; a regra colombiana continua separada
-PASS Sem carreta a pergunta de carga fica oculta em ambos os países, sem declarar veículo vazio
 PASS Segunda carreta de saída depende de primeira selecionada e de toque no mais
 PASS Um único botão mais fica ao lado da primeira nota e lacre, com rótulo acessível traduzido
 PASS HUD mostra só placa e tempo, permanece nas três telas e restringe inclusão ao gestor
@@ -93,5 +87,18 @@ PASS Conferência de placas e foto ficam na saída, sem sobrecarregar a entrada
 PASS Versão e estilos possuem referência explícita para conferir a atualização
 PASS Idioma muda o texto da ação sem mudar respostas ou invalidar aprovação
 PASS Cartão sem instante de entrada mostra ausência de dado em vez de tempo inventado
+PASS Reter fecha a vistoria após persistência local sem esperar o servidor
+PASS Falha de persistência local de retenção conserva a vistoria aberta
+PASS Brasil oferece múltiplas causas de pneus e Outro exige descrição
+PASS Interior brasileiro reutiliza causas pertinentes sem exigir que a carreta esteja vazia
+PASS Causa oculta não mantém descrição obrigatória ao voltar para conforme
+PASS Vistoria brasileira antiga aprovada conserva causa livre sem exigir catálogo novo
+PASS Carro com uma placa responde sobre carga nos dois países
+PASS Descarregado oculta carga e lacres e limpa respostas antigas
+PASS Saída nova não aceita NA como resposta de carga mesmo sem carreta
+PASS Logo corporativo está incorporado nos dois temas sem requisição externa
+PASS Captura de foto não reabre vistoria e causas brasileiras já aprovadas
 
-90 testes de lógica de interface; não constituem medição de latência ou teste visual.
+100 testes de lógica do frontend em VM/DOM simulado.
+Trinta trocas de aba após carga inicial sem RPC.
+Não é uma medição de latência nem um teste visual no navegador real.

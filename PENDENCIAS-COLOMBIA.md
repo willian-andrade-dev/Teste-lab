@@ -6,7 +6,7 @@
 | Catálogo externo com duas abas | Concluído em código/testes | CatalogoColombia.gs; mapeamento declarativo; produtos e matéria-prima no seletor existente; validação no servidor, zeros e status opcional. |
 | Isolamento e acesso | Preservado nos testes | BR permanece local; país/unidade autorizados antes de ler origem; nenhuma mudança de escopos ou compartilhamento. |
 | Reenvios e indisponibilidade | Concluído em código/testes | Códigos históricos/hash preservados; origem inacessível e conflitos impedem novas gravações, sem fallback silencioso. |
-| Planilha corporativa | Dependência externa | Usuário enviará foto dos nomes/cabeçalhos. ID privado, leitura e dados reais ainda não conferidos. Modelo copiável: CATALOGO_CO.txt. |
+| Planilha corporativa | Dependência externa | Foto de produto terminado recebida: cabeçalhos na linha 4. Usuário confirmou a mesma estrutura para matéria-prima. Modelo atualizado em CATALOGO_CO.txt; conferir grafia exata das abas. ID privado, acesso e dados reais ainda não conferidos. |
 | Homologação operacional | Dependência externa | Executar verificarCatalogoColombia como ADMINISTRADOR/CO e testar um material de cada aba. Nenhum acesso Google/tablet nesta sessão. |
 
 ---

@@ -1,6 +1,6 @@
 # v0.32 — catálogo colombiano externo e grupos incompletos
 
-As abas de **produtos e matéria-prima** de uma planilha externa podem alimentar o mesmo menu colombiano, pesquisável por código/descrição. Configure **CATALOGO_CO** nas Script properties conforme [CATALOGO_CO.txt](CATALOGO_CO.txt). Nomes reais das abas, cabeçalhos, ID e permissões ainda dependem da configuração corporativa; não foram consultados nesta entrega.
+As abas de **produtos e matéria-prima** de uma planilha externa podem alimentar o mesmo menu colombiano, pesquisável por código/descrição. Configure **CATALOGO_CO** nas Script properties conforme [CATALOGO_CO.txt](CATALOGO_CO.txt). Produto terminado tem cabeçalhos na linha 4 (`Código`, `Descripción`, `Estado`, ativo `Activo`), conforme foto. O usuário confirmou a mesma estrutura para matéria-prima. Modelo usa `1.PRODUCTO TERMINADO` e `2.MATERIA_PRIMA`; conferir grafia exata das abas. ID, acesso e leitura das planilhas corporativas ainda não foram verificados.
 
 Atualizar de v0.31: **Chegada.gs, Colombia.gs, Index.html e ArquivoLote.gs**; criar **CatalogoColombia.gs** como arquivo Script. Publicar New version, rodapé **0.32**. Sem migração de dados, sem alteração de escopos ou compartilhamentos, sem novo gatilho. Não altere as propriedades de arquivamento/revisão por uma simples atualização de código.
 

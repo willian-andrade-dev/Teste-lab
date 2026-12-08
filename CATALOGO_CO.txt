@@ -4,11 +4,11 @@ CATALOGO EXTERNO CO — VERSAO 0.32
    CatalogoColombia.gs. Substitua Chegada.gs, Colombia.gs e Index.html.
 2. Em Project Settings > Script properties > Add script property:
    Property: CATALOGO_CO
-   Value: o JSON abaixo, inteiro, SOMENTE DEPOIS de confirmar a segunda aba.
-   MODELO PARCIAL: produto terminado conferido pela foto; materia-prima pendente.
-   Nao aplique este JSON ainda: a segunda fonte continua sendo um exemplo.
+   Value: o JSON abaixo, inteiro. Substitua apenas o ID e confira os nomes das abas.
+   Produto terminado: estrutura lida na foto.
+   Materia-prima: mesma estrutura confirmada pelo usuario.
 
-{"planilhaId":"COLE_SOMENTE_O_ID_DA_PLANILHA_DE_CATALOGO","fontes":[{"tipo":"PRODUTO","aba":"1.PRODUCTO TERMINADO","linhaCabecalho":4,"colunas":{"codigo":"Código","descricao":"Descripción","status":"Estado"},"ativos":["Activo"]},{"tipo":"MATERIA_PRIMA","aba":"Materia prima","linhaCabecalho":1,"colunas":{"codigo":"SAP","descricao":"Material"}}]}
+{"planilhaId":"COLE_SOMENTE_O_ID_DA_PLANILHA_DE_CATALOGO","fontes":[{"tipo":"PRODUTO","aba":"1.PRODUCTO TERMINADO","linhaCabecalho":4,"colunas":{"codigo":"Código","descricao":"Descripción","status":"Estado"},"ativos":["Activo"]},{"tipo":"MATERIA_PRIMA","aba":"2.MATERIA_PRIMA","linhaCabecalho":4,"colunas":{"codigo":"Código","descricao":"Descripción","status":"Estado"},"ativos":["Activo"]}]}
 
 CONFERIDO PELA FOTO RECEBIDA:
 - Produto terminado: aba 1.PRODUCTO TERMINADO; cabecalho na linha 4.
@@ -17,10 +17,16 @@ CONFERIDO PELA FOTO RECEBIDA:
 - Linhas ocultas pelo filtro visual nao sao automaticamente descartadas:
   a integracao usa a coluna Estado para selecionar Activo.
 
-PENDENTE: foto da aba de materia-prima aberta, mostrando nome completo da aba,
-numero da linha dos cabecalhos e nomes das colunas. SAP/Material/linha 1 na segunda
-fonte acima ainda sao exemplos, nao foram confirmados. O ID da planilha tambem
-nao esta visivel; voce o preenche privadamente no Apps Script.
+CONFIRMADO PELO USUARIO:
+- Materia-prima usa os mesmos cabecalhos da linha 4 e o mesmo Estado/Activo.
+- O valor da coluna Tipo muda para materia-prima. A integracao distingue as
+  fontes pelo campo tecnico tipo; nao exige alterar a coluna Tipo da planilha.
+- Nomes usados no modelo: 1.PRODUCTO TERMINADO e 2.MATERIA_PRIMA.
+  Confira os nomes exatos nas abas: espacos, pontos e sublinhados contam.
+  Se o segundo nome diferir, ajuste somente o campo aba dessa fonte.
+- O ID nao esta visivel na foto: preencha-o privadamente no Apps Script.
+- A foto e a confirmacao descrevem o formato, mas nao substituem a verificacao
+  real de acesso, quantidade de linhas, cabecalhos e codigos pelo diagnostico.
 
 O ID fica entre /d/ e /edit na URL. Configure-o SOMENTE no Apps Script;
 nao publique o ID ou dados corporativos neste repositorio publico.

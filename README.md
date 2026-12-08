@@ -1,3 +1,20 @@
+# v0.32 — catálogo colombiano externo e grupos incompletos
+
+As abas de **produtos e matéria-prima** de uma planilha externa podem alimentar o mesmo menu colombiano, pesquisável por código/descrição. Configure **CATALOGO_CO** nas Script properties conforme [CATALOGO_CO.txt](CATALOGO_CO.txt). Nomes reais das abas, cabeçalhos, ID e permissões ainda dependem da configuração corporativa; não foram consultados nesta entrega.
+
+Atualizar de v0.31: **Chegada.gs, Colombia.gs, Index.html e ArquivoLote.gs**; criar **CatalogoColombia.gs** como arquivo Script. Publicar New version, rodapé **0.32**. Sem migração de dados, sem alteração de escopos ou compartilhamentos, sem novo gatilho. Não altere as propriedades de arquivamento/revisão por uma simples atualização de código.
+
+- Sem CATALOGO_CO, preserva Produtos_v2 local; Brasil sempre mantém sua lista local. Uma configuração externa inválida bloqueia o carregamento, sem substituir silenciosamente a origem.
+- Leitura externa somente no servidor, duas fontes declaradas, cabeçalhos mapeáveis, status opcional, códigos de texto, cache de até 120 segundos. A validação de novas chegadas usa o mesmo catálogo. Reenvios já confirmados preservam seus códigos históricos e ainda exigem autor/escopo/hash coincidentes.
+- Códigos iguais e nomes iguais são mesclados. Descrições conflitantes para o mesmo código são recusadas para evitar ambiguidade no identificador histórico. Nenhum cadastro ou arquivo é removido.
+- **grupo:5 já era máximo, sem mínimo de cinco**. Testes explícitos cobrem 1–4, reconciliação, fotos e repetição. O log de SEM_CANDIDATO agora informa `diagnostico.impedidos`, `totalAtivas` e `minimoGrupo:1`. Não há evidência de exigência de cinco no código atual. Registros concluídos hoje, dependências de transferência ou ausência de eventos podem impedir os quatro relatados; conferir simulação/log real.
+
+Como ADMINISTRADOR com país CO selecionado, executar **verificarCatalogoColombia()** após configurar. Apenas lê, atualiza cache e registra contagens, sem códigos/IDs corporativos no log. O seletor existente continua permitindo seleção de vários materiais das duas abas nas finalidades aplicáveis. Se os dados da origem mudarem, recarregue o aplicativo após o prazo do cache ou execute o diagnóstico.
+
+Validação local: **478 aprovações (473 Node simuladas e 5 Python/SQLite locais)**, incluindo 43 testes CO e 110 de arquivamento. Nenhuma conexão à planilha externa, execução Apps Script ou validação em tablet real foi realizada.
+
+---
+
 # v0.31 — arquivamento em grupos para maior volume diário
 
 Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/metadados de fotos e relatórios ativos**, após cópia e verificação em histórico separado por país/ano. Pátio, transferências, assinaturas, cadastros e reenvios são preservados. A rotina começa **desativada**; nenhuma planilha real foi alterada nesta entrega.

@@ -168,7 +168,7 @@ function verificarConfiguracaoColombia(){
       return {
         codigo,encontrada:!!u,nome:u?.Nome||'',endereco:u?.Endereco||''
       };
-    }),produtos:catalogo_(ss,'Produtos_v2').length,transportadoras:catalogo_(ss,'Transportadoras_v2').length
+    }),produtos:produtosChegada_(ss,c).length,transportadoras:catalogo_(ss,'Transportadoras_v2').length
   };
   console.log(JSON.stringify(result));
   return result;

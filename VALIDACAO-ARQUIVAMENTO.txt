@@ -101,5 +101,11 @@ PASS Reconciliacao paginada verifica as 105 viagens sem repetir ou omitir refere
 PASS Simulacao informa jobs pendentes mesmo quando fontes ja sairam da base
 PASS Homologacao executa somente um grupo sem alterar propriedades ou revisao
 PASS Restauracao de viagem de grupo e novo arquivamento preservam estoque e diario incremental
+PASS Grupo de ate cinco arquiva imediatamente 1 viagens elegiveis sem esperar completar
+PASS Grupo de ate cinco arquiva imediatamente 2 viagens elegiveis sem esperar completar
+PASS Grupo de ate cinco arquiva imediatamente 3 viagens elegiveis sem esperar completar
+PASS Grupo de ate cinco arquiva imediatamente 4 viagens elegiveis sem esperar completar
+PASS Ausencia de elegiveis informa motivos em vez de sugerir tamanho minimo de grupo
+PASS Lote de sete confirma grupo cheio e resto de dois na mesma execucao
 PASS Medicao de chamadas do arquivamento com foto
 Serviços Google/Drive/Sheets simulados; sem migração real.

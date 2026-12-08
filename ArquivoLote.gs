@@ -28,7 +28,7 @@ function arqSelecionarGrupo_(ss, c, cfg, limite) {
   }
   const plan = arqPlano_(ss, c, cfg),
     chosen = plan.eligible.slice(0, limite);
-  if (!chosen.length) return { jobs: [], fontes: new Map() };
+  if (!chosen.length) return { jobs: [], fontes: new Map(), diagnostico: {totalAtivas: plan.rows.length, impedidos: plan.reasons} };
   const ordem = arqSequenciar_(ss, c, plan.events),
     fontes = arqFontesVarios_(
       ss,
@@ -248,7 +248,8 @@ function arqExecutarAgrupado_(c, cfg, ss) {
     grupos = [];
   let processados = 0,
     motivo = "SEM_CANDIDATO",
-    ultimoMs = 0;
+    ultimoMs = 0,
+    diagnostico = null;
   try {
     while (processados < cfg.lote) {
       const restante = cfg.limiteMs - (Date.now() - inicio);
@@ -276,6 +277,7 @@ function arqExecutarAgrupado_(c, cfg, ss) {
       );
       if (!selection.jobs.length) {
         motivo = "SEM_CANDIDATO";
+        diagnostico = selection.diagnostico;
         break;
       }
       try {
@@ -320,6 +322,8 @@ function arqExecutarAgrupado_(c, cfg, ss) {
         motivoParada: motivo,
         pendentes: grupos.reduce((n, g) => n + g.pendentes, 0),
         grupo: cfg.grupo,
+        minimoGrupo: 1,
+        diagnostico,
         grupos,
         viagensPorMinuto:
           duracaoMs > 0

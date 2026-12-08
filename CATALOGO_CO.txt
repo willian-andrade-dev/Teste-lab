@@ -1,0 +1,51 @@
+CATALOGO EXTERNO CO — VERSAO 0.32
+
+1. No Apps Script, crie um arquivo Script chamado CatalogoColombia e copie
+   CatalogoColombia.gs. Substitua Chegada.gs, Colombia.gs e Index.html.
+2. Em Project Settings > Script properties > Add script property:
+   Property: CATALOGO_CO
+   Value: o JSON abaixo, inteiro. Substitua os exemplos pelos nomes reais.
+   Estes nomes de abas/colunas SAO EXEMPLOS; ainda aguardamos a foto do catálogo.
+
+{"planilhaId":"COLE_SOMENTE_O_ID_DA_PLANILHA_DE_CATALOGO","fontes":[{"tipo":"PRODUTO","aba":"Productos","linhaCabecalho":1,"colunas":{"codigo":"Código","descricao":"Descripción","status":"Estado"},"ativos":["Activo"]},{"tipo":"MATERIA_PRIMA","aba":"Materia prima","linhaCabecalho":1,"colunas":{"codigo":"SAP","descricao":"Material"}}]}
+
+O ID fica entre /d/ e /edit na URL. Configure-o SOMENTE no Apps Script;
+nao publique o ID ou dados corporativos neste repositorio publico.
+As duas abas ficam no mesmo arquivo externo. Ambas aparecem no menu existente.
+Os nomes de coluna precisam corresponder aos cabecalhos (acentos incluidos).
+linhaCabecalho e o numero da linha onde estao os titulos, a partir de 1.
+Se nao houver coluna de status, REMOVA "status":"Estado" e "ativos":["Activo"]
+da respectiva fonte: todas as linhas com codigo e descricao serao consideradas.
+Se houver status, configure os valores que significam ativo, ex.: ["ATIVO","SI"].
+Os tipos tecnicos PRODUTO e MATERIA_PRIMA devem permanecer como estao.
+
+3. Entre no aplicativo como ADMINISTRADOR e selecione Colombia. No editor,
+   execute verificarCatalogoColombia. O Execution log mostra as quantidades.
+   Ele nao modifica nenhuma linha do catalogo, da operacao ou dos historicos.
+   A conta executora da implantacao deve ter acesso de leitura ao catalogo.
+   Nao e necessario tornar a planilha publica nem ampliar compartilhamentos.
+4. Publique New version e reabra a chegada. Selecione Exportacion, Materia Prima
+   ou Importacion e pesquise um codigo de cada aba no menu de produtos.
+   Selecione os materiais e confira sua gravacao na viagem.
+
+Cache: ate 120 segundos. Apos editar o catalogo, aguarde esse prazo ou execute
+verificarCatalogoColombia para atualizar o cache e recarregue o aplicativo.
+Nenhuma sincronizacao de copia nem gatilho novo e necessario.
+Uma falha nao usa silenciosamente a lista antiga. Codigos iguais com descricoes
+iguais sao mesclados; descricoes diferentes para o mesmo codigo exigem correcao
+na origem para evitar selecionar o material errado.
+Formate codigos como texto na origem para preservar zeros iniciais; se ja foram
+perdidos por armazenamento numerico, o sistema nao consegue adivinhar os zeros.
+Remover CATALOGO_CO retorna a lista local Produtos_v2. Nao apaga viagens.
+O Brasil continua usando seu proprio Produtos_v2.
+
+ARQUIVAMENTO: GRUPO DE ATE CINCO, NAO EXATAMENTE CINCO
+Substitua ArquivoLote.gs pela versao atual. Nao altere IDs ou revisoes existentes
+apenas por essa atualizacao de codigo. grupo:5 e teto: 1, 2, 3 ou 4 elegiveis sao
+processados imediatamente. executarGrupoArquivamento homologa um grupo;
+executarLoteArquivamento processa varios ate o teto/tempo configurado.
+Quando nao houver elegiveis, o log inclui diagnostico.impedidos e minimoGrupo:1.
+Com retencaoDias:0, concluidos HOJE ficam ate o proximo dia no fuso do pais.
+Transferencias pendentes, viagens abertas e inconsistencias seguem protegidas.
+Use simularArquivamento para conferir os motivos de cada conjunto antes de mudar
+politica. Status visual Concluido sozinho nao comprova elegibilidade.

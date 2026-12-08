@@ -51,6 +51,13 @@ function catalogo_(ss,nome) {
     .filter(r=>r[r.length-1]==='ATIVO').map(r=>nome==='Produtos_v2'?{codigo:r[0].trim(),nome:r[1].trim()}:{nome:r[0].trim()})
     .filter(r=>r.nome&&(nome!=='Produtos_v2'||r.codigo));
 }
+function produtosChegada_(ss, c) {
+  if (c.pais.Pais !== 'CO') return catalogo_(ss, 'Produtos_v2');
+  const raw = propriedades_().getProperty('CATALOGO_CO');
+  if (!raw) return catalogo_(ss, 'Produtos_v2');
+  if (typeof catalogoExternoColombia_ !== 'function') falhar_('CATALOGO_ATUALIZACAO_INCOMPLETA');
+  return catalogoExternoColombia_(raw);
+}
 function obterConfiguracaoChegadaBackend(codigo) {
   const r=contextoUnidade_(codigo),ss=planilhaPais_(r.contexto);
   conferirCabecalho_(ss.getSheetByName('Chegadas_v2'),CHEGADA_HEADERS_);
@@ -58,7 +65,7 @@ function obterConfiguracaoChegadaBackend(codigo) {
     oficial:r.contexto.usuario.Nome||r.contexto.email,
     tag:r.contexto.pais.Pais==='BR'&&/IMIGRANTES/i.test(r.unidade.Codigo+' '+r.unidade.Nome),
     origens:r.contexto.origens.filter(u=>u.Codigo!==r.unidade.Codigo).map(u=>({codigo:u.Codigo,nome:u.Nome})),
-    produtos:catalogo_(ss,'Produtos_v2'),transportadoras:catalogo_(ss,'Transportadoras_v2')};
+    produtos:produtosChegada_(ss,r.contexto),transportadoras:catalogo_(ss,'Transportadoras_v2')};
 }
 function textoChegada_(v,field,max,required) {
   if(v!==undefined&&v!==null&&typeof v!=='string')falhar_('CAMPO_INVALIDO:'+field);
@@ -122,7 +129,7 @@ function validarChegada_(d,c,ss,placasLegadas=false) {
   if(fin==='IMPORTACAO'&&out.faturas.length!==1)falhar_('CAMPO_INVALIDO:faturas');
   if(!out.faturas.length&&!req('lacreEntrada'))out.lacres=[];
   if(req('lacreEntrada'))out.lacres=[textoChegada_(d.lacreEntrada,'lacreEntrada',100,true)];
-  if(out.produtos.length){const codigos=catalogo_(ss,'Produtos_v2').map(p=>p.codigo);if(out.produtos.some(p=>!codigos.includes(p)))falhar_('PRODUTO_INVALIDO');}
+  if(out.produtos.length&&!(placasLegadas&&pais==='CO'&&propriedades_().getProperty('CATALOGO_CO'))){const codigos=produtosChegada_(ss,c).map(p=>p.codigo);if(out.produtos.some(p=>!codigos.includes(p)))falhar_('PRODUTO_INVALIDO');}
   out.container=req('container')?containerChegada_(d.container):'';
   out.containerConfirmado=req('container')&&d.containerConfirmado===true;
   if(req('container')&&!out.containerConfirmado)falhar_('CONTAINER_NAO_CONFIRMADO');

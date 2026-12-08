@@ -1,3 +1,16 @@
+# v0.32 — complementos desta entrega
+
+| Pedido | Situação | Evidência / limite |
+|---|---|---|
+| Arquivar 1–4 com teto cinco | Já existente e validado; diagnóstico complementado | Testes com 1, 2, 3, 4 e 5, reconciliação/estoque/fotos/reenvio. SEM_CANDIDATO informa impedimentos. Não houve reprodução de mínimo cinco. |
+| Catálogo externo com duas abas | Concluído em código/testes | CatalogoColombia.gs; mapeamento declarativo; produtos e matéria-prima no seletor existente; validação no servidor, zeros e status opcional. |
+| Isolamento e acesso | Preservado nos testes | BR permanece local; país/unidade autorizados antes de ler origem; nenhuma mudança de escopos ou compartilhamento. |
+| Reenvios e indisponibilidade | Concluído em código/testes | Códigos históricos/hash preservados; origem inacessível e conflitos impedem novas gravações, sem fallback silencioso. |
+| Planilha corporativa | Dependência externa | Usuário enviará foto dos nomes/cabeçalhos. ID privado, leitura e dados reais ainda não conferidos. Modelo copiável: CATALOGO_CO.txt. |
+| Homologação operacional | Dependência externa | Executar verificarCatalogoColombia como ADMINISTRADOR/CO e testar um material de cada aba. Nenhum acesso Google/tablet nesta sessão. |
+
+---
+
 # v0.31 — matriz de arquivamento BR/CO
 
 | Requisito | Situação | Evidência / limite |

@@ -28,4 +28,17 @@ PASS Placas colombianas são validadas pelo formato comum, sem aplicar Mercosul
 PASS Novos registros não podem usar o país ou a opção legada enviados pelo navegador para ignorar formato
 PASS Chegada antiga fora do formato comum conserva histórico e reenvio idempotente
 PASS Comandos antigos de veículo e estoque preservam chave, hash e idempotência
+PASS Catálogo externo une produtos e matéria-prima, preserva zeros e ignora inativos
+PASS Matéria-prima e produto externo são aceitos no mesmo menu de exportação e gravados como texto
+PASS Brasil nunca abre o catálogo colombiano nem aceita sua configuração pelo navegador
+PASS Catálogo não configurado preserva lista local e nenhum ID do cliente escolhe a origem
+PASS Falha de origem, aba ou cabeçalho bloqueia catálogo sem fallback silencioso
+PASS Duplicatas iguais são mescladas; códigos ambíguos e linhas incompletas são recusados
+PASS Configuração externa exige duas origens e administradores colombianos para diagnóstico
+PASS Reenvio confirmado conserva códigos históricos retirados do catálogo, mas compara hash
+PASS Cache de 120 segundos evita reler a origem e diagnóstico força atualização
+PASS Alteração do mapeamento invalida o cache anterior
+PASS Cabeçalho em outra linha e colunas reordenadas mantêm o mapeamento por nome
+PASS Atualização incompleta bloqueia origem externa antes de usar catálogo local
+PASS Após expirar cache, indisponibilidade não permite gravar chegada com catálogo antigo
 Serviços Google/Drive simulados. Sem acesso à planilha real.

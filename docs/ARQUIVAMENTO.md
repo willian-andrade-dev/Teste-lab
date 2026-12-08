@@ -1,6 +1,6 @@
 # Arquivamento H1 — operação, recuperação e homologação
 
-Implementação v0.28, sobre o commit 3ca5b71. Código e ensaios locais; **nenhuma planilha corporativa foi consultada, configurada ou esvaziada nesta entrega**.
+Implementação v0.29; arquivamento H1 introduzido na v0.28 e rotina diária adicionada sobre o commit 56cf979. Código e ensaios locais; **nenhuma planilha corporativa foi consultada, configurada ou esvaziada nesta entrega**.
 
 ## Diagnóstico do código anterior
 
@@ -55,9 +55,9 @@ Pacotes não são reescritos para atualizar uma projeção. Uma nova versão de 
 
 ### 1. Atualizar o aplicativo
 
-A partir da v0.27, substituir `Code.gs`, `Chegada.gs`, `Operacao.gs`, `Patio.gs`, `Colombia.gs`, `Cancelamentos.gs` e `Index.html`. Criar `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e o HTML `Historico.html`. `Estilos.html` já deve existir no projeto.
+A partir da v0.27, substituir `Code.gs`, `Chegada.gs`, `Operacao.gs`, `Patio.gs`, `Colombia.gs`, `Cancelamentos.gs` e `Index.html`. Criar `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e o HTML `Historico.html`. `Estilos.html` já deve existir no projeto. Se já instalou a v0.28, nesta atualização diária basta substituir `Arquivo.gs` e `Index.html`, além de atualizar as propriedades e a revisão conforme abaixo. Não é preciso recriar históricos ou apagar abas.
 
-Salvar e publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Conferir **teste 0.28** na operação. Implantação antiga continua executando código antigo mesmo depois de salvar os arquivos.
+Salvar e publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Conferir **teste 0.29** na operação. Implantação antiga continua executando código antigo mesmo depois de salvar os arquivos.
 
 O manifesto padrão mantém os três escopos anteriores e permite preparar, simular e executar manualmente. Para os gatilhos opcionais, substituir appsscript.json pelo conteúdo de [appsscript-periodico.json](appsscript-periodico.json), que acrescenta somente `https://www.googleapis.com/auth/script.scriptapp`. Autorizar no editor antes de configurar a rotina; a implantação pode solicitar novo consentimento dos usuários. Não há ampliação dos escopos de planilhas/Drive ou alteração de compartilhamentos. Políticas da organização podem exigir intervenção do administrador Google.
 
@@ -70,19 +70,22 @@ No editor, **Project Settings → Script properties**, cadastrar os valores JSON
 `ARQUIVAMENTO_BR`
 
 ```json
-{"historicos":{"2026":"ID_HISTORICO_BR_2026"},"retencaoDias":30,"lote":3,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}
+{"historicos":{"2026":"ID_HISTORICO_BR_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":10,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}
 ```
 
 `ARQUIVAMENTO_CO`
 
 ```json
-{"historicos":{"2026":"ID_HISTORICO_CO_2026"},"retencaoDias":30,"lote":3,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}
+{"historicos":{"2026":"ID_HISTORICO_CO_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":10,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}
 ```
 
-- Retenção inicial de **30 dias**: escolha conservadora para manter ocorrências recentes acessíveis enquanto se homologa. Não ignora dependências. Aceita dias inteiros >= 1.
-- `lote`: 1–10 viagens por execução, inicialmente 3.
+- **Política diária recomendada:** `modo:"DIARIO"`, `retencaoDias:0` fecha o **dia local anterior**. À meia-noite, viagens encerradas até 23:59:59 do dia anterior tornam-se candidatas, sem exigir 24 horas desde a saída. Viagens encerradas no dia atual ficam para a próxima madrugada. Todos os impedimentos de dependência, integridade e transferência continuam valendo.
+- **Janela noturna:** `horaInicio:0`, `horaFim:4` permite iniciar lotes de 00:00 inclusive até 04:00 exclusive. Horas inteiras; início menor que fim, sem atravessar a meia-noite. Brasil usa `America/Sao_Paulo`; Colômbia usa `America/Bogota`, independentemente do projeto/dispositivo. O próprio horário de encerramento determina a partição anual, inclusive na virada do ano.
+- **Compatibilidade:** propriedades antigas sem `modo` continuam em `INTERVALO`, com a revisão anterior preservada. A ausência de `retencaoDias` ainda assume 30; valores positivos mantêm a janela corrida em múltiplos de 24h. Não há alteração automática nas propriedades reais. Para adotar o fechamento diário, substituir o JSON pelo modelo acima, simular/revisar novamente e reconfigurar a rotina.
+- Zero **não significa apagar sem segurança**: significa transferir encerradas de dias anteriores para o histórico verificado. A base continuará contendo viagens abertas, dependências, cadastros e índices técnicos.
+- `lote`: 1–10 viagens por execução; exemplo noturno com 10. O orçamento de tempo pode encerrar a admissão antes de chegar a esse número. O padrão omitido segue 3 para compatibilidade.
 - `limiteMs`: 1.000–25.000 ms, inicialmente 20.000. Limita a admissão de novos itens; não interrompe uma chamada Google em andamento no meio de uma confirmação.
-- `intervaloMinutos`: 15, 30 ou 60. A rotina é opcional e começa desativada.
+- `intervaloMinutos`: 15, 30 ou 60. No modo diário, o gatilho acorda nesse intervalo e só abre bases operacionais/históricas dentro da janela. Fora dela, apenas valida conta/configuração e retorna `foraJanela:true`. A rotina é opcional e começa desativada.
 - Adicionar novos anos ao mapa `historicos` e executar a preparação. **Não substituir o ID de um ano já utilizado**: isso exige uma migração de partição, não é um ajuste de configuração comum.
 - Não usar arquivos operacionais, de controle, compartilhados entre países ou já pertencentes a outro ano.
 - Não copiar do exemplo IDs de testes como `histBR`/`histCO`; eles só existem na suíte simulada.
@@ -114,9 +117,15 @@ O país escolhido respeita a sessão anterior (ou o país padrão sem sessão). 
 
 Somente após revisão, homologação e autorização do manifesto opcional, alterar `ativo` para `true` e executar `configurarRotinaArquivamento()` pelo editor do administrador responsável. Há um dono registrado por país e somente um gatilho daquele dono para o handler. Nova execução da configuração não duplica gatilhos.
 
+O gatilho periódico é mantido para escoar vários lotes na mesma madrugada e retomar falhas, sem criar gatilhos de continuação independentes. Não é uma única execução limitada a três viagens por dia. A primeira verificação acontece depois da virada conforme o relógio do Google; **não há garantia de disparo exato às 00:00**. Um lote admitido antes de 04:00 pode terminar depois desse horário. Chamadas manuais de `executarLoteArquivamento()` permanecem disponíveis ao administrador fora da janela, com a mesma política de retenção e revisão.
+
+Se o volume, tempo dos serviços, falhas, quota ou dependências impedirem concluir a limpeza na madrugada, os dados ficam preservados e serão retomados em outra verificação/noite. `simularArquivamento()` mostra o saldo elegível e os impedimentos; `consultarLotesArquivamento()` mostra falhas. Conferir na homologação o volume diário, o saldo pela manhã e os tempos reais antes de ajustar lote/janela. Isso reduz volume operacional, mas não garante planilha literalmente vazia nem ausência de lentidão.
+
+Referência do relógio: [Google — gatilhos instaláveis](https://developers.google.com/apps-script/guides/triggers/installable#time-driven_triggers).
+
 Os handlers `arquivarBrasilAgendado_` e `arquivarColombiaAgendado_` são privados para `google.script.run`. Usam a identidade efetiva do criador do gatilho e revalidam domínio, cadastro, perfil e unidades. Não dependem de sessão web que expire em quatro horas. Se a conta perder acesso, o trabalho é recusado.
 
-Para desativar: `ativo:false` e executar novamente `configurarRotinaArquivamento()`. Mudanças de política, lote, intervalo ou partições exigem repetir a simulação e substituir o código de revisão. Alterar somente `ativo` não muda esse código.
+Para desativar: `ativo:false` e executar novamente `configurarRotinaArquivamento()`. Mudanças de política, janela, lote, intervalo ou partições exigem repetir a simulação e substituir o código de revisão. Alterar somente `ativo` não muda esse código.
 
 Não apagar `ARQUIVO_SAL_*`, `ARQUIVO_SEQUENCIA_*`, índices, bases ou auditoria. `ARQUIVO_LEASE_*` é uma reserva temporária do trabalhador, não um cache descartável. A expiração de oito minutos ultrapassa o limite normal de seis minutos de uma execução do Apps Script e impede tomada concorrente enquanto uma execução ainda poderia estar viva. Os limites devem ser reavaliados se a plataforma mudar.
 
@@ -242,7 +251,7 @@ A rotina padrão admite no máximo 3 viagens por execução a cada 15 minutos qu
 ## Homologação e limites da entrega
 
 1. Usar cópias de testes dos arquivos operacionais e partições; cadastrar ADMINISTRADOR com o país correto.
-2. Criar uma viagem concluída antiga, outra aberta, outra recente e uma transferência pendente; conferir a simulação. Retenção de 1 dia pode ser usada na configuração de teste, com nova revisão.
+2. Criar uma viagem concluída ontem, outra aberta, outra concluída hoje e uma transferência pendente. Com `DIARIO`/retenção zero, conferir a elegibilidade antes/depois da meia-noite local, os impedimentos e a janela 00–04. Revisar a simulação antes de ativar e verificar mais de um lote e o saldo pela manhã.
 3. Conferir relatório, foto, duas assinaturas, observação e cadastro antes/depois de um lote.
 4. Deixar carreta A, retirar B; posteriormente retirar A com outro motorista. Arquivar em ambas as ordens e confirmar estoque.
 5. Conferir que transferência aberta impede origem; finalizar destino e arquivar, inclusive em anos distintos. Consultar documentos/foto no destino.

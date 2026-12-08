@@ -1,4 +1,4 @@
-# v0.28 — arquivamento seguro e histórico analítico
+# v0.29 — arquivamento diário na madrugada
 
 Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/metadados de fotos e relatórios ativos**, após cópia e verificação em histórico separado por país/ano. Pátio, transferências, assinaturas, cadastros e reenvios são preservados. A rotina começa **desativada**; nenhuma planilha real foi alterada nesta entrega.
 
@@ -7,9 +7,11 @@ Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/me
 - [Matriz de requisitos e dependências externas](PENDENCIAS-COLOMBIA.md).
 - [Importador Python para SQLite/CSV](ferramentas/importar_analitico.py).
 
+A política recomendada agora arquiva **encerradas de dias anteriores, diariamente entre 00:00 e 04:00 no horário de cada país**, em lotes sucessivos. Abertas, transferências pendentes e inconsistências permanecem na operação; históricos não expiram. Não é promessa de lentidão zero. Propriedades já instaladas conservam a política anterior até alteração explícita e nova revisão. Configurar `modo:"DIARIO"`, `retencaoDias:0`, `horaInicio:0`, `horaFim:4`; exemplos completos no guia.
+
 ## Atualizar o Apps Script
 
-Substituir **Code.gs, Chegada.gs, Operacao.gs, Patio.gs, Colombia.gs, Cancelamentos.gs e Index.html**. Criar **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Historico.html**. Manter os demais arquivos, inclusive Estilos.html e o manifesto atual para uso manual. Publicar **New version** e conferir **teste 0.28**.
+Substituir **Code.gs, Chegada.gs, Operacao.gs, Patio.gs, Colombia.gs, Cancelamentos.gs e Index.html**. Criar **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Historico.html**. Manter os demais arquivos, inclusive Estilos.html e o manifesto atual para uso manual. Publicar **New version** e conferir **teste 0.29**.
 
 O uso manual mantém os três escopos atuais. Para habilitar gatilhos opcionais, o manifesto de referência [docs/appsscript-periodico.json](docs/appsscript-periodico.json) acrescenta `script.scriptapp`; será necessário autorizar no editor e pode haver novo consentimento dos usuários. Os escopos e compartilhamentos de planilhas/Drive não foram ampliados.
 
@@ -21,7 +23,7 @@ O uso manual mantém os três escopos atuais. Para habilitar gatilhos opcionais,
 4. Homologar um lote com `executarLoteArquivamento()`, `consultarLotesArquivamento()` e `reconciliarArquivamento()` em cópias de teste.
 5. Somente depois, se desejado, definir `ativo:true` e executar `configurarRotinaArquivamento()` no editor do administrador responsável.
 
-Padrão conservador: retenção de 30 dias, até 3 viagens por execução, intervalo de 15 minutos quando habilitado, orçamento de 20 segundos entre itens. Ajustar conforme medições. Adicionar novos anos ao mapa; não remapear um ano já usado.
+Modelo recomendado diário: encerradas de dias anteriores (`retencaoDias:0`), janela local 00–04, até 10 viagens por execução, intervalo de 15 minutos e orçamento de 20 segundos entre itens. Propriedades antigas/omitidas mantêm 30 dias e lote 3 para compatibilidade. Ajustar conforme medições. Adicionar novos anos ao mapa; não remapear um ano já usado.
 
 Repetir os passos para BR e CO. Apenas abrir o aplicativo não arquiva registros. Não foram executadas preparação/migração em arquivos reais nesta sessão.
 
@@ -33,7 +35,7 @@ Conforme definição operacional acordada, **tempo de carga/descarga estimado = 
 
 ## Validação
 
-**408 testes aprovados: 403 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 53 testes novos de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
+**417 testes aprovados: 412 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 62 testes de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
 
 Ensaio simulado: **4.188 → 722 células** materializadas pelo painel após arquivar 61 viagens, com **4 → 4 leituras** e sem abrir partições históricas. Não é latência Google nem teste de carga multiusuário.
 

@@ -51,4 +51,13 @@ PASS Relatório histórico tem uma linha, links privados e campos legíveis; res
 PASS Índice não repete resumos completos em cada solicitação
 PASS Transferência legada sem confirmação não inventa chegada ou espera na base analítica
 PASS Chegada e movimento com a mesma chave legada mantêm identidade por tipo
+PASS Retenção zero fecha o dia local anterior em BR, sem esperar 24h
+PASS Retenção zero fecha o dia local anterior em CO, sem esperar 24h
+PASS Janela noturna usa o fuso de cada país e termina às 04h exclusivas
+PASS Rotina diária fora da madrugada não abre base operacional ou histórico nem altera fontes
+PASS Lotes sucessivos na madrugada arquivam dia anterior e preservam viagens abertas
+PASS Transferência pendente continua impedindo origem mesmo com retenção diária zero
+PASS Falha noturna retoma no próximo lote sem duplicar histórico
+PASS Configuração legada conserva revisão e política de 30 dias; modo diário exige nova revisão
+PASS Janela diária inválida ou retenção negativa é recusada antes de gravar
 Serviços Google/Drive/Sheets simulados; sem migração real.

@@ -1,5 +1,5 @@
-Colgate v0.28 — 408 aprovações locais.
-403 Node: 25 acesso; 33 chegada; 47 operação; 14 sessão; 119 navegação; 58 gravação; 30 Colômbia; 13 fila; 4 medições; 53 arquivamento; 7 interface histórica.
+Colgate v0.29 — 417 aprovações locais.
+412 Node: 25 acesso; 33 chegada; 47 operação; 14 sessão; 119 navegação; 58 gravação; 30 Colômbia; 13 fila; 4 medições; 62 arquivamento; 7 interface histórica.
 5 Python/SQLite: reenvio/correção/DELETE, lacuna de páginas, conflito de conteúdo, escopo, CSV/nulos.
 Serviços Google/Drive/Sheets e DOM simulados; SQLite local real.
 Arquivo: cópia por partes/hash, fonte preservada até confirmação, limpeza recuperável, revalidação e restauração.
@@ -12,3 +12,4 @@ Legado sem confirmação não gera chegada/espera/viagem inventadas na análise.
 Benchmark simulado: 61 viagens arquivadas; 4188 -> 722 células entregues ao código; 4 -> 4 leituras do painel. Sem latência Google/custo interno do TextFinder medidos.
 Visual não concluído: Chromium ausente/incompleto e download HTTP 403.
 Não houve consulta/configuração/migração em arquivos corporativos, gatilhos reais ou tablet físico.
+Rotina diária: corte pelo calendário local BR/CO; janela 00–04; lotes sucessivos, falha retomada, revisão anterior compatível e reenvios preservados. Propriedades reais não alteradas.

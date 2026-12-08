@@ -14,14 +14,24 @@ function arqConfig_(c) {
     limiteMs: 20000,
     ativo: false,
     intervaloMinutos: 15,
+    modo: "INTERVALO",
+    horaInicio: 0,
+    horaFim: 4,
     ...cfg,
   };
   if (
     ![15, 30, 60].includes(cfg.intervaloMinutos) ||
+    !["INTERVALO", "DIARIO"].includes(cfg.modo) ||
+    !Number.isInteger(cfg.horaInicio) ||
+    !Number.isInteger(cfg.horaFim) ||
+    cfg.horaInicio < 0 ||
+    cfg.horaInicio > 23 ||
+    cfg.horaFim <= cfg.horaInicio ||
+    cfg.horaFim > 24 ||
     !cfg.historicos ||
     !Object.keys(cfg.historicos).length ||
     !Number.isInteger(cfg.retencaoDias) ||
-    cfg.retencaoDias < 1 ||
+    cfg.retencaoDias < 0 ||
     !Number.isInteger(cfg.lote) ||
     cfg.lote < 1 ||
     cfg.lote > 10 ||
@@ -60,12 +70,37 @@ function arqConfig_(c) {
     schema: "H1",
     pais: c.pais.Pais,
     retencaoDias: cfg.retencaoDias,
+    // Configurações anteriores conservam a revisão já homologada. Optar pela
+    // janela diária ou por retenção zero exige nova simulação e revisão.
+    ...(cfg.modo === "DIARIO"
+      ? { modo: cfg.modo, horaInicio: cfg.horaInicio, horaFim: cfg.horaFim }
+      : {}),
     intervaloMinutos: cfg.intervaloMinutos,
     lote: cfg.lote,
     limiteMs: cfg.limiteMs,
     historicos: Object.entries(cfg.historicos).sort(),
   });
   return cfg;
+}
+/** Retenção zero significa fechar o dia local anterior, nunca apagar o dia atual. */
+function arqJanelaRecente_(end, c, cfg) {
+  if (cfg.retencaoDias > 0)
+    return Date.now() - Date.parse(end) < cfg.retencaoDias * 86400000;
+  const tz = fusoOperacional_(c);
+  return (
+    Utilities.formatDate(new Date(end), tz, "yyyy-MM-dd") >=
+    Utilities.formatDate(new Date(), tz, "yyyy-MM-dd")
+  );
+}
+function arqDentroJanela_(c, cfg) {
+  if (cfg.modo !== "DIARIO") return true;
+  const hora = Number(
+    Utilities.formatDate(new Date(), fusoOperacional_(c), "HH:mm:ss").slice(
+      0,
+      2,
+    ),
+  );
+  return hora >= cfg.horaInicio && hora < cfg.horaFim;
 }
 function arqAdmin_(c) {
   if (
@@ -225,8 +260,7 @@ function arqElegibilidade_(r, rows, events, c, cfg, ss, seen = new Set()) {
     Date.parse(end) < Date.parse(r[6])
   )
     return "SEM_EVENTO_TERMINAL";
-  if (Date.now() - Date.parse(end) < cfg.retencaoDias * 86400000)
-    return "JANELA_RECENTE";
+  if (arqJanelaRecente_(end, c, cfg)) return "JANELA_RECENTE";
   if (state.status === "RECUSADO" && own.some((e) => e[6] === "ENTRADA"))
     return "REJEICAO_COM_ENTRADA";
   if (
@@ -335,6 +369,17 @@ function simularArquivamento() {
     revisaoParaAprovar: cfg.revisao,
     linhasFontes: { chegadas: p.rows.length, eventos: p.events.length },
     limiteLote: cfg.lote,
+    politica: {
+      modo: cfg.modo,
+      retencaoDias: cfg.retencaoDias,
+      criterioRetencao:
+        cfg.retencaoDias === 0 ? "DIA_LOCAL_ANTERIOR" : "DIAS_CORRIDOS",
+      fuso: fusoOperacional_(c),
+      janela:
+        cfg.modo === "DIARIO"
+          ? { inicio: cfg.horaInicio, fim: cfg.horaFim }
+          : null,
+    },
   };
 }
 function arqRefJob_(j) {
@@ -581,7 +626,13 @@ function arqAgendado_(pais) {
     ).find((x) => x.pais.Pais === pais);
   if (!access) falhar_("ACESSO_NEGADO");
   const c = arqAdmin_(Object.assign({}, login, access));
-  return arqConfig_(c).ativo === true ? arqExecutar_(c) : { desativado: true };
+  const cfg = arqConfig_(c);
+  if (cfg.ativo !== true) return { desativado: true };
+  // O relógio do Google pode atrasar. A janela é conferida no servidor,
+  // independentemente do fuso do projeto, dispositivo ou hora de criação.
+  if (!arqDentroJanela_(c, cfg))
+    return { pais, foraJanela: true, fuso: fusoOperacional_(c) };
+  return arqExecutar_(c);
 }
 function arquivarBrasilAgendado_() {
   return arqAgendado_("BR");
@@ -622,7 +673,16 @@ function configurarRotinaArquivamento() {
     else timer.everyMinutes(cfg.intervaloMinutos);
     timer.create();
   } else propriedades_().deleteProperty(ownerKey);
-  return { pais: c.pais.Pais, ativo: cfg.ativo === true };
+  return {
+    pais: c.pais.Pais,
+    ativo: cfg.ativo === true,
+    modo: cfg.modo,
+    fuso: fusoOperacional_(c),
+    janela:
+      cfg.modo === "DIARIO"
+        ? { inicio: cfg.horaInicio, fim: cfg.horaFim }
+        : null,
+  };
 }
 
 function arqSalvarJob_(ss, c, job) {

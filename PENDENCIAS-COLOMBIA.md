@@ -1,10 +1,10 @@
-# v0.28 — matriz de arquivamento BR/CO
+# v0.29 — matriz de arquivamento BR/CO
 
 | Requisito | Situação | Evidência / limite |
 |---|---|---|
 | 1. Diagnóstico | Concluído | Fontes, projeções, relações e leituras mapeadas em docs/ARQUIVAMENTO.md. |
 | 2. Isolamento | Concluído em código/testes | País/ano/unidade/perfil conferidos; IDs resolvidos no servidor. Sem mudança de compartilhamentos. |
-| 3. Base ativa | Concluído em código/testes | Abertas/recentes e dependências impedidas; cadastros/cancelamentos conservados. |
+| 3. Base ativa | Concluído em código/testes | Fechamento diário opcional do dia local anterior, janela 00–04; abertas/recentes e dependências impedidas; cadastros/cancelamentos conservados. |
 | 4. Histórico integral | Concluído em código/testes | Pacotes versionados, manifestos, relatórios, referências privadas e assinaturas originais. |
 | 5. Elegibilidade | Concluído em código/testes | Estado terminal por eventos, idade, escopo, IDs/chaves e partição. Legado sem saída comprovada é impedido. |
 | 6. Transferências | Concluído em código/testes | Cadeia pendente impede origem; fonte arquivada consultável pelo destino autorizado, inclusive em outro ano. |
@@ -18,7 +18,7 @@
 | 14. Tempos | Concluído conforme regra acordada | Estimativa entre entrada/saída do vigilante com método versionado. Medição direta e agendamento permanecem futuros. |
 | 15. Administração | Concluído em código/testes | Preparação, simulação, revisão, lote, consulta, reconciliação, restauração e gatilhos privados opcionais. |
 | 16. Desempenho | Medido em simulação | 4.188 → 722 células lidas pelo painel; quatro leituras em ambos. Índices/auditoria continuam crescendo. |
-| 17. Testes | Concluído localmente | 408 aprovações: 403 Node simulados + 5 Python/SQLite. Relatórios no repositório. |
+| 17. Testes | Concluído localmente | 417 aprovações: 412 Node simulados + 5 Python/SQLite. Relatórios no repositório. |
 | 18. Entrega | Concluído no repositório | Código, configuração, funções, recuperação, matriz, roteiro e dicionário. Implantação Google cabe ao responsável. |
 | Configuração real | Dependência externa | IDs anuais, acessos conforme política existente, consentimento e primeira simulação real. Sem consulta às planilhas corporativas. |
 | Homologação visual/operacional | Dependência externa | Sem Apps Script/Drive/gatilhos/tablet reais. Chromium incompleto e download HTTP 403; roteiro visual disponível. |

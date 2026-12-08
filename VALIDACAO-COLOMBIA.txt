@@ -41,4 +41,9 @@ PASS Alteração do mapeamento invalida o cache anterior
 PASS Cabeçalho em outra linha e colunas reordenadas mantêm o mapeamento por nome
 PASS Atualização incompleta bloqueia origem externa antes de usar catálogo local
 PASS Após expirar cache, indisponibilidade não permite gravar chegada com catálogo antigo
+PASS Diagnóstico informa código, descrições, abas e linhas reais antes de falhar sem alterar a origem
+PASS Diagnóstico encontra conflitos entre abas e ignora duplicatas inativas
+PASS Diagnóstico não usa cache antigo e não publica catálogo ambíguo no cache
+PASS Relatório limita detalhes mas detecta conflito mesmo depois de dez ocorrências iguais
+PASS Diagnóstico sem ambiguidade informa resumo e somente administrador CO pode executá-lo
 Serviços Google/Drive simulados. Sem acesso à planilha real.

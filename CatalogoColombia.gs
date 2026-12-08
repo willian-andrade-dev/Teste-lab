@@ -19,20 +19,21 @@ function catalogoConfigColombia_(raw) {
   }
   return cfg;
 }
-function catalogoExternoColombia_(raw) {
+function catalogoExternoColombia_(raw, diagnostico = false) {
   const cfg = catalogoConfigColombia_(raw);
   const key = 'catalogo-co-v1-' + Utilities.base64Encode(Utilities.computeDigest(
     Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8));
   const cache = typeof CacheService !== 'undefined' ? CacheService.getScriptCache() : null;
   // Cache é apenas otimização. Falhas de leitura nunca usam catálogo antigo ocultamente.
-  if (cache) {
+  if (cache && !diagnostico) {
     let hit;
     try { hit = cache.get(key); } catch (_) {}
     if (hit) { try { const list = JSON.parse(hit); if (Array.isArray(list)) return list; } catch (_) {} }
   }
   let book;
   try { book = SpreadsheetApp.openById(cfg.planilhaId); } catch (_) { falhar_('CATALOGO_INDISPONIVEL'); }
-  const items = new Map(), norm = v => String(v || '').trim().toLocaleUpperCase();
+  const items = new Map(), origens = new Map(), conflitos = new Set(),
+    norm = v => String(v || '').trim().toLocaleUpperCase();
   for (const f of cfg.fontes) {
     let rows;
     try {
@@ -54,23 +55,49 @@ function catalogoExternoColombia_(raw) {
       if (header.filter(x => x === name).length !== 1) falhar_('CATALOGO_CABECALHOS');
       index[k] = header.indexOf(name);
     }
-    for (const row of rows) {
+    for (const [posicao, row] of rows.entries()) {
       if (f.colunas.status && !f.ativos.some(x => norm(x) === norm(row[index.status]))) continue;
       const codigo = String(row[index.codigo] || '').trim(), nome = String(row[index.descricao] || '').trim();
       if (!codigo && !nome) continue;
       if (!codigo || !nome || codigo.length > 100 || nome.length > 300) falhar_('CATALOGO_LINHA_INVALIDA');
       const previous = items.get(codigo);
       // Mesmo código não pode representar dois materiais diferentes no payload legado.
-      if (previous && previous.nome !== nome) falhar_('CATALOGO_CODIGO_CONFLITANTE');
+      if (diagnostico) {
+        if (!origens.has(codigo)) origens.set(codigo, {total:0, referencias:[]});
+        const origem = origens.get(codigo);
+        origem.total++;
+        // Limita apenas o relatório, sem deixar de comparar todas as ocorrências.
+        // Conserva uma descrição diferente mesmo após muitas duplicatas iguais.
+        const diferente = previous && previous.nome !== nome;
+        if (origem.referencias.length < 10) origem.referencias.push({
+          aba:f.aba, linha:f.linhaCabecalho + 1 + posicao, tipo:f.tipo, descricao:nome
+        });
+        else if (diferente && !conflitos.has(codigo)) origem.referencias[9] = {
+          aba:f.aba, linha:f.linhaCabecalho + 1 + posicao, tipo:f.tipo, descricao:nome
+        };
+        if (diferente) conflitos.add(codigo);
+      } else if (previous && previous.nome !== nome) falhar_('CATALOGO_CODIGO_CONFLITANTE');
       if (previous) { if (!previous.tipos.includes(f.tipo)) previous.tipos.push(f.tipo); }
       else items.set(codigo, {codigo, nome, tipos: [f.tipo]});
     }
   }
   const list = Array.from(items.values()).sort((a, b) => a.codigo.localeCompare(b.codigo)), json = JSON.stringify(list);
   // Margem para o limite em bytes da entrada de CacheService, inclusive caracteres Unicode.
-  if (cache && Utilities.base64Encode(json).length < 110000) {
+  if (cache && !conflitos.size && Utilities.base64Encode(json).length < 110000) {
     try { cache.put(key, json, 120); } catch (_) {}
   }
+  if (diagnostico) return {
+    pais:'CO', total:list.length,
+    produtos:list.filter(x => x.tipos.includes('PRODUTO')).length,
+    materiasPrimas:list.filter(x => x.tipos.includes('MATERIA_PRIMA')).length,
+    codigosConflitantes:conflitos.size,
+    conflitos:Array.from(conflitos).slice(0,50).map(codigo => ({
+      codigo, ocorrencias:origens.get(codigo).total,
+      referencias:origens.get(codigo).referencias,
+      parcial:origens.get(codigo).total > origens.get(codigo).referencias.length
+    })),
+    parcial:conflitos.size > 50
+  };
   return list;
 }
 function verificarCatalogoColombia() {
@@ -78,15 +105,19 @@ function verificarCatalogoColombia() {
   if (c.pais.Pais !== 'CO' || c.usuario.Perfil !== 'ADMINISTRADOR') falhar_('ACESSO_NEGADO');
   const raw = propriedades_().getProperty('CATALOGO_CO');
   if (!raw) falhar_('CATALOGO_CONFIGURACAO');
-  // Diagnóstico lê a origem novamente, sem divulgar códigos ou IDs no log.
+  // Somente o administrador recebe detalhes dos conflitos no log privado
+  // desta execução. Nenhuma célula da origem é alterada.
   const cache = typeof CacheService !== 'undefined' ? CacheService.getScriptCache() : null;
   if (cache) {
     const key = 'catalogo-co-v1-' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8));
     cache.remove(key);
   }
-  const produtos = catalogoExternoColombia_(raw), r = {pais:'CO', total:produtos.length,
-    produtos:produtos.filter(x => x.tipos.includes('PRODUTO')).length,
-    materiasPrimas:produtos.filter(x => x.tipos.includes('MATERIA_PRIMA')).length};
-  console.log(JSON.stringify(r));
+  const r = catalogoExternoColombia_(raw, true);
+  for (const conflito of r.conflitos) console.log(JSON.stringify({
+    evento:'CATALOGO_CONFLITO', ...conflito
+  }));
+  const {conflitos, ...resumo} = r;
+  console.log(JSON.stringify({evento:'CATALOGO_RESUMO', ...resumo}));
+  if (r.codigosConflitantes) falhar_('CATALOGO_CODIGO_CONFLITANTE: confira CATALOGO_CONFLITO no Execution log');
   return r;
 }

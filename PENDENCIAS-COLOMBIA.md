@@ -5,6 +5,7 @@
 | Arquivar 1–4 com teto cinco | Já existente e validado; diagnóstico complementado | Testes com 1, 2, 3, 4 e 5, reconciliação/estoque/fotos/reenvio. SEM_CANDIDATO informa impedimentos. Não houve reprodução de mínimo cinco. |
 | Catálogo externo com duas abas | Concluído em código/testes | CatalogoColombia.gs; mapeamento declarativo; produtos e matéria-prima no seletor existente; validação no servidor, zeros e status opcional. |
 | Isolamento e acesso | Preservado nos testes | BR permanece local; país/unidade autorizados antes de ler origem; nenhuma mudança de escopos ou compartilhamento. |
+| Diagnóstico de códigos conflitantes | Concluído em código/testes | verificarCatalogoColombia lista abas/linhas/descrições no log administrativo antes de falhar; ignora cache; não altera origem. Resolução dos conflitos reais depende da conferência com o responsável pelo catálogo. |
 | Reenvios e indisponibilidade | Concluído em código/testes | Códigos históricos/hash preservados; origem inacessível e conflitos impedem novas gravações, sem fallback silencioso. |
 | Planilha corporativa | Dependência externa | Foto de produto terminado recebida: cabeçalhos na linha 4. Usuário confirmou a mesma estrutura para matéria-prima. Modelo atualizado em CATALOGO_CO.txt; conferir grafia exata das abas. ID privado, acesso e dados reais ainda não conferidos. |
 | Homologação operacional | Dependência externa | Executar verificarCatalogoColombia como ADMINISTRADOR/CO e testar um material de cada aba. Nenhum acesso Google/tablet nesta sessão. |

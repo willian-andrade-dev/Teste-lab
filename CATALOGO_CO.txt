@@ -58,6 +58,24 @@ perdidos por armazenamento numerico, o sistema nao consegue adivinhar os zeros.
 Remover CATALOGO_CO retorna a lista local Produtos_v2. Nao apaga viagens.
 O Brasil continua usando seu proprio Produtos_v2.
 
+SE APARECER CATALOGO_CODIGO_CONFLITANTE
+1. Substitua SOMENTE CatalogoColombia.gs pelo arquivo atual do repositorio.
+2. Execute verificarCatalogoColombia como ADMINISTRADOR com CO selecionado.
+3. Abra o Execution log e procure CATALOGO_CONFLITO ANTES do erro vermelho.
+   Cada item mostra codigo, aba, linha e descricao para localizar a divergencia.
+   O erro final continua sendo esperado enquanto houver ambiguidade.
+4. O resumo CATALOGO_RESUMO mostra a quantidade de codigos conflitantes.
+   Limite: primeiros 50 codigos e ate 10 referencias por codigo. parcial:true
+   significa que ha mais ocorrencias; todas foram comparadas, mesmo sem exibir.
+5. Confira os casos com o responsavel pelo catalogo. Nao apague linhas nem
+   altere codigos automaticamente. Materiais diferentes podem precisar de uma
+   regra de identificacao propria, a confirmar antes de mudar o sistema.
+6. Depois da correcao na origem, execute novamente para atualizar o cache e
+   recarregue o aplicativo. A funcao nao altera nenhuma celula do catalogo.
+Os detalhes aparecem apenas no log da execucao administrativa; a mensagem
+operacional permanece sem descricoes/codigos corporativos. Nao exige novas
+Script properties, nova preparacao de planilha nem alteracao do arquivamento.
+
 ARQUIVAMENTO: GRUPO DE ATE CINCO, NAO EXATAMENTE CINCO
 Substitua ArquivoLote.gs pela versao atual. Nao altere IDs ou revisoes existentes
 apenas por essa atualizacao de codigo. grupo:5 e teto: 1, 2, 3 ou 4 elegiveis sao

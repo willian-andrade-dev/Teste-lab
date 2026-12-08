@@ -1,5 +1,11 @@
 # v0.32 — catálogo colombiano externo e grupos incompletos
 
+## Correção do diagnóstico de catálogo — v0.32
+
+Se `verificarCatalogoColombia()` retornar **CATALOGO_CODIGO_CONFLITANTE**, substituir somente **CatalogoColombia.gs** pela versão atual e executar novamente, como **ADMINISTRADOR com CO selecionado**. Antes do erro final, cada linha `CATALOGO_CONFLITO` no Execution log informa código, abas, linhas e descrições divergentes. `CATALOGO_RESUMO` informa a quantidade de códigos conflitantes e se o relatório é parcial. Nenhuma migração, mudança de propriedade, exclusão ou novo escopo é necessário. O diagnóstico ignora o cache e não armazena catálogo ambíguo.
+
+A correção não presume que descrições diferentes sejam o mesmo material. Conferir as referências com o responsável pelo catálogo. Se representam o mesmo material, corrigir a descrição na origem; se representam materiais diferentes, confirmar a regra de identificação antes de alterar códigos ou implementar distinção por tipo. Não apagar linhas apenas para passar na validação. Depois de corrigir, executar a função novamente e recarregar o aplicativo. Nenhum conflito corporativo específico foi identificado nesta sessão porque não houve acesso à planilha real.
+
 As abas de **produtos e matéria-prima** de uma planilha externa podem alimentar o mesmo menu colombiano, pesquisável por código/descrição. Configure **CATALOGO_CO** nas Script properties conforme [CATALOGO_CO.txt](CATALOGO_CO.txt). Produto terminado tem cabeçalhos na linha 4 (`Código`, `Descripción`, `Estado`, ativo `Activo`), conforme foto. O usuário confirmou a mesma estrutura para matéria-prima. Modelo usa `1.PRODUCTO TERMINADO` e `2.MATERIA_PRIMA`; conferir grafia exata das abas. ID, acesso e leitura das planilhas corporativas ainda não foram verificados.
 
 Atualizar de v0.31: **Chegada.gs, Colombia.gs, Index.html e ArquivoLote.gs**; criar **CatalogoColombia.gs** como arquivo Script. Publicar New version, rodapé **0.32**. Sem migração de dados, sem alteração de escopos ou compartilhamentos, sem novo gatilho. Não altere as propriedades de arquivamento/revisão por uma simples atualização de código.
@@ -9,9 +15,9 @@ Atualizar de v0.31: **Chegada.gs, Colombia.gs, Index.html e ArquivoLote.gs**; cr
 - Códigos iguais e nomes iguais são mesclados. Descrições conflitantes para o mesmo código são recusadas para evitar ambiguidade no identificador histórico. Nenhum cadastro ou arquivo é removido.
 - **grupo:5 já era máximo, sem mínimo de cinco**. Testes explícitos cobrem 1–4, reconciliação, fotos e repetição. O log de SEM_CANDIDATO agora informa `diagnostico.impedidos`, `totalAtivas` e `minimoGrupo:1`. Não há evidência de exigência de cinco no código atual. Registros concluídos hoje, dependências de transferência ou ausência de eventos podem impedir os quatro relatados; conferir simulação/log real.
 
-Como ADMINISTRADOR com país CO selecionado, executar **verificarCatalogoColombia()** após configurar. Apenas lê, atualiza cache e registra contagens, sem códigos/IDs corporativos no log. O seletor existente continua permitindo seleção de vários materiais das duas abas nas finalidades aplicáveis. Se os dados da origem mudarem, recarregue o aplicativo após o prazo do cache ou execute o diagnóstico.
+Como ADMINISTRADOR com país CO selecionado, executar **verificarCatalogoColombia()** após configurar. Apenas lê e atualiza cache. Se houver código com descrições conflitantes, o log privado do administrador mostra código, aba, linha e descrição (até 50 códigos e dez referências por código); a validação continua falhando. Não registra o ID da planilha nem altera dados da origem. O seletor existente continua permitindo seleção de vários materiais das duas abas nas finalidades aplicáveis. Se os dados da origem mudarem, recarregue o aplicativo após o prazo do cache ou execute o diagnóstico.
 
-Validação local: **478 aprovações (473 Node simuladas e 5 Python/SQLite locais)**, incluindo 43 testes CO e 110 de arquivamento. Nenhuma conexão à planilha externa, execução Apps Script ou validação em tablet real foi realizada.
+Validação local: **483 aprovações (478 Node simuladas e 5 Python/SQLite locais)**, incluindo 48 testes CO e 110 de arquivamento. Nenhuma conexão à planilha externa, execução Apps Script ou validação em tablet real foi realizada.
 
 ---
 

@@ -1,0 +1,1 @@
+{"historicos":{"2026":"ID_HISTORICO_BR_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":10,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}

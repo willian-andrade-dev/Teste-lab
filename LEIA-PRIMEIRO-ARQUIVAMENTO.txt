@@ -1,0 +1,123 @@
+CONFIGURAR O ARQUIVAMENTO DIARIO — BRASIL E COLOMBIA
+=================================================
+
+Este roteiro configura a v0.29. Nenhum ID real foi colocado nestes arquivos.
+Os modelos sao publicos: altere os IDs somente no seu Apps Script; nao publique dados corporativos aqui.
+
+1. CONFIRA OS ARQUIVOS DO SISTEMA
+
+Se ja instalou o arquivamento da v0.28, atualize Arquivo.gs e Index.html
+com a versao mais recente do repositorio.
+O projeto precisa conservar tambem ArquivoDados.gs, ArquivoConsulta.gs,
+Historico.html e os demais arquivos da instalacao.
+Se ainda usa a v0.27 ou anterior, consulte a lista completa de arquivos em:
+https://github.com/willian-andrade-dev/Teste-lab/blob/main/docs/ARQUIVAMENTO.md
+
+2. SEPARE AS PLANILHAS DE HISTORICO
+
+Sao dois ARQUIVOS de Google Sheets separados, nao duas abas na mesma planilha:
+- Logistica_Historico_BR_2026
+- Logistica_Historico_CO_2026
+
+Se ja criou os arquivos corretos, use os mesmos. Nao crie duplicatas.
+Nao use a planilha operacional nem a planilha de controle como historico.
+A conta de execucao precisa ter acesso, conforme a politica corporativa.
+Mantenha os compartilhamentos privados.
+
+Abra cada planilha e copie o trecho da URL entre /d/ e /edit.
+Exemplo ilustrativo: .../spreadsheets/d/ESTE_E_O_ID/edit
+O nome do arquivo nao e o ID.
+
+3. CRIE OU EDITE DUAS SCRIPT PROPERTIES
+
+No editor do Apps Script, abra a engrenagem:
+Project Settings > Script properties > Edit script properties > Add script property.
+Os nomes abaixo precisam ser exatamente estes, em maiusculas:
+
+Property: ARQUIVAMENTO_BR
+Value: copie TODO o conteudo de ARQUIVAMENTO_BR.txt.
+Dentro desse texto, substitua ID_HISTORICO_BR_2026 pelo ID real do historico BR.
+Mantenha as aspas, chaves, virgulas e demais valores.
+
+Property: ARQUIVAMENTO_CO
+Value: copie TODO o conteudo de ARQUIVAMENTO_CO.txt.
+Dentro desse texto, substitua ID_HISTORICO_CO_2026 pelo ID real do historico CO.
+Mantenha as aspas, chaves, virgulas e demais valores.
+
+Se ARQUIVAMENTO_BR ou ARQUIVAMENTO_CO ja existem com apenas um ID,
+edite o Value dessa propriedade: substitua pelo JSON completo correspondente.
+Nao crie uma segunda propriedade com o mesmo nome.
+
+IMPORTANTE:
+ID_HISTORICO_BR_2026 e ID_HISTORICO_CO_2026 sao marcadores DENTRO do JSON.
+NAO sao nomes de propriedades adicionais a cadastrar.
+Nao altere PLANILHA_CONTROLE_ID ou outras propriedades existentes.
+Nao cole o nome do arquivo, URL completa, rotulos ou marcacoes de codigo no Value.
+Clique em Save script properties.
+
+4. PREPARE SEM MOVER AS VIAGENS
+
+Use a mesma conta no aplicativo e no editor.
+A conta precisa ser ADMINISTRADOR autorizado a todas as unidades ativas do pais.
+No aplicativo, selecione Brasil. No editor, execute prepararArquivamento.
+Depois, no aplicativo, selecione Colombia e execute prepararArquivamento novamente.
+Confira sempre o pais informado; se a sessao expirar, selecione o pais outra vez.
+A preparacao cria/valida as abas necessarias e nao remove viagens.
+Nao preencha abas manualmente nem apague abas tecnicas para resolver erro.
+
+5. SIMULE E REVISE, SEPARADAMENTE EM CADA PAIS
+
+O editor nao exibe automaticamente o objeto retornado por simularArquivamento.
+Para visualizar, adicione temporariamente este auxiliar em um arquivo .gs:
+
+function conferirSimulacaoArquivo() {
+  console.log(JSON.stringify(simularArquivamento(), null, 2));
+}
+
+Selecione o pais no aplicativo e execute conferirSimulacaoArquivo no editor.
+Abra Execution log e confira pais, destinos, elegiveis, impedidos e volume.
+Somente depois de revisar esse resultado, copie o valor de revisaoParaAprovar
+para uma nova Script property:
+- ARQUIVO_REVISAO_BR para a simulacao do Brasil;
+- ARQUIVO_REVISAO_CO para a simulacao da Colombia.
+Esse valor e gerado pelo sistema: nao e ID de planilha e nao e o JSON de configuracao.
+Nao invente valores nem copie a revisao de um pais para o outro.
+
+6. HOMOLOGUE E ATIVE A AUTOMACAO
+
+Em copias de teste, execute executarLoteArquivamento, depois
+consultarLotesArquivamento e reconciliarArquivamento.
+Confira o historico, estoque, fotos e viagens antes de ativar em producao.
+A execucao manual do lote move viagens elegiveis; nao e simulacao.
+
+Para os gatilhos, o manifesto appsscript.json precisa incluir o escopo
+script.scriptapp. O manifesto de referencia completo esta em:
+https://github.com/willian-andrade-dev/Teste-lab/blob/main/docs/appsscript-periodico.json
+Autorize no editor conforme a politica corporativa.
+Somente apos revisar/homologar, em cada JSON altere "ativo":false para "ativo":true.
+Nao altere os outros valores nem o ID.
+Selecione cada pais no aplicativo e execute configurarRotinaArquivamento.
+Alterar somente ativo nao invalida a revisao; mudar politica/janela/lote/IDs exige nova revisao.
+Publique a nova versao em Deploy > Manage deployments > Edit > New version > Deploy.
+A operacao deve mostrar teste 0.29.
+
+COMO FICA A ROTINA
+
+DIARIO + retencaoDias:0 significa arquivar encerradas de dias locais anteriores.
+O historico nao tem exclusao automatica apos 30 dias.
+A janela e 00:00 ate antes de 04:00 no horario de cada pais.
+O gatilho verifica a cada 15 minutos e processa ate 10 viagens por execucao,
+limitado tambem pelo orcamento de tempo. Nao ha garantia de horario exato.
+Viagens abertas, transferencias pendentes e inconsistencias ficam na operacao.
+Se nao terminar tudo na janela, o saldo permanece para retomada; dados nao sao descartados.
+Nao ha promessa de planilha vazia ou lentidao zero.
+
+VIRADA DO ANO
+
+O exemplo configura encerramentos de 2026.
+Antes de arquivar encerramentos de outro ano, acrescente no mapa historicos
+o ano e o ID do arquivo correspondente, prepare e refaca a simulacao/revisao.
+Nao substitua o ID de um ano ja usado.
+
+GUIA COMPLETO
+https://github.com/willian-andrade-dev/Teste-lab/blob/main/docs/ARQUIVAMENTO.md

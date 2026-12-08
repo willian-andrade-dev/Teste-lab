@@ -4,10 +4,23 @@ CATALOGO EXTERNO CO — VERSAO 0.32
    CatalogoColombia.gs. Substitua Chegada.gs, Colombia.gs e Index.html.
 2. Em Project Settings > Script properties > Add script property:
    Property: CATALOGO_CO
-   Value: o JSON abaixo, inteiro. Substitua os exemplos pelos nomes reais.
-   Estes nomes de abas/colunas SAO EXEMPLOS; ainda aguardamos a foto do catálogo.
+   Value: o JSON abaixo, inteiro, SOMENTE DEPOIS de confirmar a segunda aba.
+   MODELO PARCIAL: produto terminado conferido pela foto; materia-prima pendente.
+   Nao aplique este JSON ainda: a segunda fonte continua sendo um exemplo.
 
-{"planilhaId":"COLE_SOMENTE_O_ID_DA_PLANILHA_DE_CATALOGO","fontes":[{"tipo":"PRODUTO","aba":"Productos","linhaCabecalho":1,"colunas":{"codigo":"Código","descricao":"Descripción","status":"Estado"},"ativos":["Activo"]},{"tipo":"MATERIA_PRIMA","aba":"Materia prima","linhaCabecalho":1,"colunas":{"codigo":"SAP","descricao":"Material"}}]}
+{"planilhaId":"COLE_SOMENTE_O_ID_DA_PLANILHA_DE_CATALOGO","fontes":[{"tipo":"PRODUTO","aba":"1.PRODUCTO TERMINADO","linhaCabecalho":4,"colunas":{"codigo":"Código","descricao":"Descripción","status":"Estado"},"ativos":["Activo"]},{"tipo":"MATERIA_PRIMA","aba":"Materia prima","linhaCabecalho":1,"colunas":{"codigo":"SAP","descricao":"Material"}}]}
+
+CONFERIDO PELA FOTO RECEBIDA:
+- Produto terminado: aba 1.PRODUCTO TERMINADO; cabecalho na linha 4.
+- Colunas: Código, Descripción e Estado; valor ativo: Activo.
+- Tipo e Fecha registro nao sao necessarios para o menu de selecao.
+- Linhas ocultas pelo filtro visual nao sao automaticamente descartadas:
+  a integracao usa a coluna Estado para selecionar Activo.
+
+PENDENTE: foto da aba de materia-prima aberta, mostrando nome completo da aba,
+numero da linha dos cabecalhos e nomes das colunas. SAP/Material/linha 1 na segunda
+fonte acima ainda sao exemplos, nao foram confirmados. O ID da planilha tambem
+nao esta visivel; voce o preenche privadamente no Apps Script.
 
 O ID fica entre /d/ e /edit na URL. Configure-o SOMENTE no Apps Script;
 nao publique o ID ou dados corporativos neste repositorio publico.

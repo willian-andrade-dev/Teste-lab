@@ -111,12 +111,13 @@ function observacoesColombiaBackend(unidade,filtro){
   const r=contextoColombia_(unidade),c=r.contexto,ss=planilhaPais_(c),doc=filtro?.documento?documentoChegada_(filtro.documento,'CO'):'',placa=filtro?.placa?placaChegada_(filtro.placa,'CO',true,true):'';
   if(!doc&&!placa)falhar_('FILTRO_OBRIGATORIO');
   const units=new Set(c.unidades.map(x=>x.Codigo)),events=indiceEventos_(eventosV3_(ss));
-  return rowsChegadas_(ss).rows.filter(x=>x[3]==='CO'&&units.has(x[4])&&((doc&&x[13]===doc)||(placa&&x.slice(17,20).includes(placa)))).reverse().slice(0,20).map(x=>{
+  const atuais=rowsChegadas_(ss).rows.filter(x=>x[3]==='CO'&&units.has(x[4])&&((doc&&x[13]===doc)||(placa&&x.slice(17,20).includes(placa)))).reverse().slice(0,20).map(x=>{
     const state=estadoViagem_(x,events[x[0]]||[]);
     return {
       data:x[7],hora:x[8],origem:(c.unidades.find(u=>u.Codigo===x[4])||{}).Nome||x[4],observacao:x[34],divergencia:state.divergencia||'',tipo:['AGUARDANDO_AUTORIZACAO','PENDENTE_AVALIACAO'].includes(state.status)?'RESTRICAO':'INFORMACAO'
     };
   }).filter(x=>x.observacao||x.divergencia);
+  const antigos=typeof arqObservacoes_==='function'?arqObservacoes_(ss,c,[...units],{documento:doc,placa}):[];return [...atuais,...antigos.filter(x=>x.observacao||x.divergencia).map(x=>({data:x.data,hora:x.hora,origem:(c.unidades.find(u=>u.Codigo===x.unidade)||{}).Nome||x.unidade,observacao:x.observacao,divergencia:x.divergencia||'',tipo:'INFORMACAO'}))].slice(0,20);
 }
 /** Importa somente veículos ausentes; nunca substitui cadastros manuais. */
 function migrarCadastrosColombia(){
@@ -152,9 +153,10 @@ function causasEquivalentesColombia_(a,b){
 }
 function historicoVeiculoColombiaBackend(unidade,placa){
   const r=contextoColombia_(unidade),c=r.contexto,ss=planilhaPais_(c),p=placaChegada_(placa,'CO',true,true),units=new Set(c.unidades.map(x=>x.Codigo)),events=indiceEventos_(eventosV3_(ss));
-  return rowsChegadas_(ss).rows.filter(x=>x[3]==='CO'&&units.has(x[4])&&x.slice(17,20).includes(p)).reverse().slice(0,20).map(x=>({
+  const atuais=rowsChegadas_(ss).rows.filter(x=>x[3]==='CO'&&units.has(x[4])&&x.slice(17,20).includes(p)).reverse().slice(0,20).map(x=>({
     data:x[7],hora:x[8],origem:(c.unidades.find(u=>u.Codigo===x[4])||{}).Nome||x[4],motorista:x[14],empresa:x[16],finalidade:x[12],status:estadoViagem_(x,events[x[0]]||[]).status
   }));
+  const antigos=typeof arqObservacoes_==='function'?arqObservacoes_(ss,c,[...units],{placa:p}):[];return [...atuais,...antigos.map(x=>({data:x.data,hora:x.hora,origem:(c.unidades.find(u=>u.Codigo===x.unidade)||{}).Nome||x.unidade,motorista:x.motorista,empresa:x.empresa,finalidade:x.finalidade,status:x.status}))].slice(0,20);
 }
 /** Diagnóstico manual: lê a configuração real sem alterá-la. */
 function verificarConfiguracaoColombia(){

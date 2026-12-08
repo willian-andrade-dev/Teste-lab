@@ -1,0 +1,8 @@
+PASS Página espera autenticação e não contém comandos administrativos de remoção
+PASS Acesso negado mantém resultados e exportação ocultos
+PASS Filtro captura unidade, período e país sem ID arbitrário de arquivo
+PASS Resposta de unidade anterior não aparece sobre a nova seleção
+PASS Filtro com período invertido é bloqueado antes de RPC
+PASS Página seguinte mantém filtros anteriores e usa cursor retornado
+PASS Histórico sem partição não consulta nem exporta dados
+DOM/RPC simulados, sem renderização real.

@@ -137,7 +137,7 @@ function celulaTexto_(v) {
 }
 function rowsChegadas_(ss) {
   const sh=ss.getSheetByName('Chegadas_v2');conferirCabecalho_(sh,CHEGADA_HEADERS_);
-  return {sheet:sh,rows:sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,CHEGADA_HEADERS_.length).getDisplayValues():[]};
+  const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,CHEGADA_HEADERS_.length).getDisplayValues():[];return {sheet:sh,rows:typeof arqFiltrarAtivos_==='function'?arqFiltrarAtivos_(ss,rows):rows};
 }
 function resumoChegada_(row) {
   const timestamp=new Date(row[6]),localBR=['BR','CO'].includes(row[3])&&!isNaN(timestamp.getTime()),fusoResumo=row[3]==='CO'?'America/Bogota':'America/Sao_Paulo';
@@ -152,12 +152,14 @@ function registrarChegadaCore_(dados,med) {
     const key=textoChegada_(dados.solicitacao,'solicitacao',80,true);
     if(!/^[a-zA-Z0-9-]{16,80}$/.test(key))falhar_('REQUISICAO_INVALIDA');
     conferirNaoCancelada_(ss,key,c,r.unidade.Codigo,'CHEGADA');
+    const arquivada=typeof arqReenvio_==='function'?arqReenvio_(ss,c,r.unidade.Codigo,'',key):null;
     const table=rowsChegadas_(ss),repetida=table.rows.find(row=>row[1]===key);
     // Reenvio já confirmado usa a regra original; autor, escopo e hash ainda precisam coincidir.
-    const novo=validarChegada_(dados,c,ss,!!repetida);
+    const novo=validarChegada_(dados,c,ss,!!repetida||!!arquivada);
     if(dados.fotoLacre)falhar_('FOTO_NAO_APLICAVEL_CHEGADA');
     validarCadastroMotoristas_(ss);
     const hash=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(Object.assign({},novo,{fotoLacre:validarFotoLacre_(dados.fotoLacre)})),Utilities.Charset.UTF_8));
+    if(arquivada){if(arquivada.ref[1]!=='CHEGADA')falhar_('SOLICITACAO_CONFLITANTE');return arqConfirmarReenvio_(arquivada,hash,c,r.unidade.Codigo);}
     if(repetida){
       if(repetida[3]!==c.pais.Pais||repetida[4]!==r.unidade.Codigo||repetida[10]!==c.email||repetida[2]!==hash)falhar_('SOLICITACAO_CONFLITANTE');
       med.marcar('validacao_leitura');med.gravacaoIniciada=true;
@@ -194,8 +196,9 @@ function buscarHistoricoChegadaBackend(codigo,filtro) {
   const placa=filtro&&filtro.placa?placaChegada_(filtro.placa,pais,true,true):'';
   if(!documento&&!placa)falhar_('FILTRO_OBRIGATORIO');
   const ss=planilhaPais_(r.contexto),eventos=eventosV3_(ss);
-  return rowsChegadas_(ss).rows.filter(row=>row[3]===pais&&row[4]===r.unidade.Codigo&&
+  const atuais=rowsChegadas_(ss).rows.filter(row=>row[3]===pais&&row[4]===r.unidade.Codigo&&
     ((documento&&row[13]===documento)||(placa&&row.slice(17,20).includes(placa)))).slice(-20).reverse().map(row=>viagemPublica_(row,eventos));
+  const antigos=typeof arqObservacoes_==='function'?arqObservacoes_(ss,r.contexto,[r.unidade.Codigo],{documento,placa}):[];return [...atuais,...antigos].sort((a,b)=>(b.chegadaUTC||'').localeCompare(a.chegadaUTC||'')).slice(0,20);
 }
 
 /** Cadastro compartilhado apenas entre unidades do mesmo país. */

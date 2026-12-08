@@ -1,0 +1,4 @@
+{
+  "status": "NAO_EXECUTADO",
+  "motivo": "Chromium local ausente/incompleto; download bloqueado por HTTP 403. Roteiro de teste disponível em testes/visual/historico.cjs. Não houve validação visual real."
+}

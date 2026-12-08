@@ -1,7 +1,8 @@
 /** Estoque físico por unidade: entrada adiciona carretas; saída remove as efetivamente levadas. */
 function carretasPatio_(rows,eventos,pais,unidade){
  const byId=new Map(rows.filter(r=>r[3]===pais).map(r=>[r[0],r])),stock=new Map();
- eventos.forEach(e=>{
+ let aplicar=eventos;const marker=eventos.map(e=>e[6]).lastIndexOf('PATIO_CHECKPOINT');if(marker>=0){const base=eventos.patioBase;if(!base||base.marker!==eventos[marker][0]||base.pais!==pais)falhar_('ARQUIVO_ESTOQUE_INVALIDO');for(const x of base.rows){if(!unidade||x[1]===unidade)stock.set(x[1]+'|'+x[0],{placa:x[0],unidade:x[1],viagemOrigem:x[2],entradaUTC:x[3]});}aplicar=eventos.slice(marker+1);}
+ aplicar.forEach(e=>{
   if(e[5]!==pais||(unidade&&e[4]!==unidade))return;
   // Eventos manuais não são viagens: entram no mesmo estoque físico, em ordem de gravação.
   if(e[6]==='PATIO_ADICIONAR'){const d=JSON.parse(e[10]);stock.set(e[4]+'|'+d.placa,{placa:d.placa,unidade:e[4],viagemOrigem:'',entradaUTC:e[7]});return;}

@@ -1,0 +1,54 @@
+PASS Simulação não modifica valores nem cria trigger e exige evento terminal
+PASS Janela recente e viagens abertas impedem arquivamento
+PASS Copiar e remover fontes preserva eventos, duas assinaturas e consulta
+PASS Reenvio de saída arquivada confirma sem recriar evento ou estoque
+PASS Novo lote não duplica pacote ou diário analítico
+PASS Métrica carga/descarga usa entrada até saída; dados pessoais não entram no analítico
+PASS Rotina permanece desativada e configuração alterada invalida revisão
+PASS Preparação repetida preserva fontes, histórico e sal de pseudonimização
+PASS Falha before da cópia conserva fonte e retoma sem duplicidade
+PASS Falha after da cópia conserva fonte e retoma sem duplicidade
+PASS Corrupção no pacote impede remoção e pode ser reparada sem apagar fonte
+PASS Mudança concorrente após copiar bloqueia remoção e exige reavaliação explícita
+PASS Falha após remover fotos não perde arquivos e não mostra duas cópias do registro
+PASS Falha após exclusão da linha-fonte retoma a partir do pacote verificado
+PASS Carreta deixada continua no pátio após arquivar viagem que a deixou
+PASS Arquivamento em ordem normal não ressuscita carreta retirada por outra viagem
+PASS Arquivamento em ordem inversa não ressuscita carreta retirada por outra viagem
+PASS Carreta manual permanece e admite nova retirada após checkpoint
+PASS Base de pátio corrompida bloqueia leitura em vez de apresentar estoque incorreto
+PASS Transferência pendente impede arquivar origem concluída
+PASS Transferência encerrada mantém conferência e foto da origem após arquivar origem
+PASS Origem reconhece destino já arquivado e mantém cadeia completa
+PASS Unidade sem acesso e perfil segurança não consultam outro escopo ou administram
+PASS Administrador limitado a uma unidade não arquiva país inteiro
+PASS Configuração recusa histórico igual a operacional, controle ou outro país
+PASS Cabeçalho ou metadado de país incompatível é recusado sem remoção
+PASS Filtros históricos e paginação não retornam duplicados nem aceitam cursor negativo
+PASS Retificação gera evento incremental auditado sem reescrever os fatos originais
+PASS Restaurar preserva estoque e publica DELETE incremental; reaquivar publica nova versão
+PASS Reconciliação confere pacotes e ausência nas fontes ativas
+PASS Agendamento repetido cria somente um trigger e desativação remove o trigger
+PASS Lease impede segundo trabalhador e trigger revalida perfil real
+PASS Cancelamento de solicitação arquivada informa já gravada sem apagar confirmação
+PASS Histórico rápido de documento e placa usa índice operacional sem abrir partições
+PASS Chegada real reenviada após arquivar conserva cadastro atual e valida conteúdo
+PASS Fotos de lacre e motorista conjunto colombianos são preservadas em tipos distintos
+PASS Rejeição sem entrada física pode ser arquivada com métricas ausentes nulas
+PASS Arquivo indisponível ou referência de foto ausente não remove viagem
+PASS Falha em restauração parcial conserva estoque e permite retomada
+PASS Falha após auditoria de correção é reparada com o mesmo identificador
+PASS Exportação não avança sobre UPSERT ainda não confirmado
+PASS Histórico em anos distintos conserva vínculo origem-destino
+PASS Cancelamento prévio continua impedindo reenvio após arquivamento de outras viagens
+PASS Base ativa menor reduz células materializadas no painel sem consultar partições
+PASS Datas do histórico seguem o calendário local e rejeitam dias inexistentes
+PASS Inicialização do histórico não expõe IDs de arquivos e exige perfil de gestão
+PASS IDs duplicados e eventos fora do escopo impedem arquivamento
+PASS Gatilho privado funciona sem usuário ativo e com identidade efetiva do administrador
+PASS Outro executor efetivo não herda autoridade do dono do gatilho
+PASS Relatório histórico tem uma linha, links privados e campos legíveis; restauração remove somente projeção
+PASS Índice não repete resumos completos em cada solicitação
+PASS Transferência legada sem confirmação não inventa chegada ou espera na base analítica
+PASS Chegada e movimento com a mesma chave legada mantêm identidade por tipo
+Serviços Google/Drive/Sheets simulados; sem migração real.

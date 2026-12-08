@@ -1,3 +1,53 @@
+# v0.28 — arquivamento seguro e histórico analítico
+
+Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/metadados de fotos e relatórios ativos**, após cópia e verificação em histórico separado por país/ano. Pátio, transferências, assinaturas, cadastros e reenvios são preservados. A rotina começa **desativada**; nenhuma planilha real foi alterada nesta entrega.
+
+- [Instalação, configuração, funções, recuperação e homologação](docs/ARQUIVAMENTO.md).
+- [Dicionário de dados H1](docs/DICIONARIO-DADOS.md).
+- [Matriz de requisitos e dependências externas](PENDENCIAS-COLOMBIA.md).
+- [Importador Python para SQLite/CSV](ferramentas/importar_analitico.py).
+
+## Atualizar o Apps Script
+
+Substituir **Code.gs, Chegada.gs, Operacao.gs, Patio.gs, Colombia.gs, Cancelamentos.gs e Index.html**. Criar **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Historico.html**. Manter os demais arquivos, inclusive Estilos.html e o manifesto atual para uso manual. Publicar **New version** e conferir **teste 0.28**.
+
+O uso manual mantém os três escopos atuais. Para habilitar gatilhos opcionais, o manifesto de referência [docs/appsscript-periodico.json](docs/appsscript-periodico.json) acrescenta `script.scriptapp`; será necessário autorizar no editor e pode haver novo consentimento dos usuários. Os escopos e compartilhamentos de planilhas/Drive não foram ampliados.
+
+## Preparar em cada país
+
+1. Criar arquivos vazios de histórico conforme a política de acesso do país e cadastrar `ARQUIVAMENTO_BR`/`ARQUIVAMENTO_CO` com IDs reais, anos, retenção e lote. JSONs exatos no guia.
+2. Como **ADMINISTRADOR autorizado a todas as unidades ativas do país**, selecionar Brasil ou Colômbia no aplicativo e executar `prepararArquivamento()` no editor pela mesma conta.
+3. Executar `simularArquivamento()`, conferir país/destinos/elegíveis/impedidos/volume e cadastrar o código retornado em `ARQUIVO_REVISAO_BR` ou `ARQUIVO_REVISAO_CO`.
+4. Homologar um lote com `executarLoteArquivamento()`, `consultarLotesArquivamento()` e `reconciliarArquivamento()` em cópias de teste.
+5. Somente depois, se desejado, definir `ativo:true` e executar `configurarRotinaArquivamento()` no editor do administrador responsável.
+
+Padrão conservador: retenção de 30 dias, até 3 viagens por execução, intervalo de 15 minutos quando habilitado, orçamento de 20 segundos entre itens. Ajustar conforme medições. Adicionar novos anos ao mapa; não remapear um ano já usado.
+
+Repetir os passos para BR e CO. Apenas abrir o aplicativo não arquiva registros. Não foram executadas preparação/migração em arquivos reais nesta sessão.
+
+## Consultar e analisar
+
+Gestor/administrador pode abrir **URL_DO_APLICATIVO?page=historico**. Há filtros por unidade/ano/período, empresa, motorista, documento, placa, finalidade e situação, paginação, PT/ES/EN e temas. A exportação JSON analítica é por unidade/ano e cursor, independentemente dos filtros de pesquisa visual. `Relatorio_H1` oferece visão legível na planilha; pacotes e índices técnicos ficam ocultos.
+
+Conforme definição operacional acordada, **tempo de carga/descarga estimado = entrada física do vigilante → saída do vigilante**, com método `ENTRADA_SAIDA_VIGILANTE_V1`. A versão distingue futuras medições diretas do empilhador. Dados ausentes ficam nulos; transferência legada sem confirmação não gera chegada/espera presumida. Não há treinamento de ML nesta etapa.
+
+## Validação
+
+**408 testes aprovados: 403 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 53 testes novos de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
+
+Ensaio simulado: **4.188 → 722 células** materializadas pelo painel após arquivar 61 viagens, com **4 → 4 leituras** e sem abrir partições históricas. Não é latência Google nem teste de carga multiusuário.
+
+A validação visual não foi concluída: Chromium local incompleto e download HTTP 403. O roteiro está em `testes/visual/historico.cjs`. Não houve Apps Script, Drive, arquivos, gatilhos corporativos ou tablet físico reais nesta sessão.
+
+```sh
+for f in testes/*.cjs; do node "$f" || exit 1; done
+python testes/analitico.py
+# Opcional, com Playwright e Chromium disponíveis:
+CHROMIUM_PATH=/caminho/do/chromium node testes/visual/historico.cjs
+```
+
+---
+
 # Atualização v0.27 — chegada de transferências na portaria
 
 **Esta seção substitui o recebimento direto na entrada descrito nas versões anteriores.** A transferência automática entre unidades continua exclusiva do Brasil. A Colômbia mantém seu fluxo; a busca do pátio funciona nos dois países.

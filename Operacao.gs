@@ -33,7 +33,7 @@ function prepararOperacao(){
     return 'Preparação concluída';
   }finally{lock.releaseLock();}
 }
-function eventosV3_(ss){const sh=ss.getSheetByName('Eventos_v3');conferirCabecalho_(sh,EVENTO_HEADERS_);return sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,EVENTO_HEADERS_.length).getDisplayValues():[];}
+function eventosV3_(ss){const sh=ss.getSheetByName('Eventos_v3');conferirCabecalho_(sh,EVENTO_HEADERS_);const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,EVENTO_HEADERS_.length).getDisplayValues():[];return typeof arqAnexarPatio_==='function'?arqAnexarPatio_(ss,rows):rows;}
 function eventoObjeto_(r){return {id:r[0],key:r[1],hash:r[2],viagem:r[3],unidade:r[4],pais:r[5],acao:r[6],utc:r[7],autor:r[8],nome:r[9],dados:JSON.parse(r[10])};}
 function transferenciaAutomatica_(row){return row[3]==='BR'&&row[12]==='TRANSFERENCIA'&&String(row[1]).startsWith('transf-')&&row[0]==='receb-'+row[1];}
 function estadoViagem_(row,eventos){
@@ -66,6 +66,7 @@ function viagemPublica_(row,eventos){
 
 function viagemAutorizada_(ss,c,unit,id){
   const found=rowsChegadas_(ss).rows.filter(r=>r[0]===id);
+  if(!found.length&&typeof arqIndice_==='function'){const ref=arqIndice_(ss,'V|'+id);arqEscopo_(ref,c,unit);return arqCarregar_(c,ref).viagem;}
   if(found.length!==1||found[0][3]!==c.pais.Pais||found[0][4]!==unit)falhar_('ACESSO_NEGADO');return found[0];
 }
 function obterPainelOperacaoBackend(codigo){
@@ -126,13 +127,17 @@ function registrarMovimentoCore_(d,med){
     const id=textoChegada_(d.id,'id',100,true),key=textoChegada_(d.solicitacao,'solicitacao',80,true);
     if(!/^[a-zA-Z0-9-]{16,80}$/.test(key))falhar_('REQUISICAO_INVALIDA');
     conferirNaoCancelada_(ss,key,c,r.unidade.Codigo,'MOVIMENTO');
-    const row=viagemAutorizada_(ss,c,r.unidade.Codigo,id),eventos=eventosV3_(ss),s=estadoViagem_(row,eventos);
-    const todas=rowsChegadas_(ss).rows;
+    const todas=rowsChegadas_(ss).rows,ativas=todas.filter(x=>x[0]===id);
+    if(ativas.length>1)falhar_('ACESSO_NEGADO');
+    const arquivada=typeof arqReenvio_==='function'?arqReenvio_(ss,c,r.unidade.Codigo,id,key,ativas.length===1):null;
+    const row=arquivada?arquivada.pacote.viagem:ativas[0];
+    if(!row||row[3]!==c.pais.Pais||row[4]!==r.unidade.Codigo)falhar_('ACESSO_NEGADO');
+    const eventos=arquivada?arquivada.pacote.eventos:eventosV3_(ss),s=estadoViagem_(row,eventos);
     const acao=textoChegada_(d.acao,'acao',15,true),anterior=eventos.find(e=>e[1]===key);const dadosAnteriores=anterior?JSON.parse(anterior[10]):null;let dados;
     if(c.pais.Pais==='CO'&&['ENTRADA','RETER'].includes(acao)&&!anterior&&d.versaoChecklist!=='CO-2'&&!(acao==='ENTRADA'&&s.status==='LIBERADO'&&s.retencao))falhar_('CHECKLIST_ATUALIZADO');
     const keysLegadas=anterior&&anterior[8]===c.email&&['ENTRADA','RETER'].includes(acao)&&dadosAnteriores.checklist?Object.keys(dadosAnteriores.checklist):(c.pais.Pais==='CO'&&acao==='ENTRADA'&&s.status==='LIBERADO'&&d.versaoChecklist!=='CO-2'&&s.retencao?.checklist?Object.keys(s.retencao.checklist):null);
     if(['ENTRADA','RETER'].includes(acao)&&s.status==='EM_TRANSITO')falhar_('TRANSFERENCIA_NAO_RECEBIDA');
-    if(acao==='CONF_CHEGADA')dados={saidaOrigem:origemTransferencia_(row,todas,eventos)[0]};
+    if(acao==='CONF_CHEGADA')dados={saidaOrigem:arquivada?dadosAnteriores?.saidaOrigem:origemTransferencia_(row,todas,eventos,ss,c)[0]};
     else if(['ENTRADA','RETER'].includes(acao))dados=dadosEntrada_(d,c,r.unidade,keysLegadas);
     else if(['APROVAR','REJEITAR'].includes(acao)){
       if(!['GERENTE','ADMINISTRADOR'].includes(c.usuario.Perfil))falhar_('ACESSO_NEGADO');
@@ -162,6 +167,7 @@ function registrarMovimentoCore_(d,med){
     if(foto)dados.fotoLacreHash=hashV3_(foto);
 
     const hash=hashV3_({acao,dados});const repetido=eventos.find(e=>e[1]===key);
+    if(arquivada){if(arquivada.ref[1]!=='MOVIMENTO')falhar_('SOLICITACAO_CONFLITANTE');const v=arqConfirmarReenvio_(arquivada,hash,c,r.unidade.Codigo);if(!repetido||repetido[6]!==acao)falhar_('SOLICITACAO_CONFLITANTE');return {viagem:v,repetida:true,arquivada:true,servidorUTC:new Date().toISOString()};}
     if(repetido){if(repetido[3]!==id||repetido[4]!==r.unidade.Codigo||repetido[5]!==c.pais.Pais||repetido[8]!==c.email||repetido[2]!==hash)falhar_('SOLICITACAO_CONFLITANTE');med.marcar('validacao_leitura');med.gravacaoIniciada=true;if(fotoConjunto)salvarFotoLacre_(ss,row,fotoConjunto,key,true,'CONJUNTO');if(foto)salvarFotoLacre_(ss,row,foto,key,true,acao==='SAIDA'?'SAIDA':'ENTRADA');atualizarViagemVisoes_(ss,c,row,eventos);if(acao==='SAIDA')encaminharTransferencia_(ss,c,row,repetido||eventos[eventos.length-1],eventos);med.marcar('relatorios');SpreadsheetApp.flush();med.marcar('confirmacao');return {viagem:viagemPublica_(row,eventos),patio:carretasPatio_(todas,eventos,c.pais.Pais,r.unidade.Codigo),servidorUTC:new Date().toISOString(),repetida:true};}
     if(acao==='CONF_CHEGADA'&&s.confirmacaoChegadaUTC){med.marcar('validacao_leitura');med.gravacaoIniciada=true;atualizarViagemVisoes_(ss,c,row,eventos);SpreadsheetApp.flush();med.marcar('confirmacao');return {viagem:viagemPublica_(row,eventos),patio:carretasPatio_(todas,eventos,c.pais.Pais,r.unidade.Codigo),servidorUTC:new Date().toISOString(),repetida:true};}
     if(acao==='CONF_CHEGADA'&&s.status!=='EM_TRANSITO')falhar_('TRANSFERENCIA_NAO_RECEBIDA');
@@ -205,7 +211,7 @@ function salvarFotoLacre_(ss,row,foto,key,entrada=false,etapa='ENTRADA'){
   }
   gravarReferenciaFotoDrive_(sh,sh.getLastRow()+1,row,key,image,etapa);
 }
-function obterFotoLacreBackend(codigo,id,etapa='ENTRADA'){if(!['ENTRADA','SAIDA','CONJUNTO'].includes(etapa))falhar_('FOTO_INVALIDA');const r=contextoUnidade_(codigo),ss=planilhaPais_(r.contexto);viagemAutorizada_(ss,r.contexto,codigo,textoChegada_(id,'id',100,true));if(etapa==='CONJUNTO'&&r.contexto.pais.Pais!=='CO')falhar_('ACESSO_NEGADO');const sh=ss.getSheetByName(folhaFoto_(etapa));conferirCabecalho_(sh,FOTO_HEADERS_);if(sh.getLastRow()<2)return '';const rows=sh.getRange(2,1,sh.getLastRow()-1,4).getDisplayValues(),idx=rows.findIndex(x=>x[0]===id&&x[2]===codigo&&x[3]===r.contexto.pais.Pais);return idx>=0?imagemFotoArmazenada_(sh.getRange(idx+2,5).getDisplayValue(),r.contexto.pais.Pais):'';}
+function obterFotoLacreBackend(codigo,id,etapa='ENTRADA'){if(!['ENTRADA','SAIDA','CONJUNTO'].includes(etapa))falhar_('FOTO_INVALIDA');const r=contextoUnidade_(codigo),ss=planilhaPais_(r.contexto);if(etapa==='CONJUNTO'&&r.contexto.pais.Pais!=='CO')falhar_('ACESSO_NEGADO');if(typeof arqIndice_==='function'){const ref=arqIndice_(ss,'V|'+id);if(ref&&ref[9]!=='RESTAURADO'){arqEscopo_(ref,r.contexto,codigo);const p=arqCarregar_(r.contexto,ref),value=(p.fotos[folhaFoto_(etapa)]||[])[0]?.[4];return value?imagemFotoArmazenada_(value,r.contexto.pais.Pais):'';}}viagemAutorizada_(ss,r.contexto,codigo,textoChegada_(id,'id',100,true));const sh=ss.getSheetByName(folhaFoto_(etapa));conferirCabecalho_(sh,FOTO_HEADERS_);if(sh.getLastRow()<2)return '';const rows=sh.getRange(2,1,sh.getLastRow()-1,4).getDisplayValues(),idx=rows.findIndex(x=>x[0]===id&&x[2]===codigo&&x[3]===r.contexto.pais.Pais);return idx>=0?imagemFotoArmazenada_(sh.getRange(idx+2,5).getDisplayValue(),r.contexto.pais.Pais):'';}
 function checklistTexto_(chk){if(!chk)return '';const labels={mecanica:'Condição mecânica',fluidos:'Ausência de vazamentos',pneus:'Pneus',estrutura:'Estrutura',luzes:'Luzes',espelhos:'Espelhos',interior:'Interior da carreta',cobertura:'Travessas/grades/lona',outros:'Outras condições',container:'Contêiner',reserva:'Pneu reserva',compuertas:'Portas/ancoragens/soldas',extintor:'Extintor',epi_colete:'Colete refletivo',epi_bota:'Bota de segurança',epi_capacete:'Capacete',veiculo:'Veículo',carga:'Carga',lacres:'Lacres'};const estados={CONFORME:'Conforme',NAO_CONFORME:'Não conforme',NA:'N/A'};return Object.keys(chk).map(k=>(labels[k]||k)+': '+(estados[chk[k].estado]||chk[k].estado)+(chk[k].causa?' ('+chk[k].causa+')':'')).join(' | ');}
 /** Índice em memória: evita percorrer o histórico inteiro para cada viagem. */
 function indiceEventos_(eventos){const index=Object.create(null);eventos.forEach(e=>(index[e[3]]||(index[e[3]]=[])).push(e));return index;}
@@ -332,16 +338,17 @@ function encaminharTransferencia_(ss,c,origem,event,eventos){
  }
  atualizarViagemVisoes_(ss,c,row,eventos);
 }
-function origemTransferencia_(row,rows,eventos){
+function origemTransferencia_(row,rows,eventos,ss,c){
  if(!transferenciaAutomatica_(row))falhar_('ACESSO_NEGADO');
  const event=eventos.find(e=>e[5]===row[3]&&e[6]==='SAIDA'&&e[4]===row[26]&&chaveTransferencia_(e)===row[1]&&JSON.parse(e[10]).destinoCodigo===row[4]);
+ if(!event&&ss&&c&&typeof arqOrigemTransferencia_==='function')return arqOrigemTransferencia_(ss,c,row).event;
  if(!event||!rows.some(x=>x[0]===event[3]&&x[4]===event[4]&&x[3]===row[3]))falhar_('ACESSO_NEGADO');return event;
 }
 function obterInformacoesTransferenciaBackend(codigo,id){
- const r=contextoUnidade_(codigo),c=r.contexto,ss=planilhaPais_(c),row=viagemAutorizada_(ss,c,r.unidade.Codigo,id);
- if(row[3]!=='BR'||!row[1].startsWith('transf-'))falhar_('ACESSO_NEGADO');
- const events=eventosV3_(ss),rows=rowsChegadas_(ss).rows,event=origemTransferencia_(row,rows,events),dados=JSON.parse(event[10]),source=rows.find(x=>x[0]===event[3]&&x[4]===event[4]&&x[3]===row[3]);
- const url=urlFotoDireta_(ss,source[0],'SAIDA');return {origem:(c.origens.find(u=>u.Codigo===source[4])||{}).Nome||source[4],destino:(c.origens.find(u=>u.Codigo===row[4])||{}).Nome||row[4],motorista:row[14],documento:row[13],telefone:row[15],empresa:row[16],placas:row.slice(17,20).filter(Boolean),faturas:dados.faturas,lacres:dados.lacres,observacao:dados.observacao,saida:event[7],fuso:fusoOperacional_(c),foto:url?imagemFotoArmazenada_(url,c.pais.Pais):''};
+ const r=contextoUnidade_(codigo),c=r.contexto,ss=planilhaPais_(c),row=viagemAutorizada_(ss,c,r.unidade.Codigo,id);if(!transferenciaAutomatica_(row))falhar_('ACESSO_NEGADO');
+ const events=eventosV3_(ss),rows=rowsChegadas_(ss).rows,event=origemTransferencia_(row,rows,events,ss,c);let source=rows.find(x=>x[0]===event[3]&&x[4]===event[4]&&x[3]===row[3]),stored='';
+ if(!source){const old=arqOrigemTransferencia_(ss,c,row);source=old.row;stored=(old.pacote.fotos.Fotos_Saida_v1||[])[0]?.[4]||'';}const dados=JSON.parse(event[10]),url=stored||urlFotoDireta_(ss,source[0],'SAIDA');
+ return {origem:(c.origens.find(u=>u.Codigo===source[4])||{}).Nome||source[4],destino:(c.origens.find(u=>u.Codigo===row[4])||{}).Nome||row[4],motorista:row[14],documento:row[13],telefone:row[15],empresa:row[16],placas:row.slice(17,20).filter(Boolean),faturas:dados.faturas,lacres:dados.lacres,observacao:dados.observacao,saida:event[7],fuso:fusoOperacional_(c),foto:url?imagemFotoArmazenada_(url,c.pais.Pais):''};
 }
 
 /** Compara os dados da vistoria, sem depender da ordem das propriedades do JSON. */

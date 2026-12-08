@@ -1,0 +1,12 @@
+{
+  "ambiente": "VM/Sheets simulados; células entregues ao código, não trabalho interno do TextFinder nem latência Google",
+  "viagensArquivadas": 61,
+  "antes": {
+    "celulas": 4188,
+    "leituras": 4
+  },
+  "depois": {
+    "celulas": 722,
+    "leituras": 4
+  }
+}

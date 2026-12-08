@@ -1,6 +1,7 @@
 /** Acesso corporativo — v0.4. Configurações existentes preservadas. */
-function doGet() {
-  return HtmlService.createTemplateFromFile('Index').evaluate()
+function doGet(e) {
+  const page=e?.parameter?.page==='historico'?'Historico':'Index';
+  return HtmlService.createTemplateFromFile(page).evaluate()
     .setTitle('Colgate | Controle Logístico')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -36,8 +37,11 @@ function tabela_(nome) {
     const item = {}; esperado.forEach((h,i) => item[h] = String(r[i] || '').trim()); return item;
   });
 }
-function validarLogin_() {
-  const email = emailAtual_();
+function validarLogin_() { return validarLoginEmail_(emailAtual_()); }
+// Somente rotinas internas recebem a identidade efetiva do gatilho; não é um parâmetro do navegador.
+function validarLoginEmail_(email) {
+  const dominios=String(propriedades_().getProperty('DOMINIOS_PERMITIDOS')||'').split(',').map(x=>x.trim().toLowerCase());
+  if(!email||!dominios.includes(String(email).split('@')[1]))falhar_('ACESSO_NEGADO');
   const usuarios = tabela_('Usuarios').filter(u => u.Email.toLowerCase() === email);
   if (usuarios.length !== 1 || usuarios[0].Status !== 'ATIVO') falhar_('ACESSO_NEGADO');
   const u = usuarios[0];

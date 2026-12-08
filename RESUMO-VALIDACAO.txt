@@ -1,12 +1,14 @@
-Colgate v0.27 — 343 testes Node simulados aprovados.
-25 acesso; 33 chegada; 47 operação; 14 sessão; 119 frontend; 58 gravação; 30 Colômbia; 13 fila; 4 medições.
-Transferência brasileira cria reserva em trânsito, fora da fila de entrada e do estoque físico.
-Confirmação na portaria registra autor/hora reais e leva à entrada após confirmação do servidor.
-HUD de duas linhas, mais antigas primeiro; cronômetro local, busca por nome e busca de placa no pátio.
-Viagem 00:20→02:30 = 2h10; espera até entrada 02:45 = 15min.
-Reenvio, duas contas concorrentes, revisões desatualizadas e cancelamento verificados em simulação.
-Documentos/fotos/estoque preservados; chegada não substitui checklist/assinaturas/entrada física.
-Reservas antigas sem atendimento passam ao HUD; registros atendidos preservam sua história.
-Fluxo colombiano e validações brasileiras anteriores preservados nos testes.
-Sem Google/Drive/Sheets/Apps Script reais, tablet físico ou renderização real de navegador nesta sessão.
-Sem migração obrigatória; preparação BR existente é opcional para reconstruir projeções antigas.
+Colgate v0.28 — 408 aprovações locais.
+403 Node: 25 acesso; 33 chegada; 47 operação; 14 sessão; 119 navegação; 58 gravação; 30 Colômbia; 13 fila; 4 medições; 53 arquivamento; 7 interface histórica.
+5 Python/SQLite: reenvio/correção/DELETE, lacuna de páginas, conflito de conteúdo, escopo, CSV/nulos.
+Serviços Google/Drive/Sheets e DOM simulados; SQLite local real.
+Arquivo: cópia por partes/hash, fonte preservada até confirmação, limpeza recuperável, revalidação e restauração.
+Pátio: carreta deixada/retirada, ordens diferentes, base A/B e ordem original rastreável.
+Transferências: pendência impede origem; foto/documentos após arquivo e cadeia entre anos.
+Reenvio: ator/tipo/escopo/hash, sem recriar movimentos ou arquivos privados.
+Consulta histórica e diário incremental sem PII padrão; dados para SQL/BI, sem modelo ML.
+Carga/descarga estimada = entrada até saída do vigilante; método ENTRADA_SAIDA_VIGILANTE_V1.
+Legado sem confirmação não gera chegada/espera/viagem inventadas na análise.
+Benchmark simulado: 61 viagens arquivadas; 4188 -> 722 células entregues ao código; 4 -> 4 leituras do painel. Sem latência Google/custo interno do TextFinder medidos.
+Visual não concluído: Chromium ausente/incompleto e download HTTP 403.
+Não houve consulta/configuração/migração em arquivos corporativos, gatilhos reais ou tablet físico.

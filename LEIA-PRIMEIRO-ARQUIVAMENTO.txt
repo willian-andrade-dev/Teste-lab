@@ -1,17 +1,29 @@
 CONFIGURAR O ARQUIVAMENTO DIARIO — BRASIL E COLOMBIA
 =================================================
 
-Este roteiro configura a v0.29. Nenhum ID real foi colocado nestes arquivos.
+Este roteiro configura a v0.30. Nenhum ID real foi colocado nestes arquivos.
 Os modelos sao publicos: altere os IDs somente no seu Apps Script; nao publique dados corporativos aqui.
 
 1. CONFIRA OS ARQUIVOS DO SISTEMA
 
-Se ja instalou o arquivamento da v0.28, atualize Arquivo.gs e Index.html
+Se ja instalou o arquivamento da v0.28/v0.29, atualize
+Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html
 com a versao mais recente do repositorio.
 O projeto precisa conservar tambem ArquivoDados.gs, ArquivoConsulta.gs,
 Historico.html e os demais arquivos da instalacao.
 Se ainda usa a v0.27 ou anterior, consulte a lista completa de arquivos em:
 https://github.com/willian-andrade-dev/Teste-lab/blob/main/docs/ARQUIVAMENTO.md
+
+ATUALIZACAO SEM RECOMECO:
+Quem ja preparou a v0.29 deve conservar planilhas, propriedades, revisoes,
+indices e historico. Se a configuracao nao mudou, nao precisa refazer a
+preparacao/simulacao/revisao. Atualize os quatro arquivos, publique nova versao,
+execute um lote e confira a reconciliacao e os tempos antes de ativar a rotina.
+O log ARQUIVAMENTO_LOTE informa processados, duracaoMs e motivoParada:
+LIMITE_LOTE, ORCAMENTO_TEMPO ou SEM_CANDIDATO.
+ARQUIVO_LOCK agora mostra fase; ARQUIVAMENTO_H1 mostra os tempos por etapa.
+Os tempos de limpeza/confirmacao incluem espera para obter o lock.
+Os passos abaixo sao para uma primeira configuracao ou mudanca de politica.
 
 2. SEPARE AS PLANILHAS DE HISTORICO
 
@@ -126,7 +138,7 @@ Nao altere os outros valores nem o ID.
 Selecione cada pais no aplicativo e execute configurarRotinaArquivamento.
 Alterar somente ativo nao invalida a revisao; mudar politica/janela/lote/IDs exige nova revisao.
 Publique a nova versao em Deploy > Manage deployments > Edit > New version > Deploy.
-A operacao deve mostrar teste 0.29.
+A operacao deve mostrar teste 0.30.
 
 COMO FICA A ROTINA
 

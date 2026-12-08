@@ -1,4 +1,4 @@
-# v0.29 — arquivamento diário na madrugada
+# v0.30 — arquivamento com menos chamadas e bloqueios menores
 
 Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/metadados de fotos e relatórios ativos**, após cópia e verificação em histórico separado por país/ano. Pátio, transferências, assinaturas, cadastros e reenvios são preservados. A rotina começa **desativada**; nenhuma planilha real foi alterada nesta entrega.
 
@@ -9,9 +9,13 @@ Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/me
 
 A política recomendada agora arquiva **encerradas de dias anteriores, diariamente entre 00:00 e 04:00 no horário de cada país**, em lotes sucessivos. Abertas, transferências pendentes e inconsistências permanecem na operação; históricos não expiram. Não é promessa de lentidão zero. Propriedades já instaladas conservam a política anterior até alteração explícita e nova revisão. Configurar `modo:"DIARIO"`, `retencaoDias:0`, `horaInicio:0`, `horaFim:4`; exemplos completos no guia.
 
+A v0.30 agrupa gravacoes de indices/observacoes/partes e reutiliza checkpoints de estoque ja verificados. Relatorios, observacoes historicas e diario analitico da rotina ficam fora do ScriptLock, protegidos pelo lease do pais; validacao, estoque e remocao continuam no bloqueio compartilhado. O log agora informa etapas e motivo de parada do lote. **Configuracao, revisoes e historicos existentes sao preservados.**
+
+Se ja esta na v0.29, substitua somente **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html**, salve e publique nova versao. Nao recrie planilhas/propriedades nem refaca a preparacao/revisao se a configuracao nao mudou. Antes de habilitar automacao, confira um lote e a reconciliacao e compare os tempos reais.
+
 ## Atualizar o Apps Script
 
-Substituir **Code.gs, Chegada.gs, Operacao.gs, Patio.gs, Colombia.gs, Cancelamentos.gs e Index.html**. Criar **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Historico.html**. Manter os demais arquivos, inclusive Estilos.html e o manifesto atual para uso manual. Publicar **New version** e conferir **teste 0.29**.
+Substituir **Code.gs, Chegada.gs, Operacao.gs, Patio.gs, Colombia.gs, Cancelamentos.gs e Index.html**. Criar **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Historico.html**. Manter os demais arquivos, inclusive Estilos.html e o manifesto atual para uso manual. Publicar **New version** e conferir **teste 0.30**.
 
 O uso manual mantém os três escopos atuais. Para habilitar gatilhos opcionais, o manifesto de referência [docs/appsscript-periodico.json](docs/appsscript-periodico.json) acrescenta `script.scriptapp`; será necessário autorizar no editor e pode haver novo consentimento dos usuários. Os escopos e compartilhamentos de planilhas/Drive não foram ampliados.
 
@@ -35,7 +39,10 @@ Conforme definição operacional acordada, **tempo de carga/descarga estimado = 
 
 ## Validação
 
-**417 testes aprovados: 412 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 62 testes de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
+Comparacao instrumentada da mesma viagem com foto: **509 → 382 chamadas de metodos simulados**, **439 → 282 dentro do bloqueio** e **11 → 0 gravacoes historicas dentro do bloqueio**. Inclui chamadas de metadados; nao representa RPCs ou reducao medida em segundos. Referencia congelada em testes/apoio/arquivamento-chamadas-v029.json; resultado reproduzivel em [VALIDACAO-ARQUIVAMENTO-CHAMADAS.json](VALIDACAO-ARQUIVAMENTO-CHAMADAS.json). Tempo real precisa ser medido novamente na implantacao Google.
+
+
+**429 testes aprovados: 424 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 74 testes de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
 
 Ensaio simulado: **4.188 → 722 células** materializadas pelo painel após arquivar 61 viagens, com **4 → 4 leituras** e sem abrir partições históricas. Não é latência Google nem teste de carga multiusuário.
 

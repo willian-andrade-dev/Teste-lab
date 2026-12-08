@@ -113,7 +113,7 @@ function arqAdmin_(c) {
 function arqContexto_() {
   return arqAdmin_(iniciarSessao_());
 }
-function arqLock_(fn) {
+function arqLock_(fn, fase = "MANUTENCAO") {
   const lock = LockService.getScriptLock(),
     requested = Date.now();
   lock.waitLock(3000);
@@ -124,6 +124,7 @@ function arqLock_(fn) {
     console.log(
       JSON.stringify({
         evento: "ARQUIVO_LOCK",
+        fase,
         esperaMs: acquired - requested,
         exclusivoMs: Date.now() - acquired,
       }),
@@ -433,14 +434,25 @@ function arqRemoverPacote_(ss, p) {
   ];
   for (const [nome, expected, col] of specs) {
     const sh = ss.getSheetByName(nome),
-      ns = arqMatches_(sh, col, p.viagem[0]);
-    for (const n of ns)
-      if (!expected.some((r) => arqHash_(r) === arqHash_(arqLinha_(sh, n))))
-        falhar_("ARQUIVO_FONTE_ALTERADA");
-    arqRemover_(sh, ns);
+      found =
+        arqLocalizarVarios_(sh, [p.viagem[0]], col).get(p.viagem[0]) || [],
+      hashes = new Set(expected.map((r) => arqHash_(r)));
+    if (found.some((x) => !hashes.has(arqHash_(x.row))))
+      falhar_("ARQUIVO_FONTE_ALTERADA");
+    arqRemover_(
+      sh,
+      found.map((x) => x.n),
+    );
   }
   const order = ss.getSheetByName("Arquivo_Ordem_v1");
-  for (const e of p.eventos) arqRemover_(order, arqMatches_(order, 1, e[0]));
+  const found = arqLocalizarVarios_(
+    order,
+    p.eventos.map((e) => e[0]),
+  );
+  arqRemover_(
+    order,
+    [...found.values()].flat().map((x) => x.n),
+  );
 }
 function arqJob_(ss, c, cfg) {
   const sh = ss.getSheetByName("Arquivo_Lotes_v1"),
@@ -454,8 +466,8 @@ function arqJob_(ss, c, cfg) {
       (x) => arqPorChave_(sh, x.row[0])?.[7] !== "CONFLITO",
     );
   if (!candidate) return null;
-  arqSequenciar_(ss, c);
-  const p = arqFonte_(ss, candidate.row, plan.events),
+  const ordem = arqSequenciar_(ss, c, plan.events);
+  const p = arqFonte_(ss, candidate.row, plan.events, ordem),
     job = [
       candidate.row[0],
       c.pais.Pais,
@@ -474,6 +486,8 @@ function arqJob_(ss, c, cfg) {
   return job;
 }
 function arqExecutarUm_(ss, c, cfg, job, lease) {
+  const started = Date.now(),
+    etapas = {};
   arqLeaseConfere_(lease);
   const hist = arqHistorico_(c, cfg, job[3]);
   if (cfg.historicos[job[3]] !== job[4]) falhar_("ARQUIVO_PARTICAO_INVALIDA");
@@ -488,7 +502,7 @@ function arqExecutarUm_(ss, c, cfg, job, lease) {
       const source = arqFonte_(ss, row, events);
       if (arqHash_(source) !== job[5]) falhar_("ARQUIVO_FONTE_ALTERADA");
       return source;
-    });
+    }, "CAPTURA");
     arqFotosConferir_(p);
     arqCopiar_(hist, p);
     arqLeaseConfere_(lease);
@@ -497,10 +511,12 @@ function arqExecutarUm_(ss, c, cfg, job, lease) {
       job[8] = arqAgora_();
       arqSalvarJob_(ss, c, job);
       SpreadsheetApp.flush();
-    });
+    }, "MARCAR_COPIA");
   }
   p = arqPacoteLer_(hist, arqRefJob_(job));
-  return arqLock_(() => {
+  etapas.copiaConferenciaMs = Date.now() - started;
+  let stageStart = Date.now();
+  arqLock_(() => {
     arqLeaseConfere_(lease);
     if (arqConfig_(c).revisao !== cfg.revisao)
       falhar_("ARQUIVO_CONFIG_ALTERADA");
@@ -514,7 +530,12 @@ function arqExecutarUm_(ss, c, cfg, job, lease) {
         arqHash_(arqFonte_(ss, row, events)) !== job[5]
       )
         falhar_("ARQUIVO_FONTE_ALTERADA");
-      arqCheckpoint_(ss, c, raw, events);
+      // Um checkpoint ja verificado cobre eventos anteriores ao marcador.
+      // Movimentos novos depois dele continuam sendo aplicados pelo patio.
+      const marker = events.map((e) => e[6]).lastIndexOf("PATIO_CHECKPOINT"),
+        posterior = new Set(events.slice(marker + 1).map((e) => e[0]));
+      if (marker < 0 || p.eventos.some((e) => posterior.has(e[0])))
+        arqCheckpoint_(ss, c, raw, events);
       job[7] = "REMOVENDO";
       job[8] = arqAgora_();
       arqSalvarJob_(ss, c, job);
@@ -525,33 +546,50 @@ function arqExecutarUm_(ss, c, cfg, job, lease) {
     arqIndices_(ss, p, job, "REMOVENDO");
     arqProcesso_(ss, job[0], "REMOVENDO");
     SpreadsheetApp.flush();
-    arqObservacoesSalvar_(ss, p);
     arqRemoverPacote_(ss, p);
     SpreadsheetApp.flush();
-    arqPublicarConsulta_(hist, p);
-    arqPublicarRelatorio_(hist, c, p, job);
-    arqPublicarAnalitico_(hist, c, p, job, "UPSERT");
+  }, "LIMPEZA");
+  etapas.limpezaProtegidaMs = Date.now() - stageStart;
+  stageStart = Date.now();
+  arqLeaseConfere_(lease);
+  // Fontes ja estao retiradas e a viagem permanece REMOVENDO. O lease duravel
+  // impede outro arquivador/restaurador; a portaria pode gravar outras viagens.
+  arqObservacoesSalvar_(ss, p);
+  arqPublicarConsulta_(hist, p);
+  arqPublicarRelatorio_(hist, c, p, job);
+  arqPublicarAnalitico_(hist, c, p, job, "UPSERT");
+  arqConfirmarAnalitico_(hist, job, "UPSERT");
+  SpreadsheetApp.flush();
+  etapas.projecoesForaLockMs = Date.now() - stageStart;
+  stageStart = Date.now();
+  arqLock_(() => {
+    arqLeaseConfere_(lease);
+    if (arqConfig_(c).revisao !== cfg.revisao)
+      falhar_("ARQUIVO_CONFIG_ALTERADA");
     arqIndices_(ss, p, job, "ARQUIVADO");
     arqProcesso_(ss, job[0], "");
-    arqConfirmarAnalitico_(hist, job, "UPSERT");
     job[7] = "CONCLUIDO";
     job[8] = arqAgora_();
     job[10] = "";
     arqSalvarJob_(ss, c, job);
     SpreadsheetApp.flush();
-    const metric = {
-      evento: "ARQUIVAMENTO_H1",
-      pais: c.pais.Pais,
-      eventos: p.eventos.length,
-      fontesRemovidas:
-        1 +
-        p.eventos.length +
-        Object.values(p.fotos).reduce((n, x) => n + x.length, 0),
-    };
-    console.log(JSON.stringify(metric));
-    return metric;
-  });
+  }, "CONFIRMACAO");
+  etapas.confirmacaoProtegidaMs = Date.now() - stageStart;
+  const metric = {
+    evento: "ARQUIVAMENTO_H1",
+    pais: c.pais.Pais,
+    eventos: p.eventos.length,
+    fontesRemovidas:
+      1 +
+      p.eventos.length +
+      Object.values(p.fotos).reduce((n, x) => n + x.length, 0),
+    duracaoMs: Date.now() - started,
+    etapas,
+  };
+  console.log(JSON.stringify(metric));
+  return metric;
 }
+
 function arqExecutar_(c) {
   const cfg = arqConfig_(c);
   if (
@@ -566,7 +604,7 @@ function arqExecutar_(c) {
     out = [];
   try {
     while (out.length < cfg.lote && Date.now() - start < cfg.limiteMs) {
-      const job = arqLock_(() => arqJob_(ss, c, cfg));
+      const job = arqLock_(() => arqJob_(ss, c, cfg), "SELECAO");
       if (!job) break;
       if (job[7] === "RESTAURANDO") falhar_("ARQUIVO_RESTAURACAO_PENDENTE");
       try {
@@ -581,12 +619,22 @@ function arqExecutar_(c) {
         throw e;
       }
     }
-    return {
+    const duracaoMs = Date.now() - start,
+      motivoParada =
+        out.length >= cfg.lote
+          ? "LIMITE_LOTE"
+          : duracaoMs >= cfg.limiteMs
+            ? "ORCAMENTO_TEMPO"
+            : "SEM_CANDIDATO";
+    const resultado = {
       pais: c.pais.Pais,
       processados: out.length,
-      duracaoMs: Date.now() - start,
+      duracaoMs,
+      motivoParada,
       resultados: out,
     };
+    console.log(JSON.stringify({ evento: "ARQUIVAMENTO_LOTE", ...resultado }));
+    return resultado;
   } finally {
     arqLeaseSoltar_(lease);
   }

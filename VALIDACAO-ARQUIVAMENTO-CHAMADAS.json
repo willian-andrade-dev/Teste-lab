@@ -1,0 +1,51 @@
+{
+  "ambiente": "VM/Sheets simulados; contagem de metodos instrumentados, inclusive metadados. Nao equivale a RPCs, milissegundos ou carga real.",
+  "referencia": "349fadf87e090430c6ecb750ba49319e19b44c12",
+  "cenario": "Uma viagem BR concluida com dois eventos, duas assinaturas e foto de lacre; mesmo mock instrumentado da suite.",
+  "antes": {
+    "total": 509,
+    "emLock": 439,
+    "escritas": 64,
+    "escritasHistoricoEmLock": 11,
+    "porMetodo": {
+      "getLastColumn": 68,
+      "getDisplayValues": 75,
+      "getLastRow": 197,
+      "getMaxRows": 27,
+      "getMaxColumns": 27,
+      "setNumberFormat": 27,
+      "setValues": 27,
+      "createTextFinder": 42,
+      "flush": 9,
+      "deleteRows": 7,
+      "setWrap": 1,
+      "setVerticalAlignment": 1,
+      "setRichTextValue": 1
+    }
+  },
+  "depois": {
+    "total": 382,
+    "emLock": 282,
+    "escritas": 48,
+    "escritasHistoricoEmLock": 0,
+    "porMetodo": {
+      "getLastColumn": 64,
+      "getDisplayValues": 67,
+      "getLastRow": 123,
+      "getMaxRows": 19,
+      "getMaxColumns": 19,
+      "setNumberFormat": 19,
+      "setValues": 20,
+      "createTextFinder": 32,
+      "flush": 10,
+      "deleteRows": 6,
+      "setWrap": 1,
+      "setVerticalAlignment": 1,
+      "setRichTextValue": 1
+    }
+  },
+  "reducaoPercentual": {
+    "total": 25,
+    "emLock": 35.8
+  }
+}

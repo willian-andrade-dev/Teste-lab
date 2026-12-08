@@ -1,6 +1,6 @@
 # Arquivamento H1 — operação, recuperação e homologação
 
-Implementação v0.29; arquivamento H1 introduzido na v0.28 e rotina diária adicionada sobre o commit 56cf979. Código e ensaios locais; **nenhuma planilha corporativa foi consultada, configurada ou esvaziada nesta entrega**.
+Implementação v0.30; arquivamento H1 introduzido na v0.28 e rotina diária adicionada sobre o commit 56cf979. Código e ensaios locais; **nenhuma planilha corporativa foi consultada, configurada ou esvaziada nesta entrega**.
 
 ## Diagnóstico do código anterior
 
@@ -31,7 +31,7 @@ Arquivos de código:
 
 `Arquivo_Indice_v1` encontra chaves por TextFinder exato, com diferenciação de maiúsculas: `V|viagem`, `R|tipo|solicitação`, `T|chave da transferência`. Guarda país, unidade, autor/hash, versão e localização do pacote. Somente V repete o resumo completo. R/T conservam metadados de controle. Busca por chave evita baixar todo esse índice para o JavaScript; TextFinder não é um índice SQL e não oferece promessa de custo constante.
 
-`Arquivo_Lotes_v1` contém o progresso atual por viagem. `Arquivo_Auditoria_v1` conserva transições por ciclo. `Arquivo_Processando_v1` contém somente viagens em remoção/restauração e as oculta de leituras operacionais parciais. `Arquivo_Observacoes_v1` mantém até 20 resumos recentes por documento/placa/unidade; o histórico integral permanece nos arquivos anuais. Observações encerradas são informativas e conservam data/unidade.
+`Arquivo_Lotes_v1` contém o progresso atual por viagem. `Arquivo_Auditoria_v1` conserva transições por ciclo. `Arquivo_Processando_v1` contém somente viagens em remoção/restauração e as oculta de leituras operacionais parciais. `Arquivo_Observacoes_v1` e uma projecao mantida pelo lease exclusivo do arquivamento, sem escritores da portaria; mantém até 20 resumos recentes por documento/placa/unidade; o histórico integral permanece nos arquivos anuais. Observações encerradas são informativas e conservam data/unidade.
 
 `Arquivo_Ordem_v1` numera eventos ativos antes do arquivamento. O contador permanece nas propriedades; as sequências arquivadas vão no pacote. Isso conserva a ordem global original, inclusive quando dois eventos têm UTC igual. Entradas manuais de pátio permanecem ativas e auditáveis.
 
@@ -55,9 +55,9 @@ Pacotes não são reescritos para atualizar uma projeção. Uma nova versão de 
 
 ### 1. Atualizar o aplicativo
 
-A partir da v0.27, substituir `Code.gs`, `Chegada.gs`, `Operacao.gs`, `Patio.gs`, `Colombia.gs`, `Cancelamentos.gs` e `Index.html`. Criar `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e o HTML `Historico.html`. `Estilos.html` já deve existir no projeto. Se já instalou a v0.28, nesta atualização diária basta substituir `Arquivo.gs` e `Index.html`, além de atualizar as propriedades e a revisão conforme abaixo. Não é preciso recriar históricos ou apagar abas.
+A partir da v0.27, substituir `Code.gs`, `Chegada.gs`, `Operacao.gs`, `Patio.gs`, `Colombia.gs`, `Cancelamentos.gs` e `Index.html`. Criar `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e o HTML `Historico.html`. `Estilos.html` já deve existir no projeto. Se ja instalou a v0.28/v0.29, nesta otimizacao substitua `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e `Index.html`. Preserve propriedades, revisoes e arquivos de historico; sem mudanca de configuracao, nao e preciso refazer preparacao ou revisao. Não é preciso recriar históricos ou apagar abas.
 
-Salvar e publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Conferir **teste 0.29** na operação. Implantação antiga continua executando código antigo mesmo depois de salvar os arquivos.
+Salvar e publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Conferir **teste 0.30** na operação. Implantação antiga continua executando código antigo mesmo depois de salvar os arquivos.
 
 O manifesto padrão mantém os três escopos anteriores e permite preparar, simular e executar manualmente. Para os gatilhos opcionais, substituir appsscript.json pelo conteúdo de [appsscript-periodico.json](appsscript-periodico.json), que acrescenta somente `https://www.googleapis.com/auth/script.scriptapp`. Autorizar no editor antes de configurar a rotina; a implantação pode solicitar novo consentimento dos usuários. Não há ampliação dos escopos de planilhas/Drive ou alteração de compartilhamentos. Políticas da organização podem exigir intervenção do administrador Google.
 
@@ -153,6 +153,9 @@ Não há transação atômica entre arquivos. Durante falha parcial, uma consult
 
 ## Estoque de carretas
 
+A v0.30 reutiliza o checkpoint verificado quando todos os eventos da viagem a remover ja estao anteriores ao marcador. Eventos posteriores continuam sendo aplicados. Se a viagem possui eventos posteriores ao marcador, cria/confronta uma nova base antes de remover. A restauracao continua forçando um novo checkpoint. Isso evita regravar a mesma base para cada viagem de um lote, sem perder carretas deixadas ou retiradas por outros registros.
+
+
 Antes de excluir eventos, o sistema calcula o estoque completo sob lock e grava o slot inativo A/B. Confere hash/quantidade e publica um evento PATIO_CHECKPOINT. Somente depois passa a remover fontes. O pátio parte desse checkpoint e aplica apenas movimentos posteriores.
 
 Isso preserva tanto uma carreta deixada por uma viagem encerrada quanto uma carreta já retirada por outra viagem. Restaurar eventos antigos não os aplica novamente ao estoque: a restauração conserva o estoque anterior e publica outro checkpoint antes de liberar a viagem restaurada.
@@ -238,15 +241,28 @@ Viagem usa saída da origem → confirmação na portaria do destino; espera usa
 
 Ainda faltam horário agendado/tolerância para rotular atraso de compromisso e eventos de início/fim de carga/descarga para medição direta. Duração longa não identifica automaticamente o responsável: fila, doca, documentação e operação interna podem interferir. Nenhum modelo de ML ou decisão automática foi implementado.
 
+## Etapas de publicacao e bloqueios (v0.30)
+
+1. Sob ScriptLock, selecionar/capturar a versao. Copiar e conferir pacote fora do lock com lease duravel por pais.
+2. Sob ScriptLock, revalidar, preparar/reutilizar checkpoint verificado, persistir REMOVENDO, indices e ocultacao; remover somente as fontes correspondentes. Confirmar a gravacao antes de liberar.
+3. Fora do ScriptLock, ainda com o lease, atualizar a projecao de observacoes, consulta, relatorio e diario analitico; confirmar o diario. A viagem segue REMOVENDO. A portaria pode gravar outras viagens; reenvios dessa viagem consultam o pacote verificado. Nenhum desses passos publica novamente a viagem na operacao.
+4. Sob ScriptLock, conferir lease/configuracao, publicar indice ARQUIVADO, limpar ocultacao e registrar CONCLUIDO. Uma interrupcao antes disso conserva o job REMOVENDO e repete a publicacao idempotentemente.
+
+O diario analitico pode ficar confirmado antes da publicacao final do indice V: nessa etapa as fontes ja foram removidas e o job segue recuperavel. A consulta historica usa V para visibilidade; o diario representa fatos ja preservados, sem dupla contagem com fontes ativas. Uma falha depois do ACK e antes da confirmacao final e coberta por teste de retomada. Restauracao/correcao continuam usando o lease; nao podem disputar a particao com o arquivador. A restauracao administrativa ainda tem trabalho historico dentro do ScriptLock e deve ser usada em manutencao.
+
+Escritas de linhas contiguas de indices, partes e observacoes usam matrizes; buscas por chave conservam TextFinder exato, case sensitive, e baixam apenas linhas encontradas. Nao se troca o lock comum por UserLock, nem se usa cache como controle de progresso. Estados H1, identificadores, revisoes de configuracao e particoes anteriores sao compativeis; nenhum dado precisa ser apagado ou recriado para atualizar.
+
 ## Desempenho e limites conhecidos
 
 Ensaio de código real com Sheets simulado: após arquivar 61 viagens, o painel leu **4.188 → 722 células**, com **4 → 4 leituras**; não abriu partições históricas. Não mede latência Google nem o custo interno de TextFinder. Relatório reproduzível: `VALIDACAO-ARQUIVAMENTO-DESEMPENHO.json`.
 
-Logs ARQUIVO_LOCK separam espera e duração exclusiva. ARQUIVAMENTO_H1 registra contagens de fontes removidas; retorno do lote registra duração. A cópia de pacotes e a conferência de arquivos ficam fora do lock operacional. A confirmação/limpeza de uma viagem, projeções e checkpoint ainda usam o ScriptLock compartilhado com BR/CO. Pacotes com muitos eventos ou bases de pátio grandes podem tornar essa etapa mais longa; homologar os tempos e diminuir lote/frequência antes de uso amplo.
+Logs ARQUIVO_LOCK separam espera e duracao exclusiva e identificam fase (SELECAO, CAPTURA, MARCAR_COPIA, LIMPEZA, CONFIRMACAO). ARQUIVAMENTO_LOTE imprime quantidade, duracao de processamento e motivoParada (LIMITE_LOTE, ORCAMENTO_TEMPO ou SEM_CANDIDATO). ARQUIVAMENTO_H1 inclui copiaConferenciaMs, limpezaProtegidaMs, projecoesForaLockMs e confirmacaoProtegidaMs; as etapas protegidas incluem a espera para obter o lock. Esses valores permitem comparar execucoes Google sem inferir a causa somente pelo numero de viagens. ARQUIVAMENTO_H1 registra contagens de fontes removidas; retorno do lote registra duração. A cópia de pacotes e a conferência de arquivos ficam fora do lock operacional. A confirmacao/limpeza de uma viagem, indices de controle e checkpoint ainda usam o ScriptLock compartilhado com BR/CO. Relatorios, projecao de observacoes e diario analitico da rotina principal ficam fora dele, serializados pelo lease. Pacotes com muitos eventos ou bases de pátio grandes podem tornar essa etapa mais longa; homologar os tempos e diminuir lote/frequência antes de uso amplo.
 
 Índices de idempotência/auditoria crescem com o uso. Não se deve apagá-los por idade para ganhar espaço. Histórico anual, resumos somente em V, observações recentes limitadas e buscas exatas reduzem o custo; para volumes maiores será necessário particionar/migrar o ledger e consultas para armazenamento com índices reais. Esta versão não promete escalabilidade ilimitada nem capacidade comprovada para 50–100 usuários.
 
 A rotina padrão admite no máximo 3 viagens por execução a cada 15 minutos quando habilitada; o orçamento pode encerrar antes disso. Monitorar se o número elegível cresce mais que a taxa processada. Ajustar lote/intervalo dentro dos limites ou mudar a infraestrutura. Não resolver acúmulo removendo o lock ou os controles de reenvio.
+
+Comparacao de chamadas na mesma fixture de uma viagem com dois eventos, assinaturas e foto: total **509 → 382**, dentro do lock **439 → 282**, gravacoes de historico dentro do lock **11 → 0**. Resultado em VALIDACAO-ARQUIVAMENTO-CHAMADAS.json; baseline congelado do commit 349fadf em testes/apoio/arquivamento-chamadas-v029.json. A instrumentacao inclui metadados, leituras, escritas, TextFinder e flush do mock: **nao sao RPCs reais, segundos, nem garantia de ganho percentual no Google**. O total de flush subiu de 9 para 10 para tornar explicita a barreira de publicacao fora do lock. O ganho real depende de latencia/volume e deve ser medido no lote seguinte; nao aumentar lote/orcamento automaticamente.
 
 ## Homologação e limites da entrega
 

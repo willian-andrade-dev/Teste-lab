@@ -101,15 +101,15 @@ function arqPublicarAnalitico_(hist, c, p, job, op) {
       falhar_("ARQUIVO_CONTEUDO_CONFLITANTE");
     return;
   }
-  arqAppend_(sh, key, row);
+  // O lease do pais serializa os escritores historicos; a chave ja foi conferida.
+  arqEscrever_(sh, sh.getLastRow() + 1, row);
 }
 function arqConfirmarAnalitico_(hist, job, op) {
   const sh = hist.getSheetByName("Analitico_H1"),
     n = arqNumero_(sh, job[6] + "|" + op),
     row = arqLinha_(sh, n);
   if (!row) falhar_("ARQUIVO_INTEGRIDADE");
-  row[8] = "CONFIRMADO";
-  arqEscrever_(sh, n, row);
+  sh.getRange(n, 9, 1, 1).setValues([["CONFIRMADO"]]);
 }
 function arqPagina_(f) {
   const limit = f.limite === undefined ? 50 : Number(f.limite),

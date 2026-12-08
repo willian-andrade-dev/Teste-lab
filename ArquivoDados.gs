@@ -116,10 +116,9 @@ function arqHash_(x) {
   return hashV3_(x);
 }
 function arqRows_(sh) {
-  return sh && sh.getLastRow() > 1
-    ? sh
-        .getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn())
-        .getDisplayValues()
+  const last = sh ? sh.getLastRow() : 0;
+  return last > 1
+    ? sh.getRange(2, 1, last - 1, sh.getLastColumn()).getDisplayValues()
     : [];
 }
 function arqTabela_(ss, n, h) {
@@ -138,15 +137,91 @@ function arqEscrever_(sh, n, row) {
     .setValues([row.map(celulaTexto_)]);
 }
 function arqMatches_(sh, col, value) {
-  if (!sh || sh.getLastRow() < 2) return [];
-  return sh
-    .getRange(2, col, sh.getLastRow() - 1, 1)
-    .createTextFinder(String(value))
-    .matchEntireCell(true)
-    .matchCase(true)
-    .useRegularExpression(false)
-    .findAll()
-    .map((r) => r.getRow());
+  const last = sh ? sh.getLastRow() : 0;
+  return last < 2
+    ? []
+    : sh
+        .getRange(2, col, last - 1, 1)
+        .createTextFinder(String(value))
+        .matchEntireCell(true)
+        .matchCase(true)
+        .useRegularExpression(false)
+        .findAll()
+        .map((r) => r.getRow());
+}
+/** Consulta somente as chaves pedidas; nao baixa todo o indice historico. */
+function arqLocalizarVarios_(sh, keys, col = 1) {
+  if (!sh) return new Map();
+  const last = sh.getLastRow(),
+    width = sh.getLastColumn(),
+    matches = new Map();
+  if (last < 2) return matches;
+  const range = sh.getRange(2, col, last - 1, 1),
+    wanted = new Set();
+  for (const key of new Set(keys)) {
+    const ns = range
+      .createTextFinder(String(key))
+      .matchEntireCell(true)
+      .matchCase(true)
+      .useRegularExpression(false)
+      .findAll()
+      .map((r) => r.getRow());
+    matches.set(key, ns);
+    ns.forEach((n) => wanted.add(n));
+  }
+  const rows = new Map(),
+    sorted = [...wanted].sort((a, b) => a - b);
+  for (let i = 0; i < sorted.length; ) {
+    const start = sorted[i];
+    let count = 1;
+    i++;
+    while (i < sorted.length && sorted[i] === start + count) {
+      count++;
+      i++;
+    }
+    sh.getRange(start, 1, count, width)
+      .getDisplayValues()
+      .forEach((r, j) => rows.set(start + j, r));
+  }
+  return new Map(
+    [...matches].map(([key, ns]) => [
+      key,
+      ns.map((n) => ({ n, row: rows.get(n) })),
+    ]),
+  );
+}
+/** Agrupa linhas contiguas. O chamador conserva o lock/lease apropriado. */
+function arqEscreverVarios_(sh, writes) {
+  if (!writes.length) return;
+  const sorted = [...writes].sort((a, b) => a.n - b.n),
+    width = sorted[0].row.length;
+  garantirTamanhoControle_(sh, sorted[sorted.length - 1].n, width);
+  for (let i = 0; i < sorted.length; ) {
+    const start = sorted[i].n,
+      values = [sorted[i++].row];
+    while (i < sorted.length && sorted[i].n === start + values.length)
+      values.push(sorted[i++].row);
+    sh.getRange(start, 1, values.length, width)
+      .setNumberFormat("@")
+      .setValues(values.map((r) => r.map(celulaTexto_)));
+  }
+}
+function arqAppendVarios_(sh, rows) {
+  const found = arqLocalizarVarios_(
+      sh,
+      rows.map((r) => r[0]),
+    ),
+    writes = [];
+  let next = sh.getLastRow() + 1;
+  for (const row of rows) {
+    const old = found.get(row[0]) || [];
+    if (old.length > 1) falhar_("ARQUIVO_INDICE_DUPLICADO");
+    if (old.length) {
+      if (arqHash_(old[0].row) !== arqHash_(row))
+        falhar_("ARQUIVO_CONTEUDO_CONFLITANTE");
+    } else writes.push({ n: next++, row });
+  }
+  arqEscreverVarios_(sh, writes);
 }
 function arqLinha_(sh, n) {
   return n
@@ -221,8 +296,8 @@ function arqPacoteLer_(hist, ref) {
   )
     falhar_("ARQUIVO_INTEGRIDADE");
   const sh = hist.getSheetByName("Pacotes_H1"),
-    parts = arqMatches_(sh, 2, ref[2])
-      .map((n) => arqLinha_(sh, n))
+    parts = (arqLocalizarVarios_(sh, [ref[2]], 2).get(ref[2]) || [])
+      .map((x) => x.row)
       .filter((r) => r[4] === version)
       .sort((a, b) => Number(a[5]) - Number(b[5]));
   if (
@@ -292,10 +367,10 @@ function arqFotos_(ss, row) {
   }
   return out;
 }
-function arqFonte_(ss, row, eventos) {
+function arqFonte_(ss, row, eventos, ordem) {
   const nome = row[3] === "BR" ? "Controle_BR" : "Control_CO",
     sh = ss.getSheetByName(nome);
-  const ordem = new Map(arqRows_(ss.getSheetByName("Arquivo_Ordem_v1")));
+  ordem = ordem || new Map(arqRows_(ss.getSheetByName("Arquivo_Ordem_v1")));
   return {
     schema: "H1",
     viagem: row,
@@ -321,10 +396,10 @@ function arqCopiar_(hist, p) {
     parts.push(json.slice(start, end));
     start = end;
   }
-  parts.forEach((part, i) => {
-    const k = key + "|" + i;
-    arqAppend_(hist.getSheetByName("Pacotes_H1"), k, [
-      k,
+  arqAppendVarios_(
+    hist.getSheetByName("Pacotes_H1"),
+    parts.map((part, i) => [
+      key + "|" + i,
       id,
       p.viagem[3],
       p.viagem[4],
@@ -332,8 +407,8 @@ function arqCopiar_(hist, p) {
       String(i),
       part,
       arqHash_(part),
-    ]);
-  });
+    ]),
+  );
   arqAppend_(hist.getSheetByName("Manifestos_H1"), key, [
     key,
     id,
@@ -455,41 +530,34 @@ function arqIndices_(ss, p, job, estado) {
       tipo === "VIAGEM" ? JSON.stringify(v) : "",
       job[5],
     ];
-  for (const key of [
-    "V|" + r[0],
-    "R|CHEGADA|" + r[1],
-    ...p.eventos.map((e) => "R|MOVIMENTO|" + e[1]),
-  ]) {
-    const existing = arqIndice_(ss, key);
+  const values = p.eventos.map((e) =>
+    build("R|MOVIMENTO|" + e[1], "MOVIMENTO", e[2], e[8]),
+  );
+  for (const e of p.eventos)
+    if (e[6] === "SAIDA" && r[3] === "BR" && destinoInterno_(JSON.parse(e[10])))
+      values.push(
+        build("T|" + chaveTransferencia_(e), "TRANSFERENCIA", e[2], e[8]),
+      );
+  values.push(build("R|CHEGADA|" + r[1], "CHEGADA", r[2], r[10]));
+  values.push(build("V|" + r[0], "VIAGEM", job[5], r[10]));
+  const found = arqLocalizarVarios_(
+      sh,
+      values.map((x) => x[0]),
+    ),
+    writes = [];
+  let next = sh.getLastRow() + 1;
+  for (const value of values) {
+    const hits = found.get(value[0]) || [];
+    if (hits.length > 1) falhar_("ARQUIVO_INDICE_DUPLICADO");
+    const old = hits[0];
     if (
-      existing &&
-      (existing[2] !== r[0] || existing[3] !== r[3] || existing[4] !== r[4])
+      old &&
+      (old.row[2] !== r[0] || old.row[3] !== r[3] || old.row[4] !== r[4])
     )
       falhar_("SOLICITACAO_CONFLITANTE");
+    writes.push({ n: old?.n || next++, row: value });
   }
-  for (const ev of p.eventos) {
-    arqUpsert_(
-      sh,
-      "R|MOVIMENTO|" + ev[1],
-      build("R|MOVIMENTO|" + ev[1], "MOVIMENTO", ev[2], ev[8]),
-    );
-    if (
-      ev[6] === "SAIDA" &&
-      r[3] === "BR" &&
-      destinoInterno_(JSON.parse(ev[10]))
-    )
-      arqUpsert_(
-        sh,
-        "T|" + chaveTransferencia_(ev),
-        build("T|" + chaveTransferencia_(ev), "TRANSFERENCIA", ev[2], ev[8]),
-      );
-  }
-  arqUpsert_(
-    sh,
-    "R|CHEGADA|" + r[1],
-    build("R|CHEGADA|" + r[1], "CHEGADA", r[2], r[10]),
-  );
-  arqUpsert_(sh, "V|" + r[0], build("V|" + r[0], "VIAGEM", job[5], r[10]));
+  arqEscreverVarios_(sh, writes);
 }
 function arqObservacoesSalvar_(ss, p) {
   const r = p.viagem,
@@ -509,29 +577,25 @@ function arqObservacoesSalvar_(ss, p) {
       tipo: "INFORMACAO",
       utc: v.saidaUTC || p.eventos[p.eventos.length - 1]?.[7] || r[6],
     };
-  for (const key of keys) {
-    const all = arqMatches_(sh, 1, key).map((n) => ({
-        n,
-        row: arqLinha_(sh, n),
-      })),
-      old = all.find((x) => x.row[1] === r[0] && x.row[3] === r[4]);
-    arqEscrever_(sh, old?.n || sh.getLastRow() + 1, [
-      key,
-      r[0],
-      r[3],
-      r[4],
-      resumo.utc,
-      JSON.stringify(resumo),
-    ]);
-    const matches = arqMatches_(sh, 1, key)
-      .map((n) => ({ n, row: arqLinha_(sh, n) }))
-      .filter((x) => x.row[3] === r[4])
-      .sort((a, b) => b.row[4].localeCompare(a.row[4]));
-    arqRemover_(
-      sh,
-      matches.slice(20).map((x) => x.n),
+  const found = arqLocalizarVarios_(sh, keys),
+    writes = [],
+    remove = [];
+  let next = sh.getLastRow() + 1;
+  for (const key of new Set(keys)) {
+    const all = (found.get(key) || []).filter((x) => x.row[3] === r[4]),
+      old = all.find((x) => x.row[1] === r[0]),
+      update = {
+        n: old?.n || next++,
+        row: [key, r[0], r[3], r[4], resumo.utc, JSON.stringify(resumo)],
+      };
+    writes.push(update);
+    const current = [...all.filter((x) => x !== old), update].sort((a, b) =>
+      b.row[4].localeCompare(a.row[4]),
     );
+    remove.push(...current.slice(20).map((x) => x.n));
   }
+  arqEscreverVarios_(sh, writes);
+  arqRemover_(sh, remove);
 }
 function arqObservacoes_(ss, c, units, f) {
   const sh = ss.getSheetByName("Arquivo_Observacoes_v1"),
@@ -564,7 +628,7 @@ function arqOrigemTransferencia_(ss, c, row) {
   return { row: p.viagem, event, pacote: p };
 }
 /** Ordem global estável para auditoria/reconstrução, independente de UTCs iguais e exclusões de linhas. */
-function arqSequenciar_(ss, c) {
+function arqSequenciar_(ss, c, eventos) {
   const sh = ss.getSheetByName("Arquivo_Ordem_v1"),
     known = new Map(arqRows_(sh)),
     key = "ARQUIVO_SEQUENCIA_" + c.pais.Pais;
@@ -573,7 +637,7 @@ function arqSequenciar_(ss, c) {
     Number(propriedades_().getProperty(key) || 0),
   );
   const novos = [];
-  for (const ev of arqRows_(ss.getSheetByName("Eventos_v3"))) {
+  for (const ev of eventos || arqRows_(ss.getSheetByName("Eventos_v3"))) {
     if (ev[6] !== "PATIO_CHECKPOINT" && !known.has(ev[0])) {
       known.set(ev[0], String(++max));
       novos.push([ev[0], String(max)]);

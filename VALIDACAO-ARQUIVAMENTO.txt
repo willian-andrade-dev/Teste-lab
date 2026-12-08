@@ -60,4 +60,16 @@ PASS Transferência pendente continua impedindo origem mesmo com retenção diá
 PASS Falha noturna retoma no próximo lote sem duplicar histórico
 PASS Configuração legada conserva revisão e política de 30 dias; modo diário exige nova revisão
 PASS Janela diária inválida ou retenção negativa é recusada antes de gravar
+PASS Historico e observacoes sao publicados fora do lock; estoque e remocao continuam protegidos
+PASS Falha antes do relatorio fora do lock retoma sem duplicar ou perder fontes
+PASS Falha depois do relatorio fora do lock retoma sem duplicar ou perder fontes
+PASS Interrupcao apos ACK analitico e antes da confirmacao final retoma o mesmo ciclo
+PASS Portaria grava outra entrada e patio manual durante publicacao historica sem alterar o estoque
+PASS Checkpoint verificado e reutilizado em varias viagens anteriores ao marcador
+PASS Movimentos novos depois do marcador exigem novo checkpoint antes de remover seus eventos
+PASS Falha parcial de escrita agrupada do indice retoma sem duplicar chaves
+PASS Orcamento entre viagens encerra o lote e registra motivo sem descartar candidato
+PASS Atualizacao agrupada preserva linhas de outras chaves do indice
+PASS Observacoes agrupadas limitam vinte por documento/unidade e preservam outra unidade
+PASS Medicao de chamadas do arquivamento com foto
 Serviços Google/Drive/Sheets simulados; sem migração real.

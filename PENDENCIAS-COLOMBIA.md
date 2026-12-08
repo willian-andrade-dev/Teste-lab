@@ -1,4 +1,4 @@
-# v0.29 — matriz de arquivamento BR/CO
+# v0.30 — matriz de arquivamento BR/CO
 
 | Requisito | Situação | Evidência / limite |
 |---|---|---|
@@ -10,15 +10,15 @@
 | 6. Transferências | Concluído em código/testes | Cadeia pendente impede origem; fonte arquivada consultável pelo destino autorizado, inclusive em outro ano. |
 | 7. Estoque | Concluído em código/testes | Checkpoint A/B verificado, ordem dos eventos e testes em ambas as ordens de arquivamento. |
 | 8. Cópia/remoção/retomada | Concluído em código/testes | Copia fora do lock, verifica partes/hash e revalida antes de remover. Retoma falhas parciais. |
-| 9. Concorrência | Concluído com limites documentados | Mesmo ScriptLock na confirmação; lease por país; limpeza/checkpoint ainda dependem do volume. Sem teste real de carga. |
+| 9. Concorrência | Concluído com limites documentados | ScriptLock para fontes/estoque/confirmacao; lease para projecoes fora dele. Escrita agrupada e checkpoint reutilizavel. Limpeza ainda depende do volume; sem teste real de carga. |
 | 10. Reenvios | Concluído em código/testes | Tipo/solicitação, ator, hash e escopo preservados; sem recriar movimentos, transferências ou fotos. |
 | 11. Cadastros/observações | Existente preservado e complementado | Cadastro atual ativo; observações por documento/placas de chegada/saída com origem/data; sem bloqueio automático. |
 | 12. Consultas/relatórios | Concluído em código/testes | Página de gestão, filtros, paginação e relatório de uma linha por viagem publicada. |
 | 13. BI/SQL/ML | Concluído para preparação | Dicionário H1, pseudonimização, exportação incremental, correções/DELETE e importador SQLite/CSV. Sem modelo de ML. |
 | 14. Tempos | Concluído conforme regra acordada | Estimativa entre entrada/saída do vigilante com método versionado. Medição direta e agendamento permanecem futuros. |
 | 15. Administração | Concluído em código/testes | Preparação, simulação, revisão, lote, consulta, reconciliação, restauração e gatilhos privados opcionais. |
-| 16. Desempenho | Medido em simulação | 4.188 → 722 células lidas pelo painel; quatro leituras em ambos. Índices/auditoria continuam crescendo. |
-| 17. Testes | Concluído localmente | 417 aprovações: 412 Node simulados + 5 Python/SQLite. Relatórios no repositório. |
+| 16. Desempenho | Medido em simulação | 509 → 382 chamadas instrumentadas; 439 → 282 sob lock; 11 → 0 escritas historicas sob lock.  4.188 → 722 células lidas pelo painel; quatro leituras em ambos. Índices/auditoria continuam crescendo. |
+| 17. Testes | Concluído localmente | 429 aprovações: 424 Node simulados + 5 Python/SQLite. Relatórios no repositório. |
 | 18. Entrega | Concluído no repositório | Código, configuração, funções, recuperação, matriz, roteiro e dicionário. Implantação Google cabe ao responsável. |
 | Configuração real | Dependência externa | IDs anuais, acessos conforme política existente, consentimento e primeira simulação real. Sem consulta às planilhas corporativas. |
 | Homologação visual/operacional | Dependência externa | Sem Apps Script/Drive/gatilhos/tablet reais. Chromium incompleto e download HTTP 403; roteiro visual disponível. |

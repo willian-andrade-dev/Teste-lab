@@ -1,0 +1,36 @@
+// Adicione como DiagnosticoArquivamento.gs no editor do Apps Script.
+// Estas funcoes consultam e imprimem os retornos. Nao executam outro lote.
+// Use ADMINISTRADOR do pais inteiro e selecione o pais no aplicativo primeiro.
+
+function mostrarResumoArquivo() {
+  const r = simularArquivamento();
+  console.log(JSON.stringify({
+    pais: r.pais,
+    viagensAtivas: r.total,
+    elegiveisRestantes: r.elegiveis,
+    impedidos: r.impedidos,
+    limiteLote: r.limiteLote,
+    volumeProximoLote: r.volumeProximoLote,
+    politica: r.politica
+  }, null, 2));
+}
+
+function mostrarLotesArquivo() {
+  const r = consultarLotesArquivamento();
+  console.log(JSON.stringify({
+    quantidadeExibida: r.length,
+    limiteConsulta: 50,
+    lotes: r
+  }, null, 2));
+}
+
+function mostrarReconciliacaoArquivo() {
+  const r = reconciliarArquivamento();
+  console.log(JSON.stringify({
+    totalArquivadas: r.totalArquivadas,
+    conferenciaParcial: r.parcial,
+    baseEstoqueVerificada: r.baseEstoqueVerificada,
+    carretasAtualmenteNaPlanta: r.estoqueAtual.length,
+    verificadas: r.verificados
+  }, null, 2));
+}

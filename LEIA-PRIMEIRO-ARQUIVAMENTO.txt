@@ -87,6 +87,33 @@ Nao invente valores nem copie a revisao de um pais para o outro.
 
 Em copias de teste, execute executarLoteArquivamento, depois
 consultarLotesArquivamento e reconciliarArquivamento.
+As duas consultas retornam objetos, mas nao os imprimem sozinhas no Execution log.
+Para visualizar, abra no GitHub o arquivo DiagnosticoArquivamento.gs.txt.
+Copie TODO o conteudo e adicione como DiagnosticoArquivamento.gs no editor.
+Com o pais correto selecionado, execute:
+- mostrarResumoArquivo: elegiveis restantes, impedimentos e politica;
+- mostrarLotesArquivo: estado e eventual erro dos ultimos 50 registros;
+- mostrarReconciliacaoArquivo: integridade e ausencia nas fontes ativas.
+Esses auxiliares nao executam outro lote nem removem viagens.
+
+Se arquivou so uma viagem, isso sozinho nao comprova erro:
+o lote para no limite de viagens, ao nao encontrar candidato ou ao esgotar
+o orcamento entre viagens (limiteMs:20000, no modelo).
+Esse orcamento nao interrompe uma viagem no meio de uma etapa.
+Uma excecao tambem pode encerrar o lote; confira Executions e o campo erro.
+Linhas visualmente concluidas nao sao automaticamente elegiveis:
+saidas de hoje, transferencias pendentes e eventos inconsistentes ficam ativas.
+
+INTERPRETACAO DAS CONSULTAS
+- elegiveisRestantes > 0: ainda existe saldo apto para outro lote.
+- impedidos: motivos e quantidades que precisam ser respeitados/conferidos.
+- estado CONCLUIDO com erro vazio: aquele registro terminou.
+- outros estados/erro preenchido: confira antes de continuar.
+- integro:true e foraDaBaseAtiva:true: pacote conferido e fontes removidas
+  para a viagem verificada.
+- conferenciaParcial:true: somente as primeiras 50 referencias foram verificadas.
+O silencio do log nas funcoes originais nao significa falha nem conferencia aprovada.
+Nao aumente os limites nem apague linhas/abas para forcar a limpeza.
 Confira o historico, estoque, fotos e viagens antes de ativar em producao.
 A execucao manual do lote move viagens elegiveis; nao e simulacao.
 

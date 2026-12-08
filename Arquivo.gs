@@ -11,6 +11,7 @@ function arqConfig_(c) {
   cfg = {
     retencaoDias: 30,
     lote: 3,
+    grupo: 1,
     limiteMs: 20000,
     ativo: false,
     intervaloMinutos: 15,
@@ -20,7 +21,7 @@ function arqConfig_(c) {
     ...cfg,
   };
   if (
-    ![15, 30, 60].includes(cfg.intervaloMinutos) ||
+    ![5, 10, 15, 30, 60].includes(cfg.intervaloMinutos) ||
     !["INTERVALO", "DIARIO"].includes(cfg.modo) ||
     !Number.isInteger(cfg.horaInicio) ||
     !Number.isInteger(cfg.horaFim) ||
@@ -34,10 +35,13 @@ function arqConfig_(c) {
     cfg.retencaoDias < 0 ||
     !Number.isInteger(cfg.lote) ||
     cfg.lote < 1 ||
-    cfg.lote > 10 ||
+    cfg.lote > 100 ||
+    !Number.isInteger(cfg.grupo) ||
+    cfg.grupo < 1 ||
+    cfg.grupo > 5 ||
     !Number.isInteger(cfg.limiteMs) ||
     cfg.limiteMs < 1000 ||
-    cfg.limiteMs > 25000
+    cfg.limiteMs > 180000
   )
     falhar_("ARQUIVO_CONFIGURACAO");
   const used = [];
@@ -75,6 +79,7 @@ function arqConfig_(c) {
     ...(cfg.modo === "DIARIO"
       ? { modo: cfg.modo, horaInicio: cfg.horaInicio, horaFim: cfg.horaFim }
       : {}),
+    ...(cfg.grupo > 1 ? { grupo: cfg.grupo } : {}),
     intervaloMinutos: cfg.intervaloMinutos,
     lote: cfg.lote,
     limiteMs: cfg.limiteMs,
@@ -227,6 +232,7 @@ function arqFim_(r, events) {
 function arqElegibilidade_(r, rows, events, c, cfg, ss, seen = new Set()) {
   if (r[3] !== c.pais.Pais || !c.unidades.some((u) => u.Codigo === r[4]))
     return "ESCOPO";
+  if (rows.arqJobs?.get(r[0])?.[7] === "CONFLITO") return "LOTE_EM_CONFLITO";
   if (seen.has(r[0])) return "CICLO_TRANSFERENCIA";
   seen = new Set(seen);
   seen.add(r[0]);
@@ -317,6 +323,7 @@ function arqPlano_(ss, c, cfg) {
     jobs = new Map(
       arqRows_(ss.getSheetByName("Arquivo_Lotes_v1")).map((j) => [j[0], j]),
     );
+  rows.arqJobs = jobs;
   for (const row of rows) {
     let reason = arqElegibilidade_(row, rows, events, c, cfg, ss),
       end = "";
@@ -333,7 +340,7 @@ function arqPlano_(ss, c, cfg) {
     if (reason) reasons[reason] = (reasons[reason] || 0) + 1;
     else eligible.push({ row, year });
   }
-  return { rows, events, eligible, reasons };
+  return { rows, events, eligible, reasons, jobs };
 }
 /** Leitura pura; o código da revisão é cadastrado pelo administrador após conferir a simulação. */
 function simularArquivamento() {
@@ -341,9 +348,17 @@ function simularArquivamento() {
     cfg = arqConfig_(c),
     ss = planilhaPais_(c),
     p = arqPlano_(ss, c, cfg);
-  const amostraPacotes = p.eligible
-    .slice(0, cfg.lote)
-    .map((x) => arqFonte_(ss, x.row, p.events));
+  const amostra = p.eligible.slice(0, cfg.lote),
+    amostraPacotes =
+      cfg.grupo > 1 && typeof arqFontesVarios_ === "function"
+        ? [
+            ...arqFontesVarios_(
+              ss,
+              amostra.map((x) => x.row),
+              p.events,
+            ).values(),
+          ]
+        : amostra.map((x) => arqFonte_(ss, x.row, p.events));
   return {
     volumeProximoLote: {
       viagens: amostraPacotes.length,
@@ -360,6 +375,10 @@ function simularArquivamento() {
     pais: c.pais.Pais,
     total: p.rows.length,
     elegiveis: p.eligible.length,
+    processamentosPendentes: [...p.jobs.values()].filter(
+      (j) =>
+        !["CONCLUIDO", "RESTAURADO", "REAVALIADO", "CONFLITO"].includes(j[7]),
+    ).length,
     impedidos: p.reasons,
     amostra: p.eligible.slice(0, 20).map((x) => ({
       viagem: x.row[0],
@@ -370,6 +389,7 @@ function simularArquivamento() {
     revisaoParaAprovar: cfg.revisao,
     linhasFontes: { chegadas: p.rows.length, eventos: p.events.length },
     limiteLote: cfg.lote,
+    limiteGrupo: cfg.grupo,
     politica: {
       modo: cfg.modo,
       retencaoDias: cfg.retencaoDias,
@@ -590,7 +610,7 @@ function arqExecutarUm_(ss, c, cfg, job, lease) {
   return metric;
 }
 
-function arqExecutar_(c) {
+function arqExecutar_(c, apenasGrupo = false) {
   const cfg = arqConfig_(c);
   if (
     propriedades_().getProperty("ARQUIVO_REVISAO_" + c.pais.Pais) !==
@@ -599,6 +619,24 @@ function arqExecutar_(c) {
     falhar_("ARQUIVO_SIMULACAO_NAO_REVISADA");
   const ss = planilhaPais_(c);
   arqPreparado_(ss);
+  // Homologacao reduz apenas o teto desta execucao, sem alterar a revisao aprovada.
+  if (apenasGrupo) cfg.lote = Math.min(cfg.lote, cfg.grupo);
+  if (cfg.grupo > 1) {
+    if (
+      [
+        typeof arqExecutarAgrupado_,
+        typeof arqFontesVarios_,
+        typeof arqSalvarJobs_,
+        typeof arqValidarPacote_,
+        typeof arqPartesPacote_,
+        typeof arqIndiceLinhas_,
+        typeof arqConsultaLinha_,
+        typeof arqRelatorioLinha_,
+      ].some((x) => x !== "function")
+    )
+      falhar_("ARQUIVO_ATUALIZACAO_INCOMPLETA");
+    return arqExecutarAgrupado_(c, cfg, ss);
+  }
   const lease = arqLease_(c),
     start = Date.now(),
     out = [];
@@ -642,6 +680,9 @@ function arqExecutar_(c) {
 function executarLoteArquivamento() {
   return arqExecutar_(arqContexto_());
 }
+function executarGrupoArquivamento() {
+  return arqExecutar_(arqContexto_(), true);
+}
 function consultarLotesArquivamento() {
   const c = arqContexto_(),
     ss = planilhaPais_(c);
@@ -666,6 +707,12 @@ function arqAgendado_(pais) {
     propriedades_().getProperty("ARQUIVO_DONO_ROTINA_" + pais) !== email
   )
     falhar_("ACESSO_NEGADO");
+  // Propriedades/relogio nao autorizam acesso; a conta e revalidada antes das bases.
+  const relogio = { pais: { Pais: pais } },
+    preliminar = arqConfig_(relogio);
+  if (preliminar.ativo !== true) return { desativado: true };
+  if (!arqDentroJanela_(relogio, preliminar))
+    return { pais, foraJanela: true, fuso: fusoOperacional_(relogio) };
   const login = validarLoginEmail_(email),
     access = (
       login.acessos || [
@@ -680,6 +727,7 @@ function arqAgendado_(pais) {
   // independentemente do fuso do projeto, dispositivo ou hora de criação.
   if (!arqDentroJanela_(c, cfg))
     return { pais, foraJanela: true, fuso: fusoOperacional_(c) };
+  c.arquivoAgendado = true;
   return arqExecutar_(c);
 }
 function arquivarBrasilAgendado_() {

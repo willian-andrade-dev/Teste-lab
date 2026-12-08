@@ -71,5 +71,35 @@ PASS Falha parcial de escrita agrupada do indice retoma sem duplicar chaves
 PASS Orcamento entre viagens encerra o lote e registra motivo sem descartar candidato
 PASS Atualizacao agrupada preserva linhas de outras chaves do indice
 PASS Observacoes agrupadas limitam vinte por documento/unidade e preservam outra unidade
+PASS Grupo de cinco viagens copia, remove e confirma sem duplicar fotos ou relatorios
+PASS Escritas historicas de cinco viagens ficam fora do bloqueio compartilhado
+PASS Falha antes da copia agrupada preserva fontes e retoma as mesmas chaves
+PASS Falha depois da copia agrupada preserva fontes e retoma as mesmas chaves
+PASS Falha parcial de remocao de grupo retoma eventos, fotos e relatorios sem duplicar
+PASS Alteracao de uma viagem impede limpeza do grupo e isola conflito por identidade
+PASS Prazo entre etapas conserva grupo COPIADO para proxima execucao
+PASS Prazo entre etapas conserva grupo REMOVENDO para proxima execucao
+PASS ACK parcial de grupo bloqueia cursor no primeiro pendente e permite retomada
+PASS Grupos preservam carreta deixada e retirada por outra viagem na mesma limpeza
+PASS Transferencia aberta impede origem tambem na selecao agrupada
+PASS Grupo misto entre anos conserva documentos e foto de transferencia
+PASS Portaria usa o bloqueio entre etapas do grupo e o lease impede segundo arquivador
+PASS Reenvio antigo depois de grupo nao recria movimento, transferencia ou foto
+PASS Mais de cem viagens confirmam e reconstroem relatorio/patio com fontes ativas reduzidas
+PASS Parametros novos exigem revisao e grupo ausente preserva hash anterior
+PASS Colombia arquiva cinco viagens isoladas com fotos distintas, assinaturas e documentos com zero inicial
+PASS Gatilho de cinco minutos e unico e interrompe novos grupos ao terminar janela local
+PASS Reserva de tempo evita admitir outro grupo perto do fim da execucao
+PASS Cinco viagens agrupadas usam menos chamadas e escritas que processamento individual equivalente
+PASS Verificacao de cinco minutos fora da janela usa so propriedades sem abrir planilhas
+PASS Grupo retoma job legado COPIADO mantendo pacote e estoque existentes
+PASS Grupo retoma job legado REMOVENDO mantendo pacote e estoque existentes
+PASS Instalacao sem novo modulo falha antes de preparar ou remover viagens
+PASS Restauracao pendente fora do primeiro grupo impede qualquer nova limpeza do pais
+PASS Ordem de evento alterada durante pausa de remocao impede excluir a versao diferente
+PASS Reconciliacao paginada verifica as 105 viagens sem repetir ou omitir referencias
+PASS Simulacao informa jobs pendentes mesmo quando fontes ja sairam da base
+PASS Homologacao executa somente um grupo sem alterar propriedades ou revisao
+PASS Restauracao de viagem de grupo e novo arquivamento preservam estoque e diario incremental
 PASS Medicao de chamadas do arquivamento com foto
 Serviços Google/Drive/Sheets simulados; sem migração real.

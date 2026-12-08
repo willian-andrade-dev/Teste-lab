@@ -10,6 +10,8 @@ function mostrarResumoArquivo() {
     elegiveisRestantes: r.elegiveis,
     impedidos: r.impedidos,
     limiteLote: r.limiteLote,
+    limiteGrupo: r.limiteGrupo,
+    processamentosPendentes: r.processamentosPendentes,
     volumeProximoLote: r.volumeProximoLote,
     politica: r.politica
   }, null, 2));
@@ -25,10 +27,13 @@ function mostrarLotesArquivo() {
 }
 
 function mostrarReconciliacaoArquivo() {
-  const r = reconciliarArquivamento();
+  // Para a pagina seguinte, troque cursor pelo proximoCursor exibido.
+  const r = reconciliarArquivamento({cursor: 0, limite: 50});
   console.log(JSON.stringify({
     totalArquivadas: r.totalArquivadas,
     conferenciaParcial: r.parcial,
+    cursor: r.cursor,
+    proximoCursor: r.proximoCursor,
     baseEstoqueVerificada: r.baseEstoqueVerificada,
     carretasAtualmenteNaPlanta: r.estoqueAtual.length,
     verificadas: r.verificados

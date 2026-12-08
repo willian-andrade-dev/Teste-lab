@@ -1,6 +1,8 @@
 # Arquivamento H1 — operação, recuperação e homologação
 
-Implementação v0.30; arquivamento H1 introduzido na v0.28 e rotina diária adicionada sobre o commit 56cf979. Código e ensaios locais; **nenhuma planilha corporativa foi consultada, configurada ou esvaziada nesta entrega**.
+Implementação v0.31; arquivamento H1 introduzido na v0.28 e rotina diária adicionada sobre o commit 56cf979. Código e ensaios locais; **nenhuma planilha corporativa foi consultada, configurada ou esvaziada nesta entrega**.
+
+Para volume diário maior, siga a atualização [v0.31 em grupos](ARQUIVAMENTO-GRUPOS.md) e o [roteiro TXT](../ATUALIZAR-ARQUIVAMENTO-GRUPOS.txt). Ela preserva H1 e acrescenta os módulos ArquivoLote.gs/ArquivoLoteDados.gs, sem novas abas/escopos. O caminho individual da v0.30 permanece para configurações sem grupo.
 
 ## Diagnóstico do código anterior
 
@@ -22,7 +24,9 @@ Cada país tem uma base operacional já existente e um ou mais arquivos de hist�
 
 Arquivos de código:
 
-- `Arquivo.gs`: configuração, elegibilidade, lote, exclusão controlada, auditoria e rotina periódica.
+- `Arquivo.gs`: configuração, elegibilidade e compatibilidade individual.
+- `ArquivoLote.gs`: seleção, fases, prazo e retomada de grupos.
+- `ArquivoLoteDados.gs`: persistência compartilhada de faixas, pacotes e projeções.
 - `ArquivoDados.gs`: persistência, pacotes, chaves, referências, observações e base do estoque.
 - `ArquivoConsulta.gs`: consultas, projeções, diário analítico, retificações e restauração.
 - `Historico.html`: consulta de gestão, filtros, paginação e download analítico. Não contém botões de remoção ou de configuração administrativa.
@@ -55,9 +59,9 @@ Pacotes não são reescritos para atualizar uma projeção. Uma nova versão de 
 
 ### 1. Atualizar o aplicativo
 
-A partir da v0.27, substituir `Code.gs`, `Chegada.gs`, `Operacao.gs`, `Patio.gs`, `Colombia.gs`, `Cancelamentos.gs` e `Index.html`. Criar `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e o HTML `Historico.html`. `Estilos.html` já deve existir no projeto. Se ja instalou a v0.28/v0.29, nesta otimizacao substitua `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs` e `Index.html`. Preserve propriedades, revisoes e arquivos de historico; sem mudanca de configuracao, nao e preciso refazer preparacao ou revisao. Não é preciso recriar históricos ou apagar abas.
+A partir da v0.27, substituir `Code.gs`, `Chegada.gs`, `Operacao.gs`, `Patio.gs`, `Colombia.gs`, `Cancelamentos.gs` e `Index.html`. Criar `Arquivo.gs`, `ArquivoDados.gs`, `ArquivoConsulta.gs`, `ArquivoLote.gs`, `ArquivoLoteDados.gs` e o HTML `Historico.html`. `Estilos.html` já deve existir no projeto. Se já instalou a v0.28/v0.29/v0.30, substituir Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html; criar os arquivos Script ArquivoLote.gs e ArquivoLoteDados.gs. Preserve IDs, propriedades e históricos. Não precisa repetir a preparação H1. Para habilitar grupos, alterar os parâmetros e simular/revisar novamente, conforme o roteiro TXT.
 
-Salvar e publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Conferir **teste 0.30** na operação. Implantação antiga continua executando código antigo mesmo depois de salvar os arquivos.
+Salvar e publicar **Deploy → Manage deployments → Edit → Version → New version → Deploy**. Conferir **teste 0.31** na operação. Implantação antiga continua executando código antigo mesmo depois de salvar os arquivos.
 
 O manifesto padrão mantém os três escopos anteriores e permite preparar, simular e executar manualmente. Para os gatilhos opcionais, substituir appsscript.json pelo conteúdo de [appsscript-periodico.json](appsscript-periodico.json), que acrescenta somente `https://www.googleapis.com/auth/script.scriptapp`. Autorizar no editor antes de configurar a rotina; a implantação pode solicitar novo consentimento dos usuários. Não há ampliação dos escopos de planilhas/Drive ou alteração de compartilhamentos. Políticas da organização podem exigir intervenção do administrador Google.
 
@@ -70,22 +74,23 @@ No editor, **Project Settings → Script properties**, cadastrar os valores JSON
 `ARQUIVAMENTO_BR`
 
 ```json
-{"historicos":{"2026":"ID_HISTORICO_BR_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":10,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}
+{"historicos":{"2026":"ID_HISTORICO_BR_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":50,"limiteMs":180000,"intervaloMinutos":5,"ativo":false,"grupo":5}
 ```
 
 `ARQUIVAMENTO_CO`
 
 ```json
-{"historicos":{"2026":"ID_HISTORICO_CO_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":10,"limiteMs":20000,"intervaloMinutos":15,"ativo":false}
+{"historicos":{"2026":"ID_HISTORICO_CO_2026"},"modo":"DIARIO","retencaoDias":0,"horaInicio":0,"horaFim":4,"lote":50,"limiteMs":180000,"intervaloMinutos":5,"ativo":false,"grupo":5}
 ```
 
 - **Política diária recomendada:** `modo:"DIARIO"`, `retencaoDias:0` fecha o **dia local anterior**. À meia-noite, viagens encerradas até 23:59:59 do dia anterior tornam-se candidatas, sem exigir 24 horas desde a saída. Viagens encerradas no dia atual ficam para a próxima madrugada. Todos os impedimentos de dependência, integridade e transferência continuam valendo.
 - **Janela noturna:** `horaInicio:0`, `horaFim:4` permite iniciar lotes de 00:00 inclusive até 04:00 exclusive. Horas inteiras; início menor que fim, sem atravessar a meia-noite. Brasil usa `America/Sao_Paulo`; Colômbia usa `America/Bogota`, independentemente do projeto/dispositivo. O próprio horário de encerramento determina a partição anual, inclusive na virada do ano.
 - **Compatibilidade:** propriedades antigas sem `modo` continuam em `INTERVALO`, com a revisão anterior preservada. A ausência de `retencaoDias` ainda assume 30; valores positivos mantêm a janela corrida em múltiplos de 24h. Não há alteração automática nas propriedades reais. Para adotar o fechamento diário, substituir o JSON pelo modelo acima, simular/revisar novamente e reconfigurar a rotina.
 - Zero **não significa apagar sem segurança**: significa transferir encerradas de dias anteriores para o histórico verificado. A base continuará contendo viagens abertas, dependências, cadastros e índices técnicos.
-- `lote`: 1–10 viagens por execução; exemplo noturno com 10. O orçamento de tempo pode encerrar a admissão antes de chegar a esse número. O padrão omitido segue 3 para compatibilidade.
-- `limiteMs`: 1.000–25.000 ms, inicialmente 20.000. Limita a admissão de novos itens; não interrompe uma chamada Google em andamento no meio de uma confirmação.
-- `intervaloMinutos`: 15, 30 ou 60. No modo diário, o gatilho acorda nesse intervalo e só abre bases operacionais/históricas dentro da janela. Fora dela, apenas valida conta/configuração e retorna `foraJanela:true`. A rotina é opcional e começa desativada.
+- `grupo`: 1–5 viagens; modelo 5. Ausente assume 1 e mantém revisão/caminho individual.
+- `lote`: 1–100 confirmações por execução; modelo 50 em vários grupos pequenos. Omitido mantém 3.
+- `limiteMs`: 1.000–180.000 ms; modelo 180.000, padrão omitido 20.000. Confere prazo/reserva entre grupos/fases e conserva progresso para retomada. Não interrompe chamada em andamento.
+- `intervaloMinutos`: 5, 10, 15, 30 ou 60; modelo 5. Fora da janela, confere proprietário/propriedades/relógio sem abrir planilhas. Dentro dela, revalida identidade/escopo antes das bases. A rotina é opcional e começa desativada.
 - Adicionar novos anos ao mapa `historicos` e executar a preparação. **Não substituir o ID de um ano já utilizado**: isso exige uma migração de partição, não é um ajuste de configuração comum.
 - Não usar arquivos operacionais, de controle, compartilhados entre países ou já pertencentes a outro ano.
 - Não copiar do exemplo IDs de testes como `histBR`/`histCO`; eles só existem na suíte simulada.
@@ -100,7 +105,7 @@ Executar no editor, nesta ordem, **em cada país**:
 2. `simularArquivamento()` — leitura sem alteração de fontes/histórico. Para visualizar o objeto no log, usar o auxiliar abaixo.
 3. Conferir país, destinos anuais, elegíveis, impedidos, amostra, volume do próximo lote e código `revisaoParaAprovar`.
 4. Cadastrar esse código na propriedade `ARQUIVO_REVISAO_BR` ou `ARQUIVO_REVISAO_CO`.
-5. Executar `executarLoteArquivamento()` uma vez para homologar o lote pequeno.
+5. Executar `executarGrupoArquivamento()` para homologar até cinco viagens sem reescrever a configuração revisada.
 6. Executar `consultarLotesArquivamento()` e `reconciliarArquivamento()`; conferir também o relatório e o estoque.
 
 O editor não mostra automaticamente o valor retornado. Pode-se criar temporariamente este auxiliar, selecioná-lo no menu e executar:
@@ -125,7 +130,7 @@ Referência do relógio: [Google — gatilhos instaláveis](https://developers.g
 
 Os handlers `arquivarBrasilAgendado_` e `arquivarColombiaAgendado_` são privados para `google.script.run`. Usam a identidade efetiva do criador do gatilho e revalidam domínio, cadastro, perfil e unidades. Não dependem de sessão web que expire em quatro horas. Se a conta perder acesso, o trabalho é recusado.
 
-Para desativar: `ativo:false` e executar novamente `configurarRotinaArquivamento()`. Mudanças de política, janela, lote, intervalo ou partições exigem repetir a simulação e substituir o código de revisão. Alterar somente `ativo` não muda esse código.
+Para desativar: `ativo:false` e executar novamente `configurarRotinaArquivamento()`. Mudanças de política, janela, grupo, lote, tempo, intervalo ou partições exigem repetir a simulação e substituir o código de revisão. Alterar somente `ativo` não muda esse código.
 
 Não apagar `ARQUIVO_SAL_*`, `ARQUIVO_SEQUENCIA_*`, índices, bases ou auditoria. `ARQUIVO_LEASE_*` é uma reserva temporária do trabalhador, não um cache descartável. A expiração de oito minutos ultrapassa o limite normal de seis minutos de uma execução do Apps Script e impede tomada concorrente enquanto uma execução ainda poderia estar viva. Os limites devem ser reavaliados se a plataforma mudar.
 
@@ -241,7 +246,9 @@ Viagem usa saída da origem → confirmação na portaria do destino; espera usa
 
 Ainda faltam horário agendado/tolerância para rotular atraso de compromisso e eventos de início/fim de carga/descarga para medição direta. Duração longa não identifica automaticamente o responsável: fila, doca, documentação e operação interna podem interferir. Nenhum modelo de ML ou decisão automática foi implementado.
 
-## Etapas de publicacao e bloqueios (v0.30)
+## Caminho individual compatível (v0.30)
+
+Esta seção descreve o caminho com grupo ausente/1; o caminho em grupos está documentado na v0.31 vinculada acima.
 
 1. Sob ScriptLock, selecionar/capturar a versao. Copiar e conferir pacote fora do lock com lease duravel por pais.
 2. Sob ScriptLock, revalidar, preparar/reutilizar checkpoint verificado, persistir REMOVENDO, indices e ocultacao; remover somente as fontes correspondentes. Confirmar a gravacao antes de liberar.

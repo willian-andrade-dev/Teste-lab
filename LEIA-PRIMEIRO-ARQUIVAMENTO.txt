@@ -1,29 +1,18 @@
 CONFIGURAR O ARQUIVAMENTO DIARIO — BRASIL E COLOMBIA
 =================================================
 
-Este roteiro configura a v0.30. Nenhum ID real foi colocado nestes arquivos.
+Este roteiro configura a v0.31. Para atualizar a v0.30, comece por
+ATUALIZAR-ARQUIVAMENTO-GRUPOS.txt. Nenhum ID real foi colocado nestes arquivos.
 Os modelos sao publicos: altere os IDs somente no seu Apps Script; nao publique dados corporativos aqui.
 
 1. CONFIRA OS ARQUIVOS DO SISTEMA
 
-Se ja instalou o arquivamento da v0.28/v0.29, atualize
-Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html
-com a versao mais recente do repositorio.
-O projeto precisa conservar tambem ArquivoDados.gs, ArquivoConsulta.gs,
-Historico.html e os demais arquivos da instalacao.
-Se ainda usa a v0.27 ou anterior, consulte a lista completa de arquivos em:
-https://github.com/willian-andrade-dev/Teste-lab/blob/main/docs/ARQUIVAMENTO.md
-
-ATUALIZACAO SEM RECOMECO:
-Quem ja preparou a v0.29 deve conservar planilhas, propriedades, revisoes,
-indices e historico. Se a configuracao nao mudou, nao precisa refazer a
-preparacao/simulacao/revisao. Atualize os quatro arquivos, publique nova versao,
-execute um lote e confira a reconciliacao e os tempos antes de ativar a rotina.
-O log ARQUIVAMENTO_LOTE informa processados, duracaoMs e motivoParada:
-LIMITE_LOTE, ORCAMENTO_TEMPO ou SEM_CANDIDATO.
-ARQUIVO_LOCK agora mostra fase; ARQUIVAMENTO_H1 mostra os tempos por etapa.
-Os tempos de limpeza/confirmacao incluem espera para obter o lock.
-Os passos abaixo sao para uma primeira configuracao ou mudanca de politica.
+Se ja instalou a v0.28/v0.29/v0.30, substituir Arquivo.gs, ArquivoDados.gs,
+ArquivoConsulta.gs e Index.html; criar Script ArquivoLote.gs e ArquivoLoteDados.gs.
+Conservar Historico.html e os demais arquivos.
+O roteiro ATUALIZAR-ARQUIVAMENTO-GRUPOS.txt explica como mudar apenas os campos
+necessarios do JSON, preservar IDs e revisar a nova configuracao.
+Se ainda usa a v0.27 ou anterior, consultar a lista completa em docs/ARQUIVAMENTO.md.
 
 2. SEPARE AS PLANILHAS DE HISTORICO
 
@@ -97,7 +86,7 @@ Nao invente valores nem copie a revisao de um pais para o outro.
 
 6. HOMOLOGUE E ATIVE A AUTOMACAO
 
-Em copias de teste, execute executarLoteArquivamento, depois
+Em copias de teste, execute executarGrupoArquivamento para homologar ate cinco viagens, depois
 consultarLotesArquivamento e reconciliarArquivamento.
 As duas consultas retornam objetos, mas nao os imprimem sozinhas no Execution log.
 Para visualizar, abra no GitHub o arquivo DiagnosticoArquivamento.gs.txt.
@@ -110,7 +99,7 @@ Esses auxiliares nao executam outro lote nem removem viagens.
 
 Se arquivou so uma viagem, isso sozinho nao comprova erro:
 o lote para no limite de viagens, ao nao encontrar candidato ou ao esgotar
-o orcamento entre viagens (limiteMs:20000, no modelo).
+o orcamento entre viagens (limiteMs do JSON; o modelo em grupos usa 180000).
 Esse orcamento nao interrompe uma viagem no meio de uma etapa.
 Uma excecao tambem pode encerrar o lote; confira Executions e o campo erro.
 Linhas visualmente concluidas nao sao automaticamente elegiveis:
@@ -138,15 +127,16 @@ Nao altere os outros valores nem o ID.
 Selecione cada pais no aplicativo e execute configurarRotinaArquivamento.
 Alterar somente ativo nao invalida a revisao; mudar politica/janela/lote/IDs exige nova revisao.
 Publique a nova versao em Deploy > Manage deployments > Edit > New version > Deploy.
-A operacao deve mostrar teste 0.30.
+A operacao deve mostrar teste 0.31.
 
 COMO FICA A ROTINA
 
 DIARIO + retencaoDias:0 significa arquivar encerradas de dias locais anteriores.
 O historico nao tem exclusao automatica apos 30 dias.
 A janela e 00:00 ate antes de 04:00 no horario de cada pais.
-O gatilho verifica a cada 15 minutos e processa ate 10 viagens por execucao,
-limitado tambem pelo orcamento de tempo. Nao ha garantia de horario exato.
+O novo modelo verifica a cada 5 minutos, com grupos de ate 5 viagens, teto
+de 50 confirmacoes e orcamento de 180 segundos por execucao. A mudanca de
+parametros exige nova simulacao/revisao e reconfigurar o gatilho. Nao ha garantia de horario exato.
 Viagens abertas, transferencias pendentes e inconsistencias ficam na operacao.
 Se nao terminar tudo na janela, o saldo permanece para retomada; dados nao sao descartados.
 Nao ha promessa de planilha vazia ou lentidao zero.

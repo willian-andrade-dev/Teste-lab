@@ -1,0 +1,104 @@
+ATUALIZAÇÃO v0.31 — ARQUIVAMENTO EM GRUPOS
+========================================
+Para quem já configurou os históricos na v0.29/v0.30.
+Preserve planilhas, IDs, dados, fotos e demais propriedades.
+
+1. ATUALIZAR O CÓDIGO
+Substituir Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html.
+Criar dois arquivos do tipo Script: ArquivoLote e ArquivoLoteDados.
+O editor mostra a extensão .gs; copie o conteúdo dos respectivos .gs do GitHub.
+Manter os outros arquivos. Se faltar um módulo, pode aparecer
+ARQUIVO_ATUALIZACAO_INCOMPLETA.
+Salvar e publicar Deploy > Manage deployments > Edit > New version > Deploy.
+Conferir teste 0.31. Não há abas/cabeçalhos/escopos adicionais.
+Se H1 já foi preparado, não precisa rodar prepararArquivamento novamente.
+
+2. EDITAR AS DUAS PROPRIEDADES EXISTENTES
+Em Project Settings > Script properties, editar o JSON de ARQUIVAMENTO_BR
+e depois o de ARQUIVAMENTO_CO:
+- acrescentar "grupo":5;
+- alterar "lote" para 50;
+- alterar "limiteMs" para 180000;
+- alterar "intervaloMinutos" para 5;
+- manter "ativo":false durante a homologação.
+Esses são CAMPOS DENTRO DO JSON, não novas Script properties separadas.
+PRESERVE o mapa historicos com os IDs reais e anos já cadastrados.
+Mantenha modo DIARIO, retencaoDias 0, horaInicio 0 e horaFim 4.
+ARQUIVAMENTO_BR.txt e ARQUIVAMENTO_CO.txt contêm modelos completos, mas seus
+marcadores de ID precisam ser substituídos pelos IDs reais. Não publique IDs no GitHub.
+
+grupo 5 = até cinco viagens compartilham leituras/gravações de faixas.
+lote 50 = até cinquenta confirmações por execução, em vários grupos pequenos.
+limiteMs 180000 = orçamento de três minutos de processamento.
+intervaloMinutos 5 = verificação automática a cada cinco minutos.
+São tetos, não garantia de cinquenta viagens em três minutos.
+A janela permanece 00:00–04:00 no horário de cada país.
+
+3. SIMULAR E SALVAR NOVA REVISÃO
+Como ADMINISTRADOR de todas as unidades ativas do país:
+- selecionar Brasil no aplicativo;
+- executar conferirSimulacaoArquivo no editor, como anteriormente;
+- conferir país, destinos, elegíveis, impedimentos, limiteGrupo e processamentosPendentes;
+- depois da revisão, atualizar ARQUIVO_REVISAO_BR com revisaoParaAprovar.
+Repetir para Colômbia e ARQUIVO_REVISAO_CO.
+Mudar grupo/lote/tempo/intervalo exige a nova revisão.
+Não recrie os históricos nem apague índices, bases, filas ou fontes.
+
+4. HOMOLOGAR ATÉ CINCO VIAGENS
+Selecionar o país no aplicativo e executar executarGrupoArquivamento.
+Essa função limita somente essa execução a até cinco viagens; não altera
+propriedades nem exige outra revisão para depois executar o lote normal.
+Pode retomar trabalhos antigos antes de selecionar novas viagens.
+
+No Execution log:
+ARQUIVAMENTO_GRUPO: selecionadas, concluidas, pendentes, etapa e tempos.
+ARQUIVAMENTO_LOTE: processados, pendentes, motivoParada e viagensPorMinuto.
+ARQUIVO_LOCK: fase e duração exclusiva de cada etapa protegida.
+
+Em conclusão normal, concluidas corresponde a selecionadas.
+pendentes > 0 significa progresso salvo para retomada; não confirma arquivamento
+completo. Executar novamente a mesma função retoma o trabalho.
+Se houver erro, consultar mostrarLotesArquivo antes de continuar.
+
+5. CONFERIR E LIBERAR LOTE NORMAL
+Atualizar o auxiliar a partir de DiagnosticoArquivamento.gs.txt e executar
+mostrarReconciliacaoArquivo. Conferir integro:true, foraDaBaseAtiva:true e
+baseEstoqueVerificada:true. O auxiliar permite páginas de 50:
+se houver proximoCursor, trocar cursor:0 pelo número indicado no auxiliar
+e executar novamente. Uma página parcial não confere sozinha todo o histórico.
+
+Depois da homologação, executarLoteArquivamento usa o teto normal de até 50,
+respeitando orçamento/reserva. Fontes abertas, encerradas de hoje,
+transferências pendentes e inconsistências permanecem preservadas.
+O histórico não tem prazo de exclusão automática.
+
+6. RECONFIGURAR O GATILHO
+Depois de homologar, mudar somente "ativo":false para "ativo":true no JSON.
+Selecionar o país e executar configurarRotinaArquivamento no editor.
+Repetir no outro país. A função substitui o gatilho anterior pelo intervalo de
+cinco minutos; mudar o JSON sozinho não atualiza um gatilho já instalado.
+Alterar apenas ativo não exige nova revisão.
+O manifesto opcional com script.scriptapp continua o mesmo da instalação anterior.
+Esta atualização não amplia escopos ou compartilhamentos.
+
+FORA DA JANELA E CONCORRÊNCIA
+Fora da janela, a rotina confere proprietário/propriedades/relógio sem abrir planilhas.
+Dentro dela, revalida identidade e escopo antes das bases.
+Há um lease persistente por país. Fontes/estoque usam o mesmo ScriptLock da aplicação.
+Relatórios e diário analítico são publicados fora do lock.
+O orçamento é conferido entre fases; uma chamada Google em andamento não é cancelada.
+Uma execução interrompida pode exigir aguardar o lease expirar antes de retomar.
+O agendamento não garante disparo exato nem zerar todo saldo em uma noite.
+
+TESTES E LIMITES
+Na mesma fixture simulada de cinco viagens com fotos:
+chamadas instrumentadas 1583 -> 429; sob lock 1171 -> 309; setValues 92 -> 20.
+Não são RPCs, segundos Google ou teste de carga real. Também foram testadas
+105 viagens com relatórios, estoque, retomadas e reconciliação paginada.
+Não houve acesso/migração na sua conta Google nesta atualização.
+Apps Script tem cotas por execução e cotas diárias compartilhadas pelo criador
+com outros países/projetos. Orçamento de três minutos não remove essas cotas.
+Referência oficial: https://developers.google.com/apps-script/guides/services/quotas
+
+Enviar o primeiro ARQUIVAMENTO_GRUPO real para medir vazão e bloqueios.
+Arquitetura: docs/ARQUIVAMENTO-GRUPOS.md no repositório.

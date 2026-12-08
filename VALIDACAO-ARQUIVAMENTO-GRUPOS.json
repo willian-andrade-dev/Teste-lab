@@ -1,0 +1,50 @@
+{
+  "ambiente": "VM/Sheets simulados; mesma fixture de cinco viagens com dois eventos, assinaturas e foto por viagem. Contagem de metodos, nao RPCs ou segundos Google. Relogio congelado; nao comprova capacidade real para 100 viagens/dia.",
+  "individual": {
+    "total": 1583,
+    "emLock": 1171,
+    "escritas": 220,
+    "escritasHistoricoEmLock": 0,
+    "porMetodo": {
+      "getLastColumn": 219,
+      "getDisplayValues": 224,
+      "getLastRow": 488,
+      "getMaxRows": 87,
+      "getMaxColumns": 87,
+      "setNumberFormat": 87,
+      "setValues": 92,
+      "createTextFinder": 216,
+      "flush": 42,
+      "deleteRows": 26,
+      "setWrap": 5,
+      "setVerticalAlignment": 5,
+      "setRichTextValue": 5
+    }
+  },
+  "grupo": {
+    "total": 429,
+    "emLock": 309,
+    "escritas": 53,
+    "escritasHistoricoEmLock": 0,
+    "porMetodo": {
+      "getLastColumn": 62,
+      "getDisplayValues": 50,
+      "getLastRow": 91,
+      "getMaxRows": 19,
+      "getMaxColumns": 19,
+      "setNumberFormat": 19,
+      "setValues": 20,
+      "createTextFinder": 126,
+      "flush": 9,
+      "deleteRows": 7,
+      "setWrap": 1,
+      "setVerticalAlignment": 1,
+      "setRichTextValue": 5
+    }
+  },
+  "reducaoPercentual": {
+    "total": 72.9,
+    "emLock": 73.6,
+    "escritas": 78.3
+  }
+}

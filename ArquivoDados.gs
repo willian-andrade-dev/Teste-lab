@@ -287,6 +287,16 @@ function arqPacoteLer_(hist, ref) {
   const version = ref[11],
     key = ref[2] + "|" + version,
     m = arqPorChave_(hist.getSheetByName("Manifestos_H1"), key);
+  const sh = hist.getSheetByName("Pacotes_H1"),
+    parts = (arqLocalizarVarios_(sh, [ref[2]], 2).get(ref[2]) || [])
+      .map((x) => x.row)
+      .filter((r) => r[4] === version)
+      .sort((a, b) => Number(a[5]) - Number(b[5]));
+  return arqValidarPacote_(m, parts, ref);
+}
+/** Conferencia pura compartilhada pelos caminhos unitario e agrupado. */
+function arqValidarPacote_(m, parts, ref) {
+  const version = ref[11];
   if (
     !m ||
     m[2] !== ref[3] ||
@@ -295,11 +305,6 @@ function arqPacoteLer_(hist, ref) {
     m[7] !== "H1"
   )
     falhar_("ARQUIVO_INTEGRIDADE");
-  const sh = hist.getSheetByName("Pacotes_H1"),
-    parts = (arqLocalizarVarios_(sh, [ref[2]], 2).get(ref[2]) || [])
-      .map((x) => x.row)
-      .filter((r) => r[4] === version)
-      .sort((a, b) => Number(a[5]) - Number(b[5]));
   if (
     parts.length !== Number(m[5]) ||
     parts.some(
@@ -323,6 +328,7 @@ function arqPacoteLer_(hist, ref) {
     falhar_("ARQUIVO_INTEGRIDADE");
   return p;
 }
+
 function arqCarregar_(c, ref) {
   const cfg = arqConfig_(c);
   if (cfg.historicos[ref[5]] !== ref[6]) falhar_("ARQUIVO_PARTICAO_INVALIDA");
@@ -384,7 +390,7 @@ function arqFonte_(ss, row, eventos, ordem) {
     relatorio: { nome, linha: arqLinha_(sh, arqNumero_(sh, row[0])) },
   };
 }
-function arqCopiar_(hist, p) {
+function arqPartesPacote_(p) {
   const v = arqHash_(p),
     id = p.viagem[0],
     key = id + "|" + v,
@@ -396,9 +402,8 @@ function arqCopiar_(hist, p) {
     parts.push(json.slice(start, end));
     start = end;
   }
-  arqAppendVarios_(
-    hist.getSheetByName("Pacotes_H1"),
-    parts.map((part, i) => [
+  return {
+    partes: parts.map((part, i) => [
       key + "|" + i,
       id,
       p.viagem[3],
@@ -408,22 +413,31 @@ function arqCopiar_(hist, p) {
       part,
       arqHash_(part),
     ]),
+    manifesto: [
+      key,
+      id,
+      p.viagem[3],
+      p.viagem[4],
+      v,
+      String(parts.length),
+      arqHash_(json),
+      "H1",
+    ],
+  };
+}
+function arqCopiar_(hist, p) {
+  const data = arqPartesPacote_(p);
+  arqAppendVarios_(hist.getSheetByName("Pacotes_H1"), data.partes);
+  arqAppend_(
+    hist.getSheetByName("Manifestos_H1"),
+    data.manifesto[0],
+    data.manifesto,
   );
-  arqAppend_(hist.getSheetByName("Manifestos_H1"), key, [
-    key,
-    id,
-    p.viagem[3],
-    p.viagem[4],
-    v,
-    String(parts.length),
-    arqHash_(json),
-    "H1",
-  ]);
   SpreadsheetApp.flush();
   arqPacoteLer_(hist, [
     "",
     "",
-    id,
+    p.viagem[0],
     p.viagem[3],
     p.viagem[4],
     "",
@@ -432,9 +446,10 @@ function arqCopiar_(hist, p) {
     "",
     "",
     "",
-    v,
+    arqHash_(p),
   ]);
 }
+
 function arqAnexarPatio_(ss, eventos) {
   const marker = [...eventos]
     .reverse()
@@ -512,10 +527,9 @@ function arqFiltrarAtivos_(ss, rows) {
   );
   return rows.filter((r) => !hidden.has(r[0]));
 }
-function arqIndices_(ss, p, job, estado) {
+function arqIndiceLinhas_(p, job, estado) {
   const r = p.viagem,
     v = arqResumo_(p),
-    sh = ss.getSheetByName("Arquivo_Indice_v1"),
     build = (key, tipo, hash, autor) => [
       key,
       tipo,
@@ -540,6 +554,12 @@ function arqIndices_(ss, p, job, estado) {
       );
   values.push(build("R|CHEGADA|" + r[1], "CHEGADA", r[2], r[10]));
   values.push(build("V|" + r[0], "VIAGEM", job[5], r[10]));
+  return values;
+}
+function arqIndices_(ss, p, job, estado) {
+  const r = p.viagem,
+    sh = ss.getSheetByName("Arquivo_Indice_v1"),
+    values = arqIndiceLinhas_(p, job, estado);
   const found = arqLocalizarVarios_(
       sh,
       values.map((x) => x[0]),

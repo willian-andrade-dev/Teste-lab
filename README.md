@@ -1,4 +1,4 @@
-# v0.30 — arquivamento com menos chamadas e bloqueios menores
+# v0.31 — arquivamento em grupos para maior volume diário
 
 Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/metadados de fotos e relatórios ativos**, após cópia e verificação em histórico separado por país/ano. Pátio, transferências, assinaturas, cadastros e reenvios são preservados. A rotina começa **desativada**; nenhuma planilha real foi alterada nesta entrega.
 
@@ -9,25 +9,27 @@ Viagens encerradas e sem dependências podem sair de **Chegadas_v2/Eventos_v3/me
 
 A política recomendada agora arquiva **encerradas de dias anteriores, diariamente entre 00:00 e 04:00 no horário de cada país**, em lotes sucessivos. Abertas, transferências pendentes e inconsistências permanecem na operação; históricos não expiram. Não é promessa de lentidão zero. Propriedades já instaladas conservam a política anterior até alteração explícita e nova revisão. Configurar `modo:"DIARIO"`, `retencaoDias:0`, `horaInicio:0`, `horaFim:4`; exemplos completos no guia.
 
-A v0.30 agrupa gravacoes de indices/observacoes/partes e reutiliza checkpoints de estoque ja verificados. Relatorios, observacoes historicas e diario analitico da rotina ficam fora do ScriptLock, protegidos pelo lease do pais; validacao, estoque e remocao continuam no bloqueio compartilhado. O log agora informa etapas e motivo de parada do lote. **Configuracao, revisoes e historicos existentes sao preservados.**
+## Atualizar quem já está na v0.30
 
-Se ja esta na v0.29, substitua somente **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html**, salve e publique nova versao. Nao recrie planilhas/propriedades nem refaca a preparacao/revisao se a configuracao nao mudou. Antes de habilitar automacao, confira um lote e a reconciliacao e compare os tempos reais.
+Siga [ATUALIZAR-ARQUIVAMENTO-GRUPOS.txt](ATUALIZAR-ARQUIVAMENTO-GRUPOS.txt). Substituir **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Index.html**; criar **ArquivoLote.gs e ArquivoLoteDados.gs** como arquivos Script. Preserve os demais arquivos, planilhas, IDs e dados. Salvar e publicar nova versão; conferir **teste 0.31**. Não há nova aba, migração destrutiva ou novo escopo.
 
-## Atualizar o Apps Script
+Modelo para volume maior: **grupo 5, lote 50, limiteMs 180000 e intervaloMinutos 5**, com fechamento do dia anterior entre 00–04 e `ativo:false` até homologar. Os [modelos BR](ARQUIVAMENTO_BR.txt) e [CO](ARQUIVAMENTO_CO.txt) são JSONs copiáveis; preserve os IDs reais. Mudar esses parâmetros exige simular e substituir a revisão de cada país, sem recriar históricos ou refazer a preparação.
 
-Substituir **Code.gs, Chegada.gs, Operacao.gs, Patio.gs, Colombia.gs, Cancelamentos.gs e Index.html**. Criar **Arquivo.gs, ArquivoDados.gs, ArquivoConsulta.gs e Historico.html**. Manter os demais arquivos, inclusive Estilos.html e o manifesto atual para uso manual. Publicar **New version** e conferir **teste 0.30**.
+Execute **executarGrupoArquivamento()** para homologar até cinco viagens sem alterar novamente a configuração. Confira histórico/estoque com o [auxiliar](DiagnosticoArquivamento.gs.txt). Depois, **executarLoteArquivamento()** processa vários grupos até o teto e orçamento. Só ADMINISTRADOR de todas as unidades do país pode executar; não aparece na portaria.
 
-O uso manual mantém os três escopos atuais. Para habilitar gatilhos opcionais, o manifesto de referência [docs/appsscript-periodico.json](docs/appsscript-periodico.json) acrescenta `script.scriptapp`; será necessário autorizar no editor e pode haver novo consentimento dos usuários. Os escopos e compartilhamentos de planilhas/Drive não foram ampliados.
+Um escritor por país compartilha faixas de dados de até cinco viagens. O estoque, fontes e versões continuam protegidos pelo ScriptLock; relatórios e diário analítico ficam fora dele, com lease. Cópia e estados H1 por viagem permitem retomada após falhas parciais. Fora da janela, a rotina confere propriedades/relógio sem abrir planilhas. Instalações sem `grupo` mantêm o caminho individual e sua revisão anterior.
+
+Arquitetura, retomada e limites: [docs/ARQUIVAMENTO-GRUPOS.md](docs/ARQUIVAMENTO-GRUPOS.md). Primeira instalação: [docs/ARQUIVAMENTO.md](docs/ARQUIVAMENTO.md). O manifesto opcional de gatilhos mantém [docs/appsscript-periodico.json](docs/appsscript-periodico.json), sem mudança de permissões.
 
 ## Preparar em cada país
 
 1. Criar arquivos vazios de histórico conforme a política de acesso do país e cadastrar `ARQUIVAMENTO_BR`/`ARQUIVAMENTO_CO` com IDs reais, anos, retenção e lote. JSONs exatos no guia.
 2. Como **ADMINISTRADOR autorizado a todas as unidades ativas do país**, selecionar Brasil ou Colômbia no aplicativo e executar `prepararArquivamento()` no editor pela mesma conta.
 3. Executar `simularArquivamento()`, conferir país/destinos/elegíveis/impedidos/volume e cadastrar o código retornado em `ARQUIVO_REVISAO_BR` ou `ARQUIVO_REVISAO_CO`.
-4. Homologar um lote com `executarLoteArquivamento()`, `consultarLotesArquivamento()` e `reconciliarArquivamento()` em cópias de teste.
+4. Homologar até um grupo com `executarGrupoArquivamento()`, `consultarLotesArquivamento()` e `reconciliarArquivamento()` em cópias de teste.
 5. Somente depois, se desejado, definir `ativo:true` e executar `configurarRotinaArquivamento()` no editor do administrador responsável.
 
-Modelo recomendado diário: encerradas de dias anteriores (`retencaoDias:0`), janela local 00–04, até 10 viagens por execução, intervalo de 15 minutos e orçamento de 20 segundos entre itens. Propriedades antigas/omitidas mantêm 30 dias e lote 3 para compatibilidade. Ajustar conforme medições. Adicionar novos anos ao mapa; não remapear um ano já usado.
+Modelo diário: encerradas de dias anteriores (`retencaoDias:0`), janela local 00–04, grupos de até cinco, teto de 50 confirmações por execução, orçamento de três minutos e intervalo de cinco minutos. São tetos, não garantia de rendimento. Cotas do criador são compartilhadas entre países/projetos. Sem grupo, preserva o modo individual. Adicionar anos ao mapa sem remapear ano já usado.
 
 Repetir os passos para BR e CO. Apenas abrir o aplicativo não arquiva registros. Não foram executadas preparação/migração em arquivos reais nesta sessão.
 
@@ -39,10 +41,13 @@ Conforme definição operacional acordada, **tempo de carga/descarga estimado = 
 
 ## Validação
 
+Na mesma fixture de **cinco viagens com fotos**, o caminho individual usou **1.583 chamadas instrumentadas** e o grupo **429** (−72,9%); sob lock, **1.171 → 309**; setValues **92 → 20**. [Relatório reproduzível](VALIDACAO-ARQUIVAMENTO-GRUPOS.json). A suíte também verifica **105 viagens**, projeções, estoque e reconciliação paginada, com relógio simulado. Não mede duração Google nem comprova SLA/capacidade real por dia.
+
+
 Comparacao instrumentada da mesma viagem com foto: **509 → 382 chamadas de metodos simulados**, **439 → 282 dentro do bloqueio** e **11 → 0 gravacoes historicas dentro do bloqueio**. Inclui chamadas de metadados; nao representa RPCs ou reducao medida em segundos. Referencia congelada em testes/apoio/arquivamento-chamadas-v029.json; resultado reproduzivel em [VALIDACAO-ARQUIVAMENTO-CHAMADAS.json](VALIDACAO-ARQUIVAMENTO-CHAMADAS.json). Tempo real precisa ser medido novamente na implantacao Google.
 
 
-**429 testes aprovados: 424 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 74 testes de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
+**459 testes aprovados: 454 Node com Google/Drive/Sheets/DOM simulados e 5 Python/SQLite locais.** Há 104 testes de arquivamento e 7 de interface histórica. Os 58 testes anteriores de gravação também carregam os módulos novos.
 
 Ensaio simulado: **4.188 → 722 células** materializadas pelo painel após arquivar 61 viagens, com **4 → 4 leituras** e sem abrir partições históricas. Não é latência Google nem teste de carga multiusuário.
 

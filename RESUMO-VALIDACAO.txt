@@ -1,5 +1,5 @@
-Colgate v0.30 — 429 aprovações locais.
-424 Node: 25 acesso; 33 chegada; 47 operação; 14 sessão; 119 navegação; 58 gravação; 30 Colômbia; 13 fila; 4 medições; 74 arquivamento; 7 interface histórica.
+Colgate v0.31 — 459 aprovações locais.
+454 Node: 25 acesso; 33 chegada; 47 operação; 14 sessão; 119 navegação; 58 gravação; 30 Colômbia; 13 fila; 4 medições; 104 arquivamento; 7 interface histórica.
 5 Python/SQLite: reenvio/correção/DELETE, lacuna de páginas, conflito de conteúdo, escopo, CSV/nulos.
 Serviços Google/Drive/Sheets e DOM simulados; SQLite local real.
 Arquivo: cópia por partes/hash, fonte preservada até confirmação, limpeza recuperável, revalidação e restauração.
@@ -14,3 +14,4 @@ Visual não concluído: Chromium ausente/incompleto e download HTTP 403.
 Não houve consulta/configuração/migração em arquivos corporativos, gatilhos reais ou tablet físico.
 Rotina diária: corte pelo calendário local BR/CO; janela 00–04; lotes sucessivos, falha retomada, revisão anterior compatível e reenvios preservados. Propriedades reais não alteradas.
 v0.30: 509 -> 382 chamadas instrumentadas; 439 -> 282 sob lock; 11 -> 0 escritas historicas sob lock. Nao sao RPCs ou tempos reais. Testadas falhas de projecao/ACK/indice agrupado, retomada e portaria operando fora do lock historico.
+v0.31: cinco viagens individual/grupo: 1583 -> 429 chamadas instrumentadas; 1171 -> 309 sob lock; setValues 92 -> 20. Testadas 105 viagens, relatorios/estoque e reconciliacao paginada; nao mede vazao real Google. Grupos, prazo entre etapas, ACK parcial, mudanca concorrente, isolamento BR/CO e retomada de jobs legados validados.

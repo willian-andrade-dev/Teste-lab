@@ -1,11 +1,11 @@
 /** Consultas sob demanda e diário analítico incremental. A interface operacional não carrega estas partições. */
-function arqPublicarConsulta_(hist, p) {
+function arqConsultaLinha_(p) {
   const r = p.viagem,
     v = arqResumo_(p),
     version = arqHash_(p),
     key = r[0] + "|" + version,
     end = arqFim_(r, p.eventos).end;
-  arqAppend_(hist.getSheetByName("Consulta_H1"), key, [
+  return [
     key,
     r[0],
     r[3],
@@ -23,7 +23,11 @@ function arqPublicarConsulta_(hist, p) {
       ]),
     ]),
     JSON.stringify(v),
-  ]);
+  ];
+}
+function arqPublicarConsulta_(hist, p) {
+  const row = arqConsultaLinha_(p);
+  arqAppend_(hist.getSheetByName("Consulta_H1"), row[0], row);
 }
 function arqMinutos_(a, b) {
   return a && b ? minutos_(a, b) : null;
@@ -439,18 +443,41 @@ function restaurarViagemArquivada(unidade, id) {
     arqLeaseSoltar_(lease);
   }
 }
-function reconciliarArquivamento() {
+function reconciliarArquivamento(f = {}) {
   const c = arqContexto_(),
-    ss = planilhaPais_(c);
+    ss = planilhaPais_(c),
+    { limit, cursor } = arqPagina_(f);
   arqPreparado_(ss);
   const events = eventosV3_(ss),
     rows = rowsChegadas_(ss).rows,
     refs = arqRows_(ss.getSheetByName("Arquivo_Indice_v1")).filter(
       (x) => x[1] === "VIAGEM" && x[9] === "ARQUIVADO",
     ),
+    page = refs.slice(cursor, cursor + limit),
+    packets = new Map(),
     out = [];
-  for (const ref of refs.slice(0, 50)) {
-    const p = arqCarregar_(c, ref);
+  for (const ref of page)
+    if (ref[3] !== c.pais.Pais || !c.unidades.some((u) => u.Codigo === ref[4]))
+      falhar_("ACESSO_NEGADO");
+  if (
+    typeof arqPacotesLerVarios_ === "function" &&
+    typeof arqParticoesGrupo_ === "function" &&
+    page.length
+  ) {
+    const cfg = arqConfig_(c),
+      jobs = page.map((r) => [r[2], r[3], r[4], r[5], r[6], r[11]]);
+    for (const [year, list] of arqParticoesGrupo_(jobs)) {
+      for (const j of list)
+        if (cfg.historicos[year] !== j[4]) falhar_("ARQUIVO_PARTICAO_INVALIDA");
+      for (const [id, p] of arqPacotesLerVarios_(
+        arqHistorico_(c, cfg, year),
+        list,
+      ))
+        packets.set(id, p);
+    }
+  }
+  for (const ref of page) {
+    const p = packets.get(ref[2]) || arqCarregar_(c, ref);
     out.push({
       viagem: ref[2],
       integro: arqHash_(p) === ref[11],
@@ -461,8 +488,11 @@ function reconciliarArquivamento() {
   }
   return {
     verificados: out,
-    parcial: refs.length > 50,
+    parcial: cursor > 0 || refs.length > limit,
     totalArquivadas: refs.length,
+    cursor,
+    proximoCursor:
+      cursor + page.length < refs.length ? cursor + page.length : null,
     estoqueAtual: carretasPatio_(rows, events, c.pais.Pais),
     baseEstoqueVerificada: !!events.patioBase,
   };
@@ -524,7 +554,7 @@ function arqPrepararRelatorio_(hist, pais) {
   hist.setActiveSheet(sh);
   return sh;
 }
-function arqPublicarRelatorio_(hist, c, p, job) {
+function arqRelatorioLinha_(c, p, job) {
   const r = p.viagem,
     get = (n) => (p.fotos[n] || [])[0]?.[4] || "",
     entrada = get("Fotos_v3"),
@@ -555,8 +585,12 @@ function arqPublicarRelatorio_(hist, c, p, job) {
     }
     data = linhaControleColombia_(r, p.eventos, fotos);
   }
-  const sh = hist.getSheetByName("Relatorio_H1"),
-    row = [r[0], job[5], job[8], ...data.slice(1)],
+  return [r[0], job[5], job[8], ...data.slice(1)];
+}
+function arqPublicarRelatorio_(hist, c, p, job) {
+  const r = p.viagem,
+    sh = hist.getSheetByName("Relatorio_H1"),
+    row = arqRelatorioLinha_(c, p, job),
     n = arqNumero_(sh, r[0]) || sh.getLastRow() + 1;
   arqEscrever_(sh, n, row);
   sh.getRange(n, 1, 1, row.length).setWrap(true).setVerticalAlignment("middle");

@@ -1,5 +1,9 @@
 # v0.32 — catálogo colombiano externo e grupos incompletos
 
+## Foto do lacre junto aos lacres de saída
+
+Na saída BR/CO, o campo de foto e sua prévia ficam imediatamente abaixo dos campos de lacre, antes do checklist. Preserva obrigatoriedade, remoção/refazer e envio existentes. O controle compartilhado retorna à posição de entrada antes de abrir outra vistoria, preservando os eventos de seleção de arquivo. Atualizar somente **Index.html** e publicar **Deploy → Manage deployments → Edit → New version → Deploy**. Sem migração ou alteração de Script properties. Verificação de interface por DOM simulado; sem tablet ou Apps Script real nesta entrega.
+
 ## Correção do diagnóstico de catálogo — v0.32
 
 Se `verificarCatalogoColombia()` retornar **CATALOGO_CODIGO_CONFLITANTE**, substituir somente **CatalogoColombia.gs** pela versão atual e executar novamente, como **ADMINISTRADOR com CO selecionado**. Antes do erro final, cada linha `CATALOGO_CONFLITO` no Execution log informa código, abas, linhas e descrições divergentes. `CATALOGO_RESUMO` informa a quantidade de códigos conflitantes e se o relatório é parcial. Nenhuma migração, mudança de propriedade, exclusão ou novo escopo é necessário. O diagnóstico ignora o cache e não armazena catálogo ambíguo.

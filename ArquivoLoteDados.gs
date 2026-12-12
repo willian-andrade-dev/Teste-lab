@@ -64,6 +64,7 @@ function arqSalvarJobs_(ss, c, jobs) {
 }
 /** Le somente as fotos/relatorios selecionados, compartilhando faixas. */
 function arqFontesVarios_(ss, rows, eventos, ordem) {
+  if(typeof brAnexarVisitas_==='function')brAnexarVisitas_(ss,rows);
   if (!rows.length) return new Map();
   ordem = ordem || new Map(arqRows_(ss.getSheetByName("Arquivo_Ordem_v1")));
   const ids = rows.map((r) => r[0]),
@@ -95,6 +96,7 @@ function arqFontesVarios_(ss, rows, eventos, ordem) {
         {
           schema: "H1",
           viagem: r,
+          ...(r.operacaoBR?{operacaoBR:r.operacaoBR}:{}),
           ordemEventos: own.map((e) => [e[0], ordem.get(e[0]) || ""]),
           eventos: own.filter((e) => e[4] === r[4] && e[5] === r[3]),
           fotos: images,

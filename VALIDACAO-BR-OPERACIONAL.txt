@@ -1,0 +1,39 @@
+PASS Preparação é aditiva, repetível e não exige origem externa
+PASS Visita BR-3 preserva ajudantes, categoria e serviço sem duplicar reenvio
+PASS Documentos duplicados e opções provisórias inválidas são impedidos antes de gravar
+PASS Paletes exigem direção explícita e campos ocultos são descartados
+PASS Bloqueio é pelo CPF normalizado e impede entrada independentemente do nome
+PASS Bloqueio temporário expira por calendário e permanente não expira
+PASS Desbloqueio exige referência, justificativa e papel autorizado
+PASS Ajudante bloqueado é identificado separadamente e impede entrada do grupo
+PASS Ocorrência acompanha carreta nas três unidades e confirmação não resolve histórico
+PASS Restrição de carreta não é liberada por aprovação do checklist
+PASS Segurança registra alerta informativo mas não restrição, resolução ou aprovação
+PASS Serviço passa por entrada e saída mas nunca participa do estoque
+PASS Duas carretas ocupam duas vagas; reenvio não duplica estoque nem saída
+PASS Saída exige confirmação individual e declaração explícita de vazio
+PASS Aprovação guarda autorizador externo sem substituir identidade autenticada e dispensa nova assinatura
+PASS Checklist detalhado fica em projeção própria com autor e vínculos preservados
+PASS Métricas distinguem zero de ausente e calculam retenção por eventos próprios
+PASS Planilha Forms requer todas as respostas corretas e atualiza CPF sem duplicar cadastro
+PASS Resposta errada, pendente, não encontrado e fonte indisponível são estados distintos
+PASS Integração ausente não bloqueia; exigência requer homologação e aprovação não remove bloqueio
+PASS Resposta antiga não sobrescreve cadastro novo e integração mantém histórico independente de bloqueios
+PASS Transportadoras externas atualizam, inativam e preservam última cópia após falha
+PASS Acesso a controles e sincronização recusa país, unidade e perfil não autorizados
+PASS Segurança não transforma alerta de placa em bloqueio de documento por payload direto
+PASS Cadastro manual de placa não cria presença física e registra motivo/autor
+PASS Resolução explícita preserva ocorrência original e exige vínculo correto
+PASS Importação lê origem fora do lock e retoma lotes sem pular respostas
+PASS Data inválida e cabeçalhos errados não criam falsa aprovação
+PASS Pessoa com integração exigida não aprovada é impedida, mas a política é opcional
+PASS Trocar a descrição de transportadora não invalida chegada já confirmada
+PASS Exportação de qualidade é opcional, idempotente e usa referências de assinatura
+PASS Reenvio de movimento não ignora versão BR-3 nem cria segunda entrada
+PASS Transferência exige conferência explícita do lacre antes de entrar
+PASS Simulação administrativa é somente leitura e não cria tabelas nem gatilhos
+PASS Configuração periódica é explícita, não duplica gatilhos e pode ser desligada
+PASS Rotina agendada usa autor efetivo e não altera país/sessão web
+PASS Falha após copiar integração retoma projeções de cadastro sem duplicar resposta
+PASS Falha de chegada após snapshot retoma mesma viagem sem perder ajudantes ou duplicar fonte
+Sheets, Drive, identidade e relógio simulados. Sem configuração Google real.

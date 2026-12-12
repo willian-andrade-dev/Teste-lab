@@ -1,3 +1,24 @@
+# v0.33 — operação brasileira, pessoas e integrações opcionais
+
+**Instalação e JSONs copiáveis:** [OPERACAO_BR.txt](OPERACAO_BR.txt). **Arquitetura, matriz dos 21 requisitos, recuperação e homologação:** [docs/OPERACAO-BR.md](docs/OPERACAO-BR.md). **Contrato dos dados:** [docs/DADOS-BR3.md](docs/DADOS-BR3.md).
+
+- Transporte e prestação de serviço separados no servidor, cores/rótulos e pesquisa local. Serviço com categoria de pessoa, subtipo único e vários ajudantes. Não participa do estoque ou contador de carretas.
+- Bloqueios por documento (seis meses/um ano/permanente), ocorrências por placa compartilhadas entre unidades BR, resolução e autoria auditadas. Integração do Forms e transportadoras externas opcionais, desativadas sem configuração; nenhuma fonte real foi conectada.
+- Imigrantes: **207 vagas de carretas individuais**, conforme confirmação do usuário. Duas carretas ocupam duas; carreta deixada continua ocupando. Demais capacidades e regra de bloqueio por lotação não foram inventadas.
+- Checklist separado, autor real do agente, exportação de qualidade opcional e tempos com null/zero distintos. Entrada aprovada reutiliza a vistoria/assinaturas privadas, com novas restrições revalidadas.
+- Nome do autorizador por e-mail separado do operador autenticado. Segurança não ganhou permissão de aprovação. Saída com conferência individual de placas, confirmação de vazio e foto junto aos lacres; transferência exige conferência física do lacre.
+- Fonte, eventos, H1, Drive, reenvios e país colombiano preservados. Novos snapshots entram nos pacotes H1; bloqueios/cadastros/checklists novos permanecem disponíveis após arquivar.
+
+Atualizar **Chegada.gs, Operacao.gs, Patio.gs, ArquivoDados.gs, ArquivoLoteDados.gs, Index.html e Estilos.html**. Criar Script **OperacaoBR.gs**, Script **IntegracoesBR.gs** e HTML **BrasilUI.html**. Como **ADMINISTRADOR no Brasil**, executar **simularMelhoriasBrasil → prepararMelhoriasBrasil → simularMelhoriasBrasil**. Publicar New version e conferir **teste 0.33**. Não alterar IDs de controle/operação/histórico, propriedades de sal/sequência ou revisões do arquivamento por esta atualização.
+
+Nenhum gatilho é criado na preparação. Origens externas podem ser homologadas individualmente; somente depois, agendamento opcional de 15 minutos. Sem planilha de integração vinculada, nenhuma pessoa é bloqueada por integração inexistente.
+
+**Dependências explícitas:** fontes/gabarito/cabeçalhos reais, lista definitiva de serviços e classificação de sebo/soda cáustica/ácido, capacidades das outras unidades, limites de duração, delegação de aprovação por e-mail e política para troca do cavalo. O cavalo permanece imutável na política atual; o botão Trocar informa a necessidade de gestão. Correção do grupo de ajudantes após a chegada precisa de fluxo auditado futuro. Não foi executada migração Google real.
+
+**Validação desta versão: 536 aprovações** (531 Node simuladas e 5 Python/SQLite locais), incluindo 38 cenários BR-3 de servidor, 12 de interface e 113 de arquivamento. [Resultado por suíte](VALIDACAO-BR-RESUMO.json). Regressões existentes BR/CO passaram. A renderização em Chromium não foi concluída: executável local incompleto e download HTTP 403/400; [limitação registrada](VALIDACAO-BR-VISUAL.json) e [roteiro responsivo](testes/visual/br-operacional.cjs). Não houve Apps Script, Drive, Forms, planilha real ou tablet físico. Não é teste de capacidade multiusuário.
+
+---
+
 # v0.32 — catálogo colombiano externo e grupos incompletos
 
 ## Foto do lacre junto aos lacres de saída

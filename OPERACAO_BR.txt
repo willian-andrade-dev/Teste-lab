@@ -1,0 +1,123 @@
+BR-3 / VERSAO 0.33 — INSTALACAO
+
+NAO ALTERE PLANILHA_CONTROLE_ID, ARQUIVO_SAL_*, ARQUIVO_SEQUENCIA_* ou IDs
+operacionais/historicos para instalar esta melhoria.
+
+1. SUBSTITUIR NO APPS SCRIPT:
+Chegada.gs, Operacao.gs, Patio.gs, ArquivoDados.gs, ArquivoLoteDados.gs,
+Index.html e Estilos.html.
+
+2. CRIAR ARQUIVOS SCRIPT:
+OperacaoBR.gs e IntegracoesBR.gs.
+CRIAR ARQUIVO HTML: BrasilUI.html (nome no editor: BrasilUI).
+Preserve TODOS os demais arquivos e dados.
+
+3. Entre no aplicativo com ADMINISTRADOR e selecione BRASIL. No editor,
+com essa mesma conta, execute:
+- simularMelhoriasBrasil: somente leitura; informa estruturas e duplicidades.
+- prepararMelhoriasBrasil: cria estruturas aditivas e copia checklists ativos
+  para a projecao de qualidade; esconde colunas detalhadas 25/33 no Controle_BR.
+- simularMelhoriasBrasil novamente para conferir.
+Nao executar estas funcoes no contexto CO. Nao exige prepararOperacao de novo.
+Nao modifica os arquivos do Drive nem executa arquivamento.
+
+4. OPCIONAL: Project Settings > Script properties > Add script property.
+Property: OPERACAO_BR
+Value (JSON INTEIRO):
+{"servicos":[],"capacidades":{"BR-IMIGRANTES":{"unidade":"CARRETAS","limite":207}},"limitesMin":{}}
+
+O codigo da unidade no mapa precisa ser o mesmo da aba Unidades. O padrao
+Imigrantes ja considera 207 carretas por identificacao do codigo/nome.
+As demais unidades mostram quantidade, sem limite inventado. Duas carretas
+ocupam duas vagas; prestadores de servico ficam fora do estoque e da contagem.
+Nao ha bloqueio automatico por lotacao.
+Servicos vazios: oferece somente Outro/descrever (provisorio).
+Para cadastrar tipos: "servicos":[{"codigo":"CODIGO_ESTAVEL","nome":"Nome do servico"}].
+Sebo, soda caustica e acido aguardam confirmacao da classificacao e da lista.
+Limites opcionais: {"esperaMin":120,"permanenciaMin":180} SAO EXEMPLOS, nao
+uma politica aprovada. Nao preencha sem decidir os limites da operacao.
+
+5. INTEGRACAO FORMS — DESATIVADA POR PADRAO.
+Sem nenhuma propriedade INTEGRACAO_BR, o sistema opera normalmente.
+Modelo futuro (substituir ID, aba, colunas e respostas ANTES de ativar):
+Property: INTEGRACAO_BR
+Value:
+{"ativo":false,"exigir":false,"homologada":false,"planilhaId":"ID_PRIVADO_DA_ORIGEM","aba":"Respostas","linhaCabecalho":1,"colunas":{"documento":"CPF","nome":"Nome","empresa":"Empresa","telefone":"Telefone","data":"DataUTC","identificador":"IDResposta"},"questoes":[{"coluna":"Pergunta 1","correta":"RESPOSTA_CORRETA"},{"coluna":"Pergunta 2","correta":"RESPOSTA_CORRETA"}],"maxIdadeHoras":24,"limitePorExecucao":100}
+
+Mapear TODAS as perguntas obrigatorias e suas respostas corretas; nenhuma
+pontuacao maxima e presumida. Campo vazio gera PENDENTE; errado, REPROVADO;
+todos corretos, APROVADO. Comparacao das respostas e textual, apos trim.
+Campos nao existentes e opcionais (empresa, telefone, identificador) devem ser
+removidos do mapa. Documento e data sao obrigatorios. Nome deve ser mapeado
+para preencher o cadastro quando disponivel. Telefone/documento sao texto.
+Data: celula Date do Sheets ou texto ISO UTC, ex. 2026-12-12T12:00:00.000Z.
+Datas ambiguas em texto precisam de normalizacao na origem antes de ativar.
+Nenhuma pergunta, ID, nome real, resposta corporativa ou planilha deve ser
+publicada neste repositorio.
+
+Apos configurar ativo:true, execute sincronizarIntegracaoBrasil manualmente.
+A funcao importa ate 100 respostas por chamada (maximo configuravel 200),
+retomando proximoIndice ate concluida:true. Limite de origem: 5.000 respostas
+ou 100.000 celulas; volumes maiores exigem particionamento da origem.
+execute consultarIntegracoesBrasil para verificar resultados.
+Inicialmente deixe exigir:false. So mudar exigir:true e homologada:true
+apos homologacao operacional. Isso impede entrada de pessoa sem aprovacao
+comprovada ou origem disponivel. A aprovacao nao remove bloqueios manuais.
+A ultima resposta por instante da origem determina o estado da pessoa.
+
+6. TRANSPORTADORAS — ORIGEM OPCIONAL.
+Sem TRANSPORTADORAS_BR, mantem Transportadoras_v2 atual.
+Property: TRANSPORTADORAS_BR
+Value:
+{"ativo":false,"planilhaId":"ID_PRIVADO_DA_ORIGEM","aba":"Transportadoras","linhaCabecalho":1,"colunas":{"id":"ID","nome":"Nome","status":"Status"},"ativos":["ATIVO"]}
+Ative somente depois de ajustar. Execute sincronizarTransportadorasBrasil.
+Se nao houver ID estavel, remova "id":"ID"; o nome sera a chave e mudanca de
+nome sera tratada como outro cadastro. Preferir ID estavel.
+Ausencia de linha nao significa exclusao: para inativar, informar um status
+nao ativo na origem. Falha ou lista vazia nao substitui a ultima copia valida.
+Enquanto nao houve primeira sincronizacao, preserva o catalogo local existente.
+
+7. QUALIDADE — DESTINO OPCIONAL.
+Property: QUALIDADE_BR
+Value:
+{"ativo":false,"planilhaId":"ID_PRIVADO_DA_QUALIDADE","aba":"Checklists_BR3","linhaCabecalho":1,"colunas":{}}
+Ao ativar, execute exportarChecklistsQualidadeBrasil. Destino deve ser uma
+planilha autorizada diferente da operacional e da planilha de controle.
+Cria aba/estrutura se vazia. Preserva linhas existentes; cabeçalho incompatível
+causa erro. Exportacao idempotente por ID do evento, com Dados em JSON.
+Assinaturas sao referencias ao evento, nao copia de imagem/base64 na qualidade.
+
+8. ROTINA OPCIONAL A CADA 15 MINUTOS — NAO E CRIADA AUTOMATICAMENTE.
+Somente apos homologar pelo menos uma origem/destino ativo:
+Property: SINCRONIZACAO_BR_ATIVA
+Value: true
+Execute configurarSincronizacoesBrasil como ADMINISTRADOR/BR.
+Se solicitar autorizacao para gatilhos, utilize o manifesto opcional existente
+em docs/appsscript-periodico.json preservando os escopos atuais.
+SINCRONIZACAO_BR_AUTOR e preenchida automaticamente. Nao altere manualmente.
+Repetir a configuracao pelo mesmo dono nao duplica gatilhos.
+Para desligar: SINCRONIZACAO_BR_ATIVA = false; executar a mesma funcao.
+Nao e deteccao instantanea de edicoes da origem. Nao altera a sessao web.
+Uma instalacao Apps Script compartilhada nao deve ter gatilhos de varios donos.
+
+9. PUBLICAR: Deploy > Manage deployments > Edit > New version > Deploy.
+Reabrir o aplicativo; rodape teste 0.33. Testar em copia antes da operacao.
+Nao e necessario mudar IDs ou revisoes de arquivamento so por instalar codigo.
+
+PERFIS
+SEGURANCA: opera chegada/entrada/saida e registra alerta informativo por carreta.
+GERENTE/ADMINISTRADOR: tambem bloqueiam documentos, restringem carretas,
+registram resolucao/desbloqueio e aprovam/rejeitam com justificativa.
+ADMINISTRADOR: prepara estruturas, configura e executa integracoes.
+O nome do autorizador por email nao substitui o autor autenticado nem permite
+que a seguranca aprove. Troca do cavalo continua dependendo de politica de
+gestao; Trocar informa essa limitacao, sem alterar placa silenciosamente.
+
+RECUPERACAO
+Nao apague abas novas ou historico para reverter um teste. Desligue gatilhos
+e politicas opcionais primeiro. Guarde copia do projeto e das planilhas.
+Filas antigas seguem reenviaveis; registros BR-3 precisam do codigo novo.
+Voltar para versao antiga que desconhece SERVICO pode reconstruir estoque
+incorreto. Nao fazer downgrade operacional sem reconciliacao das visitas.
+
+Guia completo/matriz/homologacao: docs/OPERACAO-BR.md.

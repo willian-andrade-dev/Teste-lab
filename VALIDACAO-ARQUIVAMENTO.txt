@@ -107,5 +107,8 @@ PASS Grupo de ate cinco arquiva imediatamente 3 viagens elegiveis sem esperar co
 PASS Grupo de ate cinco arquiva imediatamente 4 viagens elegiveis sem esperar completar
 PASS Ausencia de elegiveis informa motivos em vez de sugerir tamanho minimo de grupo
 PASS Lote de sete confirma grupo cheio e resto de dois na mesma execucao
+PASS Pacote H1 conserva classificação e ajudantes BR e cadastro atual permanece ativo
+PASS Arquivar serviço não faz surgir carreta e checklist separado sobrevive à remoção de eventos
+PASS Bloqueio e ocorrência persistem após arquivar a viagem relacionada
 PASS Medicao de chamadas do arquivamento com foto
 Serviços Google/Drive/Sheets simulados; sem migração real.

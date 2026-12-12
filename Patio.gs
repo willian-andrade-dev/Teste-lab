@@ -6,13 +6,14 @@ function carretasPatio_(rows,eventos,pais,unidade){
   if(e[5]!==pais||(unidade&&e[4]!==unidade))return;
   // Eventos manuais não são viagens: entram no mesmo estoque físico, em ordem de gravação.
   if(e[6]==='PATIO_ADICIONAR'){const d=JSON.parse(e[10]);stock.set(e[4]+'|'+d.placa,{placa:d.placa,unidade:e[4],viagemOrigem:'',entradaUTC:e[7]});return;}
-  const row=byId.get(e[3]);if(!row||e[5]!==pais||e[4]!==row[4]||(unidade&&e[4]!==unidade))return;const d=JSON.parse(e[10]);
+  const row=byId.get(e[3]);if(row&&pais==='BR'&&(row[12]==='SERVICO'||row.operacaoBR?.tipo==='SERVICO'))return;
+  if(!row||e[5]!==pais||e[4]!==row[4]||(unidade&&e[4]!==unidade))return;const d=JSON.parse(e[10]);
   if(e[6]==='ENTRADA')row.slice(18,20).filter(Boolean).forEach(placa=>stock.set(e[4]+'|'+placa,{placa,unidade:e[4],viagemOrigem:row[0],entradaUTC:e[7]}));
   if(e[6]==='SAIDA')(Array.isArray(d.placasCarretasSaida)?d.placasCarretasSaida:row.slice(18,20).filter(Boolean)).forEach(p=>stock.delete(e[4]+'|'+p));
  });return [...stock.values()].sort((a,b)=>a.placa.localeCompare(b.placa));
 }
 function listarCarretasPatioBackend(codigo){const r=contextoUnidade_(codigo),ss=planilhaPais_(r.contexto);return carretasPatio_(rowsChegadas_(ss).rows,eventosV3_(ss),r.contexto.pais.Pais,r.unidade.Codigo);}
-function placasSaida_(d,row,rows,eventos){const originais=row.slice(18,20).filter(Boolean);let placas=originais;if(d.trocarCarretas==='SIM'){if(!Array.isArray(d.placasCarretasSaida)||d.placasCarretasSaida.length>2)falhar_('CARRETA_INVALIDA');placas=d.placasCarretasSaida.map(p=>placaPatio_(p));}else if(d.trocarCarretas&&d.trocarCarretas!=='NAO')falhar_('CARRETA_INVALIDA');
+function placasSaida_(d,row,rows,eventos){if(row[3]==='BR'&&(row[12]==='SERVICO'||row.operacaoBR?.tipo==='SERVICO')){if(d.trocarCarretas==='SIM'||d.placasCarretasSaida?.length)falhar_('BR_SERVICO_SEM_ESTOQUE');return row.slice(18,20).filter(Boolean);}const originais=row.slice(18,20).filter(Boolean);let placas=originais;if(d.trocarCarretas==='SIM'){if(!Array.isArray(d.placasCarretasSaida)||d.placasCarretasSaida.length>2)falhar_('CARRETA_INVALIDA');placas=d.placasCarretasSaida.map(p=>placaPatio_(p));}else if(d.trocarCarretas&&d.trocarCarretas!=='NAO')falhar_('CARRETA_INVALIDA');
  if(new Set(placas).size!==placas.length||placas.includes(row[17]))falhar_('CARRETA_INVALIDA');
  const dentro=carretasPatio_(rows,eventos,row[3],row[4]);if(placas.some(p=>!dentro.some(c=>c.placa===p)))falhar_('CARRETA_INDISPONIVEL');return placas;
 }
@@ -38,6 +39,7 @@ function adicionarCarretaPatioBackend(d){
    const sh=ss.getSheetByName('Eventos_v3');if(!sh)falhar_('CONFIGURACAO_PENDENTE');
    sh.getRange(sh.getLastRow()+1,1,1,event.length).setNumberFormat('@').setValues([event.map(celulaTexto_)]);eventos.push(event);
   }
+  if(c.pais.Pais==='BR'&&typeof brRegistro_==='function'&&ss.getSheetByName('Placas_BR_v1'))brRegistro_(ss,'Placas_BR_v1',key,dados.placa,r.unidade.Codigo,anterior?.[7]||eventos.find(e=>e[1]===key)[7],c.email,c.usuario.Nome||c.email,'ESTOQUE_MANUAL',{...dados,tipo:'CARRETA',referencia:key});
   SpreadsheetApp.flush();return {patio:carretasPatio_(rows,eventos,c.pais.Pais,r.unidade.Codigo),servidorUTC:new Date().toISOString(),repetida:!!anterior};
  }finally{lock.releaseLock();}
 }

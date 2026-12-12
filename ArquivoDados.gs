@@ -374,12 +374,14 @@ function arqFotos_(ss, row) {
   return out;
 }
 function arqFonte_(ss, row, eventos, ordem) {
+  if(typeof brAnexarVisitas_==='function')brAnexarVisitas_(ss,[row]);
   const nome = row[3] === "BR" ? "Controle_BR" : "Control_CO",
     sh = ss.getSheetByName(nome);
   ordem = ordem || new Map(arqRows_(ss.getSheetByName("Arquivo_Ordem_v1")));
   return {
     schema: "H1",
     viagem: row,
+    ...(row.operacaoBR?{operacaoBR:row.operacaoBR}:{}),
     ordemEventos: eventos
       .filter((e) => e[3] === row[0])
       .map((e) => [e[0], ordem.get(e[0]) || ""]),

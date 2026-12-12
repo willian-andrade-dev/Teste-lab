@@ -1,0 +1,788 @@
+<script>
+  /** Componentes BR-3. Não consulta nem modifica cadastros de acesso. */
+  let brArrivalEpoch = 0,
+    brHelpers = [],
+    brMovementEpoch = 0;
+  function brCpfValido(v) {
+    const s = String(v).replace(/[.\s-]/g, "");
+    if (!/^\d{11}$/.test(s) || /^(\d)\1{10}$/.test(s)) return false;
+    for (let len = 9; len <= 10; len++) {
+      let sum = 0;
+      for (let i = 0; i < len; i++) sum += Number(s[i]) * (len + 1 - i);
+      if (((sum * 10) % 11) % 10 !== Number(s[len])) return false;
+    }
+    return true;
+  }
+  function brUi() {
+    return config?.pais === "BR" && config.operacaoBR?.preparado === true;
+  }
+  function brService(v = movement?.viagem) {
+    return (
+      config?.pais === "BR" &&
+      (v?.finalidade === "SERVICO" || v?.operacaoBR?.tipo === "SERVICO")
+    );
+  }
+  function brCheck(root, id, key, required = true) {
+    const wrap = document.createElement("label");
+    wrap.className = "choice br-check";
+    const el = document.createElement("input");
+    el.type = "checkbox";
+    el.id = id;
+    el.required = required;
+    const text = document.createElement("span");
+    text.dataset.t = key;
+    text.textContent = t(key);
+    wrap.append(el, text);
+    root.append(wrap);
+    return el;
+  }
+  function brArrival() {
+    brArrivalEpoch++;
+    brHelpers = [];
+    if (!brUi()) return;
+    field("categoriaPessoa", {
+      required: true,
+      options: ["MOTORISTA", "FORNECEDOR", "TERCEIRO", "VISITANTE"].map(
+        (key) => ({ value: key, key: "br_" + key }),
+      ),
+    });
+    const hint = document.createElement("p");
+    hint.id = "brArrivalStatus";
+    hint.className = "notice wide";
+    hint.setAttribute("aria-live", "polite");
+    $("common").append(hint);
+    const wrap = document.createElement("div");
+    wrap.id = "brHelpers";
+    wrap.className = "wide";
+    $("common").append(wrap);
+    const watch = $("documento");
+    watch.addEventListener("input", () => {
+      const epoch = ++brArrivalEpoch,
+        doc = watch.value;
+      hint.textContent = "";
+      const cleaned = doc.replace(/\D/g, "");
+      if (cleaned.length !== 11) return;
+      setTimeout(() => {
+        if (epoch !== brArrivalEpoch) return;
+        rpc(
+          "consultarControlesBrasilBackend",
+          [unit, { documento: doc }],
+          (r) => {
+            if (epoch !== brArrivalEpoch || watch.value !== doc) return;
+            hint.textContent = [
+              r.integracao?.estado === "DESATIVADA"
+                ? t("brIntegrationOff")
+                : t("brIntegration") + ": " + t("br_" + r.integracao.estado),
+              ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
+            ].join(" · ");
+            hint.classList.toggle("br-danger", r.bloqueios.length > 0);
+          },
+          {
+            background: true,
+            valid: () => epoch === brArrivalEpoch,
+            onError: () => {
+              if (epoch === brArrivalEpoch)
+                hint.textContent = t("brLookupFailed");
+            },
+          },
+        );
+      }, 350);
+    });
+    if (config.operacaoBR.podeBloquear) {
+      const b = actionButton("brBlock", () =>
+        brControlDialog(
+          { documento: value("documento"), nome: value("motorista") },
+          "BLOQUEAR",
+        ),
+      );
+      b.className = "secondary";
+      $("field-documento").append(b);
+    }
+    brPurpose();
+  }
+  function brPurpose() {
+    if (!brUi()) return;
+    const service = value("finalidade") === "SERVICO";
+    const root = $("brHelpers");
+    if (root) {
+      root.replaceChildren();
+      brHelpers = [];
+      root.hidden = !service;
+      if (service) {
+        const add = actionButton("brAddHelper", () => brAddHelper(root));
+        add.className = "secondary";
+        root.append(add);
+      }
+    }
+    if (service) {
+      field(
+        "subtipoServico",
+        {
+          required: true,
+          options: [
+            ...config.operacaoBR.servicos.map((x) => ({
+              value: x.codigo,
+              label: x.nome,
+            })),
+            { value: "OUTRO", key: "brOtherService" },
+          ],
+        },
+        "specific",
+      );
+      field("descricaoServico", { type: "textarea", max: 300 }, "specific");
+      const update = () => {
+        const show = value("subtipoServico") === "OUTRO";
+        $("field-descricaoServico").hidden = !show;
+        $("descricaoServico").disabled = !show;
+        $("descricaoServico").required = show;
+        if (!show) $("descricaoServico").value = "";
+      };
+      $("subtipoServico").onchange = update;
+      update();
+    }
+    if (value("finalidade") === "MOV_PALLET")
+      field(
+        "direcaoPallets",
+        {
+          required: true,
+          options: ["TRAZENDO", "LEVANDO"].map((k) => ({
+            value: k,
+            key: "br_" + k,
+          })),
+        },
+        "specific",
+      );
+  }
+  function brAddHelper(root) {
+    if (brHelpers.length >= 20) return;
+    const state = { id: newKey() },
+      card = document.createElement("section");
+    card.className = "helper-card";
+    const title = document.createElement("h4");
+    title.textContent = t("brHelper");
+    const labelDoc = document.createElement("label"),
+      doc = document.createElement("input");
+    doc.required = true;
+    doc.maxLength = 14;
+    doc.inputMode = "numeric";
+    doc.setAttribute("aria-label", t("documento"));
+    labelDoc.textContent = t("documento") + " *";
+    labelDoc.append(doc);
+    const labelName = document.createElement("label"),
+      name = document.createElement("input");
+    name.required = true;
+    name.maxLength = 160;
+    name.setAttribute("aria-label", t("motorista"));
+    labelName.textContent = t("brHelperName") + " *";
+    labelName.append(name);
+    const note = document.createElement("p");
+    note.className = "notice";
+    let epoch = 0;
+    doc.oninput = () => {
+      doc.setCustomValidity(
+        doc.value && !brCpfValido(doc.value) ? t("DOC_ERROR") : "",
+      );
+      const own = ++epoch,
+        raw = doc.value;
+      note.textContent = "";
+      if (raw.replace(/\D/g, "").length !== 11) return;
+      const previous = name.value;
+      rpc(
+        "consultarControlesBrasilBackend",
+        [unit, { documento: raw }],
+        (r) => {
+          if (!brHelpers.includes(state) || own !== epoch || doc.value !== raw)
+            return;
+          if (!name.value && name.value === previous && r.pessoa)
+            name.value = r.pessoa.nome;
+          note.textContent = [
+            t("brIntegration") + ": " + t("br_" + r.integracao.estado),
+            ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
+          ].join(" · ");
+          note.classList.toggle("br-danger", r.bloqueios.length > 0);
+        },
+        {
+          background: true,
+          onError: () => {
+            if (own === epoch) note.textContent = t("brLookupFailed");
+          },
+        },
+      );
+    };
+    const remove = actionButton("removePlate", () => {
+      brHelpers = brHelpers.filter((x) => x !== state);
+      card.remove();
+      updateFormProgress();
+    });
+    remove.textContent = "×";
+    remove.className = "secondary compact-add";
+    card.append(title, labelDoc, labelName, note);
+    if (config.operacaoBR.podeBloquear)
+      card.append(
+        actionButton("brBlock", () =>
+          brControlDialog(
+            { documento: doc.value, nome: name.value },
+            "BLOQUEAR",
+          ),
+        ),
+      );
+    card.append(remove);
+    state.doc = doc;
+    state.name = name;
+    brHelpers.push(state);
+    root.append(card);
+  }
+  function brCollect(d) {
+    if (!brUi()) return d;
+    Object.assign(d, {
+      versaoOperacaoBR: "BR-3",
+      categoriaPessoa: value("categoriaPessoa"),
+      subtipoServico: value("subtipoServico"),
+      descricaoServico: value("descricaoServico"),
+      direcaoPallets: value("direcaoPallets"),
+      ajudantes: brHelpers.map((x) => ({
+        documento: x.doc.value.trim(),
+        nome: x.name.value.trim(),
+      })),
+    });
+    return d;
+  }
+  function brValidateArrival(d) {
+    if (!brUi()) return true;
+    const docs = [d.documento, ...d.ajudantes.map((x) => x.documento)].map(
+      (x) => x.replace(/\D/g, ""),
+    );
+    if (new Set(docs).size !== docs.length) {
+      message("brDuplicatePerson");
+      return false;
+    }
+    for (const a of d.ajudantes) {
+      if (!brCpfValido(a.documento)) {
+        message("DOC_ERROR");
+        return false;
+      }
+    }
+    return true;
+  }
+  function brControlDialog(person, acao, reference = "") {
+    const old = $("brControlDialog");
+    if (old) old.remove();
+    const dialog = document.createElement("dialog");
+    dialog.id = "brControlDialog";
+    const h = document.createElement("h2");
+    h.textContent =
+      t("br_" + acao) +
+      " · " +
+      (person.nome || person.documento || person.placa);
+    const form = document.createElement("form");
+    form.noValidate = true;
+    const motivo = document.createElement("textarea");
+    motivo.required = true;
+    motivo.maxLength = 1000;
+    motivo.setAttribute("aria-label", t("brReason"));
+    const reason = document.createElement("label");
+    reason.textContent = t("brReason") + " *";
+    reason.append(motivo);
+    form.append(reason);
+    let plateInput, plateType;
+    if (acao === "CADASTRAR_PLACA") {
+      plateInput = document.createElement("input");
+      plateInput.required = true;
+      plateInput.maxLength = 12;
+      plateInput.setAttribute("aria-label", t("placa1"));
+      plateType = document.createElement("select");
+      plateType.required = true;
+      plateType.append(
+        opt("", "select"),
+        opt("VEICULO", "brVehicle"),
+        opt("CARRETA", "brTrailer"),
+      );
+      form.append(plateInput, plateType);
+    }
+    let prazo, restritivo;
+    if (acao === "BLOQUEAR") {
+      prazo = document.createElement("select");
+      prazo.required = true;
+      prazo.setAttribute("aria-label", t("brPeriod"));
+      prazo.append(opt("", "select"));
+      for (const k of ["6_MESES", "1_ANO", "PERMANENTE"])
+        prazo.append(opt(k, "br_" + k));
+      form.append(prazo);
+    }
+    if (acao === "ALERTAR" && config.operacaoBR.podeBloquear)
+      restritivo = brCheck(form, "brRestritivo", "brRestrictive", false);
+    const send = document.createElement("button");
+    send.type = "submit";
+    send.textContent = t("brRegister");
+    form.append(
+      send,
+      actionButton("cancel", () => closeDialog("brControlDialog")),
+    );
+    const status = document.createElement("p");
+    status.className = "notice";
+    form.append(status);
+    const key = newKey();
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      send.disabled = true;
+      const d = {
+        unidade: unit,
+        solicitacao: key,
+        acao,
+        documento: person.documento || "",
+        placa: person.placa || "",
+        motivo: motivo.value.trim(),
+        prazo: prazo?.value,
+        restritivo: restritivo?.checked === true,
+        referencia: reference,
+        viagem: movement?.viagem?.id || "",
+        ...(plateInput
+          ? { placa: plateInput.value.trim(), tipo: plateType.value }
+          : {}),
+      };
+      rpc(
+        "registrarControleBrasilBackend",
+        [d],
+        (r) => {
+          if (!r.confirmado) return;
+          closeDialog("brControlDialog");
+          if (movement) brLoadEntryControls();
+          message("done", "", true);
+        },
+        {
+          onError: (code) => {
+            send.disabled = false;
+            status.textContent = t(code);
+          },
+        },
+      );
+    };
+    dialog.append(h, form);
+    document.body.append(dialog);
+    showDialog("brControlDialog");
+  }
+  function brMovement() {
+    brMovementEpoch++;
+    if (!brUi()) return;
+    const root = $("movementFields");
+    if (["APROVAR", "REJEITAR"].includes(movement.acao)) {
+      if (movement.acao === "APROVAR")
+        field(
+          "autorizadorExterno",
+          { required: true, max: 160, wide: true },
+          "movementFields",
+        );
+      if (movement.acao === "APROVAR")
+        field("referenciaEmail", { max: 500, wide: true }, "movementFields");
+      return;
+    }
+    if (["ENTRADA", "RETER"].includes(movement.acao)) {
+      const group = document.createElement("section");
+      group.id = "brEntryControls";
+      group.className = "wide";
+      root.append(group);
+      brLoadEntryControls();
+      if (
+        movement.viagem.finalidade === "TRANSFERENCIA" &&
+        movement.viagem.lacres?.length
+      ) {
+        brCheck(root, "brSealVerified", "brSealVerified");
+        const list = document.createElement("p");
+        list.textContent =
+          t("lacres") + ": " + movement.viagem.lacres.join(" / ");
+        root.append(list);
+        const photo = actionButton("entrySealPhoto", () =>
+          verifyTransfer(movement.viagem.id),
+        );
+        photo.className = "secondary";
+        root.append(photo);
+      }
+      for (const plate of [
+        movement.viagem.placa2,
+        movement.viagem.placa3,
+      ].filter(Boolean))
+        root.append(
+          actionButton("brReportPlate", () =>
+            brControlDialog({ placa: plate }, "ALERTAR"),
+          ),
+        );
+      brApproved();
+    }
+    if (movement.acao === "SAIDA") {
+      const plates = document.createElement("section");
+      plates.id = "brPlateChecks";
+      plates.className = "wide";
+      root.append(plates);
+      brPlateChecks();
+      brCheck(root, "brEmptyVerified", "brEmptyVerified");
+      brLoaded();
+      const photo = $("entryPhotoFields");
+      const sealGroup = document.createElement("div");
+      sealGroup.id = "brSealGroup";
+      sealGroup.className = "wide br-seal-group";
+      root.insertBefore(sealGroup, $("field-exitLacres"));
+      sealGroup.append($("field-exitLacres"), photo);
+      photo.classList.remove("wide");
+      photo.classList.add("br-seal-photo");
+      $("field-exitLacres").classList.add("br-seal-fields");
+      if (brService()) {
+        for (const id of [
+          "trocarCarretas",
+          "saidaCarreta1",
+          "saidaCarreta2",
+          "confirmarCarretas",
+        ])
+          if ($(id)) {
+            $(id).disabled = true;
+            $(id).required = false;
+            $("field-" + id).hidden = true;
+          }
+        movement.patioPronto = true;
+        movement.carretaAusente = false;
+      }
+    }
+  }
+  function brLoadEntryControls() {
+    if (!brUi() || !movement || !["ENTRADA", "RETER"].includes(movement.acao))
+      return;
+    const current = movement,
+      epoch = ++brMovementEpoch,
+      root = $("brEntryControls");
+    if (!root) return;
+    root.replaceChildren();
+    const loading = document.createElement("p");
+    loading.textContent = t("brChecking");
+    root.append(loading);
+    current.brChecked = false;
+    rpc(
+      "conferirEntradaBrasilBackend",
+      [unit, current.viagem.id],
+      (data) => {
+        if (movement !== current || epoch !== brMovementEpoch) return;
+        root.replaceChildren();
+        current.brChecked = true;
+        current.brControls = data;
+        brRestoreControls();
+        for (const p of data.pessoas) {
+          const line = document.createElement("p");
+          line.className = p.bloqueios.length ? "notice br-danger" : "muted";
+          line.textContent =
+            (p.documento === current.viagem.documento
+              ? current.viagem.motorista
+              : current.viagem.operacaoBR?.ajudantes?.find(
+                  (a) => a.documento === p.documento,
+                )?.nome || t("brHelper")) +
+            " · " +
+            p.documento +
+            " · " +
+            t("br_" + p.integracao.estado);
+          if (config.operacaoBR.podeBloquear)
+            root.append(
+              actionButton("brBlock", () =>
+                brControlDialog({ documento: p.documento }, "BLOQUEAR"),
+              ),
+            );
+          for (const b of p.bloqueios) {
+            line.textContent += " · " + t("brBlocked") + ": " + b.motivo;
+            if (config.operacaoBR.podeResolver)
+              root.append(
+                actionButton("brUnlock", () =>
+                  brControlDialog(
+                    { documento: p.documento },
+                    "DESBLOQUEAR",
+                    b.id,
+                  ),
+                ),
+              );
+          }
+          root.append(line);
+        }
+        for (const o of data.ocorrencias) {
+          const box = document.createElement("div");
+          box.className = "notice br-danger";
+          const label = document.createElement("p");
+          label.textContent =
+            o.placa +
+            " · " +
+            o.unidade +
+            " · " +
+            formatTransferTime(o.utc) +
+            " · " +
+            o.nomeAutor +
+            " · " +
+            o.motivo;
+          box.append(label);
+          brCheck(box, "br-occurrence-" + o.id, "brOccurrenceVerified");
+          if (config.operacaoBR.podeResolver)
+            box.append(
+              actionButton("brResolve", () =>
+                brControlDialog({ placa: o.placa }, "RESOLVER", o.id),
+              ),
+            );
+          root.append(box);
+        }
+        if (data.impedido) {
+          const line = document.createElement("p");
+          line.className = "notice br-danger";
+          line.textContent = t("brEntryBlocked");
+          root.append(line);
+        }
+      },
+      {
+        background: true,
+        valid: () => movement === current && epoch === brMovementEpoch,
+        onError: () => {
+          if (movement === current && epoch === brMovementEpoch) {
+            root.replaceChildren();
+            loading.textContent = t("brLookupFailed");
+            root.append(loading);
+          }
+        },
+      },
+    );
+  }
+  function brApproved() {
+    if (!brUi() || !approvedInspection()) return;
+    $("movementChecklist").hidden = true;
+    $("movementSignatures").hidden = true;
+    if ($("field-divergencia")) $("field-divergencia").hidden = true;
+    for (const key of ["tag", "calco"]) if ($(key)) $(key).disabled = true;
+    for (const el of $("movementChecklist").querySelectorAll("input"))
+      el.disabled = true;
+    const root = $("movementFields");
+    let note = $("brApprovedNote");
+    if (!note) {
+      note = document.createElement("p");
+      note.id = "brApprovedNote";
+      note.className = "notice success wide";
+      root.append(note);
+    }
+    note.textContent =
+      t("brApproved") +
+      " · " +
+      movement.viagem.autorizadoPor +
+      " · " +
+      (movement.viagem.autorizacaoJustificativa || "");
+  }
+  function brPlateChecks() {
+    if (!brUi() || !$("brPlateChecks") || movement?.acao !== "SAIDA") return;
+    const plates = [movement.viagem.placa1, ...outgoingTrailers()],
+      signature = plates.join("|"),
+      root = $("brPlateChecks");
+    if (root.dataset.signature === signature) return;
+    root.dataset.signature = signature;
+    root.replaceChildren();
+    plates.forEach((plate, i) => {
+      const row = document.createElement("div");
+      row.className = "plate-verification";
+      const check = brCheck(row, "brPlate-" + i, "brPlateVerified");
+      const label = document.createElement("strong");
+      label.textContent = plate;
+      const change = actionButton("brChangePlate", () => {
+        if (i === 0 || brService()) {
+          message("brTractorPolicy");
+          return;
+        }
+        $("trocarCarretas").value = "SIM";
+        showTrailerFields();
+        $(i === 1 ? "saidaCarreta1" : "saidaCarreta2").focus();
+      });
+      change.className = "secondary compact-add";
+      row.append(label, change);
+      root.append(row);
+    });
+  }
+  function brLoaded() {
+    if (!brUi() || !$("brEmptyVerified")) return;
+    const input = $("brEmptyVerified"),
+      show = value("carregado") === "NAO";
+    if (input.dataset.loaded !== value("carregado")) input.checked = false;
+    input.dataset.loaded = value("carregado");
+    input.required = show;
+    input.disabled = !show;
+    input.parentElement.hidden = !show;
+  }
+  function brValidateMovement(d) {
+    if (!brUi()) return true;
+    d.versaoOperacaoBR = "BR-3";
+    if (d.acao === "APROVAR") {
+      d.autorizadorExterno = value("autorizadorExterno");
+      d.referenciaEmail = value("referenciaEmail");
+    }
+    if (d.acao === "ENTRADA") {
+      if (!movement.brChecked) {
+        message("brChecking");
+        return false;
+      }
+      if (movement.brControls.impedido) {
+        message("brEntryBlocked");
+        return false;
+      }
+      d.ocorrenciasConferidas = (movement.brControls.ocorrencias || [])
+        .filter((x) => $("br-occurrence-" + x.id)?.checked)
+        .map((x) => x.id);
+      if (
+        d.ocorrenciasConferidas.length !==
+        movement.brControls.ocorrencias.length
+      ) {
+        message("brOccurrenceVerified");
+        return false;
+      }
+      d.lacresConferidos = $("brSealVerified")?.checked === true;
+      if (
+        movement.viagem.finalidade === "TRANSFERENCIA" &&
+        movement.viagem.lacres?.length &&
+        !d.lacresConferidos
+      ) {
+        message("brSealVerified");
+        return false;
+      }
+      if (approvedInspection()) d.usarVistoriaAprovada = true;
+    }
+    if (d.acao === "SAIDA") {
+      d.vazioConfirmado = $("brEmptyVerified")?.checked === true;
+      const placas = [movement.viagem.placa1, ...outgoingTrailers()];
+      d.placasConferidas = placas.filter((p, i) => $("brPlate-" + i)?.checked);
+      if (d.placasConferidas.length !== placas.length) {
+        message("brPlateVerified");
+        return false;
+      }
+      if (d.carregado === "NAO" && !d.vazioConfirmado) {
+        message("brEmptyVerified");
+        return false;
+      }
+    }
+    return true;
+  }
+  function brPanel() {
+    if ($("brOccupancy")) $("brOccupancy").hidden = config?.pais !== "BR";
+    if ($("brRegisterPlate"))
+      $("brRegisterPlate").hidden =
+        config?.pais !== "BR" || !painel.podeAutorizar;
+    if (config?.pais !== "BR") return;
+    let box = $("brOccupancy");
+    if (!box) {
+      box = document.createElement("p");
+      box.id = "brOccupancy";
+      box.className = "notice";
+      $("unitTitle").parentElement?.append(box);
+    }
+    if (box) {
+      if (brUi() && painel.podeAutorizar && !$("brRegisterPlate")) {
+        const b = actionButton("brRegisterPlate", () =>
+          brControlDialog({}, "CADASTRAR_PLACA"),
+        );
+        b.id = "brRegisterPlate";
+        b.className = "secondary";
+        $("unitTitle").parentElement?.append(b);
+      }
+      const x = painel.ocupacao || { carretas: painel.patio?.length || 0 },
+        cap = x.capacidade || config.operacaoBR?.capacidade;
+      box.textContent =
+        t("brOccupancy") +
+        ": " +
+        (painel.patio?.length ?? x.carretas) +
+        (cap?.limite ? "/" + cap.limite : "");
+    }
+    for (const [target, key] of [
+      ["queueEntry", "brEntrySearch"],
+      ["queueExit", "brExitSearch"],
+    ]) {
+      if (!$(key)) {
+        const input = document.createElement("input");
+        input.type = "search";
+        input.id = key;
+        input.setAttribute("aria-label", t("brSearch"));
+        input.placeholder = t("brSearch");
+        input.oninput = () => renderPanel();
+        $(target).parentElement?.insertBefore(input, $(target));
+      }
+    }
+  }
+  function brFilter(rows, target) {
+    if (config?.pais !== "BR") return rows;
+    const input = $(target === "queueEntry" ? "brEntrySearch" : "brExitSearch"),
+      term =
+        input?.value
+          .trim()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase() || "";
+    return !term
+      ? rows
+      : rows.filter((v) =>
+          [v.motorista, v.documento, v.empresa, v.placa1, v.placa2, v.placa3]
+            .join(" ")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .includes(term),
+        );
+  }
+
+  function brRestoreControls() {
+    if (!brUi() || !movement || !["ENTRADA", "RETER"].includes(movement.acao))
+      return;
+    for (const b of Array.from($("movementButtons").children))
+      if (b.dataset.action === "ENTRADA")
+        b.disabled =
+          busy ||
+          (!needsEntryReview() &&
+            (!movement.brChecked || movement.brControls?.impedido === true));
+    if (approvedInspection())
+      for (const el of $("movementChecklist").querySelectorAll("input"))
+        el.disabled = true;
+  }
+  function brRestoreArrival(d) {
+    if (!brUi() || d.finalidade !== "SERVICO") return;
+    const root = $("brHelpers");
+    brHelpers = [];
+    for (const a of d.ajudantes || []) {
+      brAddHelper(root);
+      const h = brHelpers.at(-1);
+      h.doc.value = a.documento;
+      h.name.value = a.nome;
+    }
+  }
+
+  async function brPreflightEntry(d) {
+    if (!brUi() || d.acao !== "ENTRADA") return true;
+    const current = movement,
+      code = unit;
+    queuePreparing = true;
+    try {
+      const data = await new Promise((resolve, reject) => {
+        if (
+          !rpc(
+            "conferirEntradaBrasilBackend",
+            [code, current.viagem.id],
+            resolve,
+            { background: true, onError: (key) => reject(Error(key)) },
+          )
+        )
+          reject(Error("BR_VERIFICACAO_FALHOU"));
+      });
+      if (movement !== current || unit !== code) return false;
+      if (data.impedido) {
+        brLoadEntryControls();
+        message("brEntryBlocked");
+        return false;
+      }
+      if (
+        data.ocorrencias.some((x) => !d.ocorrenciasConferidas?.includes(x.id))
+      ) {
+        brLoadEntryControls();
+        message("brOccurrenceVerified");
+        return false;
+      }
+      current.brControls = data;
+      return true;
+    } catch {
+      if (movement === current) message("brLookupFailed");
+      return false;
+    } finally {
+      queuePreparing = false;
+    }
+  }
+</script>

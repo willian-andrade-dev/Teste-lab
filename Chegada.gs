@@ -8,7 +8,7 @@ const FINALIDADES_ = {
     MATERIA_PRIMA:['faturas','lacres','areaDestino','produtos'],
     IMPORTACAO:['faturas','lacres','statusAduaneiro','produtos'], OUTRA:['empresaOutra']
   },
-  BR: {COLETA:[],DEVOLUCAO:['faturas','lacres'],TRANSFERENCIA:['faturas','lacres','origem'],MOV_PALLET:['faturas'],BR14:['faturas']}
+  BR: {COLETA:[],DEVOLUCAO:['faturas','lacres'],TRANSFERENCIA:['faturas','lacres','origem'],MOV_PALLET:['faturas'],BR14:['faturas'],SERVICO:['empresaOutra']}
 };
 const CATALOGOS_ = {
   Produtos_v2:['Codigo','Nome','Status'],
@@ -63,9 +63,10 @@ function obterConfiguracaoChegadaBackend(codigo) {
   conferirCabecalho_(ss.getSheetByName('Chegadas_v2'),CHEGADA_HEADERS_);
   return {regrasChecklist:regrasChecklistEntrada_(r.contexto.pais.Pais),regrasCO:r.contexto.pais.Pais==='CO'?CO_REGRAS_:null,destinos:r.contexto.pais.Pais==='BR'?destinosBR_(r.contexto,r.unidade):[],pais:r.contexto.pais.Pais,finalidades:FINALIDADES_[r.contexto.pais.Pais],
     oficial:r.contexto.usuario.Nome||r.contexto.email,
+    operacaoBR:typeof brConfiguracaoPublica_==='function'?brConfiguracaoPublica_(ss,r.contexto,r.unidade):null,
     tag:r.contexto.pais.Pais==='BR'&&/IMIGRANTES/i.test(r.unidade.Codigo+' '+r.unidade.Nome),
     origens:r.contexto.origens.filter(u=>u.Codigo!==r.unidade.Codigo).map(u=>({codigo:u.Codigo,nome:u.Nome})),
-    produtos:produtosChegada_(ss,r.contexto),transportadoras:catalogo_(ss,'Transportadoras_v2')};
+    produtos:produtosChegada_(ss,r.contexto),transportadoras:typeof brTransportadoras_==='function'?brTransportadoras_(ss,r.contexto):catalogo_(ss,'Transportadoras_v2')};
 }
 function textoChegada_(v,field,max,required) {
   if(v!==undefined&&v!==null&&typeof v!=='string')falhar_('CAMPO_INVALIDO:'+field);
@@ -117,7 +118,7 @@ function validarChegada_(d,c,ss,placasLegadas=false) {
   out.placa1=placaChegada_(d.placa1,pais,true,placasLegadas);out.placa2=placaChegada_(d.placa2,pais,false,placasLegadas);out.placa3=pais==='BR'?placaChegada_(d.placa3,pais,false):'';
   const placas=[out.placa1,out.placa2,out.placa3].filter(Boolean);if(new Set(placas).size!==placas.length)falhar_('PLACAS_DUPLICADAS');
   out.empresa=textoChegada_(d.empresa,'empresa',160,true);
-  if(!req('empresaOutra')&&!catalogo_(ss,'Transportadoras_v2').some(t=>t.nome===out.empresa))falhar_('TRANSPORTADORA_INVALIDA');
+  if(!req('empresaOutra')&&!placasLegadas&&!(typeof brTransportadoras_==='function'?brTransportadoras_(ss,c):catalogo_(ss,'Transportadoras_v2')).some(t=>t.nome===out.empresa))falhar_('TRANSPORTADORA_INVALIDA');
   out.seguridadeSocial=textoChegada_(d.seguridadeSocial,'seguridadeSocial',3,pais==='CO');
   out.infracao=textoChegada_(d.infracao,'infracao',3,pais==='CO');
   for(const k of ['seguridadeSocial','infracao'])if(out[k]&&!['SIM','NAO'].includes(out[k]))falhar_('CAMPO_INVALIDO:'+k);
@@ -134,6 +135,8 @@ function validarChegada_(d,c,ss,placasLegadas=false) {
   out.containerConfirmado=req('container')&&d.containerConfirmado===true;
   if(req('container')&&!out.containerConfirmado)falhar_('CONTAINER_NAO_CONFIRMADO');
   out.observacao=textoChegada_(d.observacao,'observacao',2000,false);
+  if(pais==='BR'&&d.finalidade==='SERVICO'&&d.versaoOperacaoBR!=='BR-3')falhar_('BR_ATUALIZACAO_NECESSARIA');
+  if(typeof brValidarVisita_==='function'){const meta=brValidarVisita_(d,c,placasLegadas);if(meta)out.operacaoBR=meta;}
   out.status=out.infracao==='SIM'||out.seguridadeSocial==='NAO'?'PENDENTE_AVALIACAO':'AGUARDANDO_ENTRADA';
   return out;
 }
@@ -144,7 +147,7 @@ function celulaTexto_(v) {
 }
 function rowsChegadas_(ss) {
   const sh=ss.getSheetByName('Chegadas_v2');conferirCabecalho_(sh,CHEGADA_HEADERS_);
-  const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,CHEGADA_HEADERS_.length).getDisplayValues():[];return {sheet:sh,rows:typeof arqFiltrarAtivos_==='function'?arqFiltrarAtivos_(ss,rows):rows};
+  const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,CHEGADA_HEADERS_.length).getDisplayValues():[];const ativos=typeof arqFiltrarAtivos_==='function'?arqFiltrarAtivos_(ss,rows):rows;return {sheet:sh,rows:typeof brAnexarVisitas_==='function'?brAnexarVisitas_(ss,ativos):ativos};
 }
 function resumoChegada_(row) {
   const timestamp=new Date(row[6]),localBR=['BR','CO'].includes(row[3])&&!isNaN(timestamp.getTime()),fusoResumo=row[3]==='CO'?'America/Bogota':'America/Sao_Paulo';
@@ -163,6 +166,7 @@ function registrarChegadaCore_(dados,med) {
     const table=rowsChegadas_(ss),repetida=table.rows.find(row=>row[1]===key);
     // Reenvio já confirmado usa a regra original; autor, escopo e hash ainda precisam coincidir.
     const novo=validarChegada_(dados,c,ss,!!repetida||!!arquivada);
+    if(novo.operacaoBR&&!brEstruturaPronta_(ss))falhar_('BR_PREPARACAO_NECESSARIA');
     if(dados.fotoLacre)falhar_('FOTO_NAO_APLICAVEL_CHEGADA');
     validarCadastroMotoristas_(ss);
     const hash=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(Object.assign({},novo,{fotoLacre:validarFotoLacre_(dados.fotoLacre)})),Utilities.Charset.UTF_8));
@@ -170,6 +174,7 @@ function registrarChegadaCore_(dados,med) {
     if(repetida){
       if(repetida[3]!==c.pais.Pais||repetida[4]!==r.unidade.Codigo||repetida[10]!==c.email||repetida[2]!==hash)falhar_('SOLICITACAO_CONFLITANTE');
       med.marcar('validacao_leitura');med.gravacaoIniciada=true;
+      if(novo.operacaoBR)brSalvarVisita_(ss,repetida,novo.operacaoBR);
       atualizarMotorista_(ss,repetida);registrarVeiculosChegadaColombia_(ss,repetida);
       med.marcar('gravacao');
       atualizarViagemVisoes_(ss,c,repetida,eventosV3_(ss),!!dados.fotoLacre);med.marcar('relatorios');SpreadsheetApp.flush();med.marcar('confirmacao');
@@ -180,13 +185,15 @@ function registrarChegadaCore_(dados,med) {
     const dentro=carretasPatio_(table.rows,eventos,c.pais.Pais);
     if(placas.some(p=>dentro.some(x=>x.placa===p))||table.rows.some(row=>{const estado=estadoViagem_(row,porViagem[row[0]]||[]).status;return row[3]===c.pais.Pais&&!['CONCLUIDO','RECUSADO'].includes(estado)&&(row[13]===novo.documento||placas.includes(row[17])||(estado!=='DENTRO_UNIDADE'&&row.slice(18,20).some(p=>p&&placas.includes(p))));}))falhar_('CHEGADA_ATIVA_EXISTENTE');
     const agora=new Date(),fuso=fusoOperacional_(c);
-    const row=[Utilities.getUuid(),key,hash,c.pais.Pais,r.unidade.Codigo,novo.status,agora.toISOString(),
+    const row=[novo.operacaoBR?'br-'+hashV3_({key,unidade:r.unidade.Codigo,autor:c.email}).replace(/[^A-Za-z0-9]/g,'').slice(0,40):Utilities.getUuid(),key,hash,c.pais.Pais,r.unidade.Codigo,novo.status,agora.toISOString(),
       Utilities.formatDate(agora,fuso,'yyyy-MM-dd'),Utilities.formatDate(agora,fuso,'HH:mm:ss'),fuso,c.email,c.usuario.Nome||c.email,
       novo.finalidade,novo.documento,novo.motorista,novo.telefone,novo.empresa,novo.placa1,novo.placa2,novo.placa3,novo.seguridadeSocial,novo.infracao,
       novo.ordemCarga,JSON.stringify(novo.faturas),JSON.stringify(novo.lacres),JSON.stringify(novo.remitos),novo.origem,novo.container,
       novo.containerConfirmado?'SIM':'',novo.comodato,JSON.stringify(novo.produtos),novo.destino,novo.areaDestino,novo.statusAduaneiro,novo.observacao];
     med.marcar('validacao_leitura');med.gravacaoIniciada=true;
+    if(novo.operacaoBR){const snapshot=brBuscar_(ss,'Visitas_BR_v1',row[0],1)[0];if(snapshot){row[6]=snapshot[3];row[7]=Utilities.formatDate(new Date(row[6]),fuso,'yyyy-MM-dd');row[8]=Utilities.formatDate(new Date(row[6]),fuso,'HH:mm:ss');}brGuardarVisita_(ss,row,novo.operacaoBR);}
     table.sheet.getRange(table.sheet.getLastRow()+1,1,1,row.length).setNumberFormat('@').setValues([row.map(celulaTexto_)]);
+    if(novo.operacaoBR)brSalvarVisita_(ss,row,novo.operacaoBR);
     atualizarMotorista_(ss,row);registrarVeiculosChegadaColombia_(ss,row);
     med.marcar('gravacao');
     atualizarViagemVisoes_(ss,c,row,eventos,!!dados.fotoLacre);med.marcar('relatorios');SpreadsheetApp.flush();med.marcar('confirmacao');return Object.assign(viagemPublica_(row,eventos),{repetida:false});
@@ -211,5 +218,5 @@ function buscarHistoricoChegadaBackend(codigo,filtro) {
 /** Cadastro compartilhado apenas entre unidades do mesmo país. */
 const MOTORISTA_HEADERS_=['Pais','Documento','Motorista','Empresa','Telefone','AtualizadoUTC','UltimaViagem'];
 function validarCadastroMotoristas_(ss){const sh=ss.getSheetByName('Motoristas_v3');if(sh&&sh.getLastRow())conferirCabecalho_(sh,MOTORISTA_HEADERS_);}
-function atualizarMotorista_(ss,row){validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3')||ss.insertSheet('Motoristas_v3');if(!sh.getLastRow()){sh.getRange(1,1,1,MOTORISTA_HEADERS_.length).setValues([MOTORISTA_HEADERS_]).setFontWeight('bold');sh.setFrozenRows(1);}const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues():[];const index=rows.findIndex(x=>x[0]===row[3]&&x[1]===row[13]);if(index>=0&&rows[index][5]>=row[6])return;const values=[row[3],row[13],row[14],row[16],row[15],row[6],row[0]];sh.getRange(index>=0?index+2:sh.getLastRow()+1,1,1,values.length).setNumberFormat('@').setValues([values.map(celulaTexto_)]);}
+function atualizarMotorista_(ss,row){validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3')||ss.insertSheet('Motoristas_v3');if(!sh.getLastRow()){sh.getRange(1,1,1,MOTORISTA_HEADERS_.length).setValues([MOTORISTA_HEADERS_]).setFontWeight('bold');sh.setFrozenRows(1);}const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues():[];const index=rows.findIndex(x=>x[0]===row[3]&&String(x[1]).replace(/[.\s-]/g,'').toUpperCase()===row[13]);if(index>=0&&rows[index][5]>=row[6])return;const values=[row[3],row[13],row[14],row[16],row[15],row[6],row[0]];sh.getRange(index>=0?index+2:sh.getLastRow()+1,1,1,values.length).setNumberFormat('@').setValues([values.map(celulaTexto_)]);}
 function buscarMotoristaBackend(codigo,documento){const r=contextoUnidade_(codigo),c=r.contexto,ss=planilhaPais_(c);const doc=documentoChegada_(documento,c.pais.Pais);validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3');if(!sh||sh.getLastRow()<2)return null;const row=sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues().find(x=>x[0]===c.pais.Pais&&x[1]===doc);return row?{documento:row[1],motorista:row[2],empresa:row[3],telefone:row[4]}:null;}

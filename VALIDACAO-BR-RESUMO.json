@@ -1,0 +1,64 @@
+{
+  "aplicacao": "0.33",
+  "nodeSimulados": 531,
+  "pythonSQLiteLocais": 5,
+  "total": 536,
+  "suites": [
+    {
+      "suite": "arquivamento.cjs",
+      "aprovados": 113
+    },
+    {
+      "suite": "autorizacao.cjs",
+      "aprovados": 25
+    },
+    {
+      "suite": "br-interface.cjs",
+      "aprovados": 12
+    },
+    {
+      "suite": "br-operacional.cjs",
+      "aprovados": 38
+    },
+    {
+      "suite": "chegada.cjs",
+      "aprovados": 33
+    },
+    {
+      "suite": "colombia.cjs",
+      "aprovados": 48
+    },
+    {
+      "suite": "fila.cjs",
+      "aprovados": 13
+    },
+    {
+      "suite": "gravacao.cjs",
+      "aprovados": 58
+    },
+    {
+      "suite": "historico.cjs",
+      "aprovados": 7
+    },
+    {
+      "suite": "medicoes.cjs",
+      "aprovados": 4
+    },
+    {
+      "suite": "navegacao.cjs",
+      "aprovados": 119
+    },
+    {
+      "suite": "operacao.cjs",
+      "aprovados": 47
+    },
+    {
+      "suite": "sessao.cjs",
+      "aprovados": 14
+    }
+  ],
+  "googleReal": false,
+  "tabletFisico": false,
+  "visualReal": "NAO_EXECUTADO: Chromium ausente/incompleto; download HTTP 403/400",
+  "limites": "Testes funcionais com Sheets/Drive/identidade/relogio/DOM simulados; nao representam carga, latencia Google ou capacidade para 50-100 usuarios."
+}

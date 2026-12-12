@@ -1,0 +1,5 @@
+{
+  "status": "NAO_EXECUTADO",
+  "motivo": "Chromium local e apenas um launcher: /usr/lib/chromium/chromium ausente. Download de Chromium pelo Playwright falhou com HTTP 403/400. Roteiro em testes/visual/br-operacional.cjs.",
+  "limites": "Nenhuma validacao visual renderizada, Apps Script, Drive, Forms ou tablet fisico reais nesta sessao."
+}

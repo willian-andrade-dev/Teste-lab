@@ -1,3 +1,11 @@
+# v0.33 — regras novas restritas ao Brasil
+
+A implementação brasileira e a matriz dos 21 itens estão em [docs/OPERACAO-BR.md](docs/OPERACAO-BR.md). Novos arquivos de acesso/controlador não mudam a sessão de quatro horas nem as regras colombianas. A finalidade SERVICO, ajudantes, bloqueios/ocorrências, qualidade e contador novos são BR. Foto conjunta, catálogo colombiano e checklists CO permanecem próprios.
+
+Integrações externas e migrações corporativas não foram executadas. Capacidades: Imigrantes confirmada como 207 carretas, não 207 conjuntos. Pendências: fontes/gabarito/lista de serviços, capacidades restantes, regras de excesso, troca do cavalo, eventual delegação de autorização externa e homologação real. Requisitos colombianos anteriores não são declarados resolvidos por esta entrega.
+
+---
+
 # v0.32 — complementos desta entrega
 
 | Pedido | Situação | Evidência / limite |

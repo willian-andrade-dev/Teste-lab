@@ -1,0 +1,13 @@
+PASS Prestação de serviço mostra categoria e vários ajudantes sem dados de veículo próprios
+PASS Trocar serviço por coleta limpa ajudantes e campos não aplicáveis
+PASS Consulta atrasada de documento não altera outro cadastro nem nome digitado
+PASS Ocorrência e bloqueio aparecem antes do envio, com consulta de outro registro ignorada
+PASS Saída nova exige conferir cada placa e vazio sem pré-seleção
+PASS Alterar placa invalida a conferência individual e preserva o grupo de foto próximo do lacre
+PASS Vistoria aprovada oculta checklist e assinaturas e preserva justificativa
+PASS Pesquisa de entrada e saída é local e considera empresa/documento/placas
+PASS Tema e rótulos distinguem transporte e serviço; Colômbia mantém comportamento próprio
+PASS Novas mensagens estão disponíveis nos três idiomas
+PASS Conferência final de entrada detecta bloqueio novo antes de enviar para a fila
+PASS Conferência final exige confirmação de ocorrência criada depois de abrir vistoria
+VM/DOM simulados. Sem renderização real ou tablet físico.

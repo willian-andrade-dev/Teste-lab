@@ -1,0 +1,20 @@
+{
+  "ativo": true,
+  "exigir": true,
+  "homologada": true,
+  "planilhaId": "ID_DA_PLANILHA",
+  "aba": "Form Responses 1",
+  "linhaCabecalho": 1,
+  "colunas": {
+    "documento": "Informe seu CPF:",
+    "nome": "Informe seu nome completo:",
+    "data": "Timestamp",
+    "pontuacao": "Score"
+  },
+  "avaliacao": {
+    "modo": "PONTUACAO",
+    "minimoPercentual": 100
+  },
+  "maxIdadeHoras": 24,
+  "limitePorExecucao": 100
+}

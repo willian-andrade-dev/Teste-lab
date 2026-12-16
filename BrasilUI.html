@@ -199,17 +199,27 @@
     labelName.append(nameText, " *", name);
     const note = document.createElement("p");
     note.className = "notice";
+    note.id = "brHelperNotice-" + state.id;
+    note.setAttribute("role", "status");
+    doc.setAttribute("aria-describedby", note.id);
     note.hidden = true;
     let epoch = 0;
     doc.oninput = () => {
       doc.setCustomValidity(
-        doc.value && !brCpfValido(doc.value) ? t("DOC_ERROR") : "",
+        doc.value && !brCpfValido(doc.value) ? t("brHelperCpfInvalid") : "",
       );
       const own = ++epoch,
         raw = doc.value;
       note.textContent = "";
       note.hidden = true;
-      if (raw.replace(/\D/g, "").length !== 11) return;
+      if (!brCpfValido(raw)) {
+        note.textContent = raw ? t("brHelperCpfInvalid") : "";
+        note.hidden = !raw;
+        note.classList.toggle("br-danger", !!raw);
+        doc.setAttribute("aria-invalid", String(!!raw));
+        return;
+      }
+      doc.setAttribute("aria-invalid", "false");
       const previous = name.value;
       rpc(
         "consultarControlesBrasilBackend",
@@ -401,6 +411,7 @@
     showDialog("brControlDialog");
   }
   function brMovement() {
+    $("movementFields").classList.toggle("br-exit-fields", brUi() && movement?.acao === "SAIDA");
     brMovementEpoch++;
     if (!brUi()) return;
     const root = $("movementFields");
@@ -451,7 +462,7 @@
       const plates = document.createElement("section");
       plates.id = "brPlateChecks";
       plates.className = "wide";
-      root.append(plates);
+      root.insertBefore(plates, root.children[0]);
       brPlateChecks();
       brCheck(root, "brEmptyVerified", "brEmptyVerified");
       brLoaded();
@@ -603,33 +614,122 @@
       " · " +
       (movement.viagem.autorizacaoJustificativa || "");
   }
+  function brInlineExit() {
+    return brUi() && movement?.acao === "SAIDA" && !!$("brPlateChecks");
+  }
+  function brBeginPlateEdit(index) {
+    if (!movement.patioPronto) { message("patioWait"); return; }
+    if (brService()) return;
+    if (movement.brEditing?.[index]) {
+      const plate = value("saidaCarreta" + index), other = value("saidaCarreta" + (index === 1 ? 2 : 1));
+      if ((plate && plate === other) || (index === 1 && !plate && other)) {
+        message(plate ? "trailerDuplicate" : "trailerMissing");
+        $("saidaCarreta" + index).focus();
+        return;
+      }
+    }
+    $("trocarCarretas").value = "SIM";
+    movement.brEditing = movement.brEditing || {};
+    movement.brEditing[index] = !movement.brEditing[index];
+    movement.brPlateResolved = movement.brPlateResolved || {};
+    movement.brPlateResolved[index] = !movement.brEditing[index];
+    if (index === 2) movement.segundaCarreta = true;
+    showTrailerFields();
+    if (movement.brEditing[index]) $("saidaCarreta" + index).focus();
+  }
   function brPlateChecks() {
-    if (!brUi() || !$("brPlateChecks") || movement?.acao !== "SAIDA") return;
-    const plates = [movement.viagem.placa1, ...outgoingTrailers()],
-      signature = plates.join("|"),
-      root = $("brPlateChecks");
-    if (root.dataset.signature === signature) return;
-    root.dataset.signature = signature;
-    root.replaceChildren();
-    plates.forEach((plate, i) => {
-      const row = document.createElement("div");
-      row.className = "plate-verification";
-      const check = brCheck(row, "brPlate-" + i, "brPlateVerified");
-      const label = document.createElement("strong");
-      label.textContent = plate;
-      const change = actionButton("brChangePlate", () => {
-        if (i === 0 || brService()) {
-          message("brTractorPolicy");
-          return;
-        }
-        $("trocarCarretas").value = "SIM";
-        showTrailerFields();
-        $(i === 1 ? "saidaCarreta1" : "saidaCarreta2").focus();
+    if (!brInlineExit()) return;
+    const root = $("brPlateChecks"), current = movement;
+    root.className = "wide br-inline-plates";
+    $("field-trocarCarretas").hidden = true;
+    // The hidden selector remains only as a compatibility adapter for queued commands.
+    const change = value("trocarCarretas") === "SIM";
+    if (change && !current.brSwapSeeded && current.patioPronto) {
+      for (const i of [1, 2]) {
+        const original = current.viagem[i === 1 ? "placa2" : "placa3"];
+        if (!value("saidaCarreta" + i) && current.placasPatio?.includes(original))
+          $("saidaCarreta" + i).value = original;
+      }
+      current.segundaCarreta = !!value("saidaCarreta2");
+      current.brSwapSeeded = true;
+    }
+    current.brEditing = current.brEditing || {};
+    if (!current.brPlateRows) {
+      current.brPlateRows = [];
+      const heading = document.createElement("div");
+      heading.className = "br-helper-heading";
+      const title = document.createElement("h3");
+      title.dataset.t = "brExitPlates"; title.textContent = t("brExitPlates");
+      const add = actionButton("addPlate", () => {
+        const index = value("saidaCarreta1") || (value("trocarCarretas") !== "SIM" && current.viagem.placa2) ? 2 : 1;
+        current.brEditing[index] = false;
+        brBeginPlateEdit(index);
       });
-      change.className = "secondary compact-add";
-      row.append(label, change);
-      root.append(row);
-    });
+      add.id = "brAddExitTrailer"; add.className = "secondary compact-add";
+      add.textContent = "+"; add.dataset.iconLabel = "addPlate";
+      add.setAttribute("aria-label", t("addPlate"));
+      heading.append(title, add); root.append(heading);
+      for (const i of [0, 1, 2]) {
+        const row = document.createElement("div"); row.className = "br-plate-row";
+        const kind = document.createElement("span"); kind.className = "muted br-plate-kind";
+        kind.dataset.t = i === 0 ? "brVehicle" : i === 1 ? "placa2" : "placa3";
+        kind.textContent = t(kind.dataset.t);
+        const label = document.createElement("strong");
+        const check = brCheck(row, "brPlate-" + i, "brPlateVerified");
+        const toggle = actionButton("brChangePlate", () => brBeginPlateEdit(i));
+        toggle.id = "brChangePlate-" + i; toggle.className = "secondary br-plate-change";
+        if (i > 0) toggle.setAttribute("aria-controls", "field-saidaCarreta" + i);
+        row.insertBefore(kind, row.children[0]); row.insertBefore(label, check.parentElement);
+        row.append(toggle);
+        let field;
+        if (i > 0) {
+          field = $("field-saidaCarreta" + i);
+          field.classList.add("br-inline-choice"); row.append(field);
+        }
+        root.append(row);
+        current.brPlateRows.push({row, label, check, toggle, field});
+      }
+    }
+    const selected = change ? [value("saidaCarreta1"), value("saidaCarreta2")] : [current.viagem.placa2 || "", current.viagem.placa3 || ""];
+    const plates = [current.viagem.placa1, ...selected];
+    const duplicate = selected[0] && selected[0] === selected[1];
+    for (const [i, slot] of current.brPlateRows.entries()) {
+      const plate = plates[i] || "";
+      const original = i === 0 ? plate : current.viagem[i === 1 ? "placa2" : "placa3"];
+      const unavailable = i > 0 && original && current.patioPronto && !current.placasPatio?.includes(original) && !plate;
+      if (unavailable) {
+        if (slot.check.dataset.plate) {
+          current.brPlateResolved = current.brPlateResolved || {};
+          current.brPlateResolved[i] = false;
+        }
+        if (!current.brPlateResolved?.[i]) current.brEditing[i] = true;
+      }
+      const editing = i > 0 && !brService() && current.brEditing[i] === true;
+      slot.row.hidden = i > 0 && !plate && !original && !editing;
+      slot.label.textContent = plate || t("noTrailer");
+      slot.label.hidden = editing;
+      slot.toggle.hidden = i === 0 || brService();
+      slot.toggle.disabled = !current.patioPronto;
+      slot.toggle.textContent = t(editing ? "brFinishPlateEdit" : "brChangePlate");
+      slot.toggle.setAttribute("aria-expanded", String(editing));
+      if (i > 0) $("saidaCarreta" + i).setAttribute("aria-label", t(i === 1 ? "placa2" : "placa3"));
+      if (slot.field) { slot.field.hidden = !editing; $("saidaCarreta" + i).disabled = !change; }
+      if (slot.check.dataset.plate !== plate) slot.check.checked = false;
+      slot.check.dataset.plate = plate;
+      slot.check.disabled = !plate || editing || !!duplicate || (i > 0 && !brService() && !current.placasPatio?.includes(plate));
+      slot.check.required = !!plate;
+      slot.check.parentElement.hidden = !plate || editing;
+    }
+    $("addExitTrailer").hidden = true;
+    $("removeExitTrailer").hidden = true;
+    $("brAddExitTrailer").hidden = brService() || !!selected[1];
+    $("brAddExitTrailer").disabled = !current.patioPronto;
+    if (change && selected[1] && !selected[0]) {
+      current.brEditing[1] = true;
+      current.brPlateRows[1].row.hidden = false;
+      current.brPlateRows[1].field.hidden = false;
+      $("saidaCarreta1").required = true;
+    } else $("saidaCarreta1").required = false;
   }
   function brLoaded() {
     if (!brUi() || !$("brEmptyVerified")) return;
@@ -810,4 +910,5 @@
     }
   }
 </script>
+
 

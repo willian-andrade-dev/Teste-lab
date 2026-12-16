@@ -1,8 +1,8 @@
 {
-  "aplicacao": "0.34",
-  "nodeSimulados": 536,
+  "aplicacao": "0.35",
+  "nodeSimulados": 540,
   "pythonSQLiteLocais": 5,
-  "total": 541,
+  "total": 545,
   "suites": [
     {
       "suite": "arquivamento.cjs",
@@ -14,7 +14,7 @@
     },
     {
       "suite": "br-interface.cjs",
-      "aprovados": 15
+      "aprovados": 19
     },
     {
       "suite": "br-operacional.cjs",

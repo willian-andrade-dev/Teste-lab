@@ -1,3 +1,21 @@
+## Revisão de saída v0.35
+
+Instalar BrasilUI.html, Index.html e Estilos.html juntos e publicar New version. Não altera esquemas, propriedades, permissões, eventos ou conteúdo de comandos pendentes. Não limpar armazenamento do navegador.
+
+CPF inválido de ajudante é validado localmente pelo dígito verificador e recebe aviso específico associado ao campo. Não se confunde com origem indisponível; resposta atrasada anterior é ignorada após nova digitação.
+
+Conferência das placas aparece primeiro na saída BR. Cada carreta tem Trocar/Concluir na mesma linha; o seletor técnico antigo de troca permanece oculto como adaptador do contrato de gravação/reenvio. O seletor local oferece somente placas do pátio e Sem carreta (para deixar a carreta na unidade). A inclusão de segunda carreta usa + no mesmo grupo. Confirmar a placa alterada é obrigatório; placas não alteradas mantêm suas confirmações. Carreta ausente mantém o reconhecimento obrigatório da divergência. O servidor e a consulta final do pátio continuam validando disponibilidade e duplicidade.
+
+A política atual não permite trocar o cavalo livremente: não há botão que sugira essa permissão. Prestadores continuam sem troca pelo estoque. O fluxo colombiano usa os controles anteriores.
+
+Layout BR com duas colunas a partir de 560 px, uma coluna abaixo disso. Notas e lacres compartilham a linha; foto permanece junto aos lacres, antes do checklist. Observação tem altura inicial menor e continua permitindo texto completo.
+
+Homologação: CPF errado de ajudante não deve consultar servidor; corrigir deve permitir consulta. Abrir saída com duas carretas, conferir ambas e trocar uma; só a confirmação alterada deve ser pedida novamente. Verificar placa ausente, seleção duplicada, saída sem carreta, + segunda carreta, serviço, vazio, foto obrigatória e alternância para CO. Conferir retrato/paisagem e temas no tablet.
+
+Reversão: restaurar os três arquivos da versão anterior juntos e publicar New version. Nenhuma linha de planilha foi modificada nesta revisão. Roteiro visual atualizado, mas não executado por ausência de Chromium funcional.
+
+---
+
 ## Revisão de interface v0.34
 
 Substituir BrasilUI.html, Estilos.html, Index.html, OperacaoBR.gs e Chegada.gs juntos; publicar New version. Sem alteração de esquema, nova preparação ou propriedades. Não limpar fila pendente.
@@ -155,4 +173,5 @@ Resultado reproduzível em [VALIDACAO-BR-RESUMO.json](../VALIDACAO-BR-RESUMO.jso
 Foi tentado Chromium/Playwright para retrato, paisagem, temas, ajudantes, foto ao lado do lacre e confirmações. O launcher local não possui o executável; download falhou com HTTP 403/400. Portanto não há validação visual real nesta sessão, apenas testes de lógica em DOM simulado. O roteiro está em testes/visual/br-operacional.cjs; para executar em ambiente preparado: `node testes/visual/br-operacional.cjs`, com Playwright e Chromium instalados, ou CHROMIUM_PATH apontando para navegador compatível. Não são medições de latência Google nem teste de carga para 50–100 usuários.
 
 Em análises de carga/descarga, filtrar SERVICO: sua duração representa permanência para serviço, não operação de carga. Os instantes originais continuam sendo a evidência para qualquer recálculo.
+
 

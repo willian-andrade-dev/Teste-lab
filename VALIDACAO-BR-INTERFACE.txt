@@ -2,6 +2,10 @@ PASS Prestação de serviço permite vários ajudantes sem seletor manual de cat
 PASS Documentos têm bloqueio compacto, ajudante identificado e avisos inicialmente ocultos
 PASS Contador fica no HUD de carretas sem cadastro duplicado e respeita país
 PASS Janela de bloqueio separa ações e não mostra aviso vazio
+PASS CPF inválido de ajudante mostra erro específico e não consulta o servidor
+PASS Troca de carreta abre na própria linha e mantém a outra placa conferida
+PASS Carreta ausente abre seletor local e mantém conferência obrigatória de indisponibilidade
+PASS Adicionar segunda carreta usa linha própria e duplicidade não fecha o editor
 PASS Trocar serviço por coleta limpa ajudantes e campos não aplicáveis
 PASS Consulta atrasada de documento não altera outro cadastro nem nome digitado
 PASS Ocorrência e bloqueio aparecem antes do envio, com consulta de outro registro ignorada

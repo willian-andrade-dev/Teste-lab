@@ -1,0 +1,30 @@
+ATUALIZACAO 0.35 - SAIDA COMPACTA E CPF DO AJUDANTE
+
+Para quem ja instalou 0.34:
+1. Substituir o conteudo dos HTMLs BrasilUI, Index e Estilos.
+2. Salvar o projeto Apps Script.
+3. Deploy > Manage deployments > Edit > New version > Deploy.
+4. Reabrir o aplicativo e conferir "teste 0.35".
+
+Nao executar migracao/preparacao nem criar Script Properties.
+Nao limpar fila pendente nem apagar dados das planilhas.
+
+TESTES EM TABLET
+- CPF errado do ajudante: aviso junto ao campo, sem consulta ao servidor.
+- Corrigir CPF: consultar normalmente.
+- Saida: placas primeiro. Trocar abre a selecao na mesma linha; Concluir recolhe.
+- Nao existe mais seletor visual separado de trocar carretas.
+- Trocar uma placa exige conferir novamente somente a placa alterada.
+- Placa ausente continua exigindo reconhecer a divergencia.
+- Duplicidade nao fecha o editor. Apenas carretas do patio sao oferecidas.
+- Sem carreta permite deixar a carreta na unidade; conferir resultado no estoque.
+- Notas/lacres lado a lado, foto junto ao lacre, observacao menor.
+- Conferir vazio, foto obrigatoria, servicos, retrato/paisagem e temas.
+- Colombia mantem fluxo anterior.
+
+Sem mudanca na politica de troca do cavalo.
+545 verificacoes automatizadas aprovadas; sem teste real no Google ou tablet.
+
+RECUPERACAO
+Restaurar os tres arquivos anteriores juntos e publicar outra versao.
+Nenhuma migracao ou remocao de dados foi feita.

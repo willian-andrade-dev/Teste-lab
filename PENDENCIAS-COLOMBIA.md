@@ -1,3 +1,7 @@
+## Revisão v0.35
+
+Saída compacta e validação local de CPF de ajudante restritas ao Brasil. Fluxo colombiano preservado e suíte de regressão simulada aprovada. Não houve conexão ou alteração de planilhas reais nesta revisão.
+
 ## Interface brasileira v0.34
 
 Correções compactas restritas aos componentes BR; título do HUD compartilhado recebeu um contêiner sem alterar estoque ou regras colombianas. Regressões colombianas e isolamento passaram em simulação. Sem consulta ou migração de planilhas reais nesta revisão.
@@ -197,4 +201,5 @@ O diagnóstico é somente leitura. Não cria unidades nem altera permissões de 
 Não altera colunas das fontes antigas. Novas abas: Cadastros_CO_v1 (histórico dos comandos de cadastro), Veiculos_CO_v1 e Fotos_Conjunto_CO_v1. Motoristas_v3 continua sendo o cadastro atual dos motoristas. A migração não inventa tipos de veículo: antigos entram como NA até conferência.
 
 Checklists novos usam CO-2. Reenvios de eventos já gravados conservam o contrato antigo, assim como entradas com uma vistoria antiga já aprovada. Solicitações antigas de uma vistoria ainda não gravada devem ser revistas: se necessário, cancelar a solicitação pelo painel, aguardar a confirmação do cancelamento e preencher o checklist novo. Não limpar o navegador nem apagar a fila.
+
 

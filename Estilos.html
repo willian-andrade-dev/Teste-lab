@@ -280,4 +280,26 @@ body:has(dialog[open]) { overflow: hidden; }
 .br-dialog-actions button{width:auto;min-height:44px;padding:10px 16px}
 .br-block-submit{background:#b91c1c;color:#fff;border-color:#b91c1c}
 @media(max-width:700px){.helper-card{grid-template-columns:minmax(0,1fr)}}
+/* Saída BR: conferência e troca no mesmo lugar, sem painel de troca separado. */
+.br-inline-plates{display:grid;gap:8px;margin:0 0 6px}
+.br-plate-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.2fr) auto;align-items:center;gap:6px 12px;border-bottom:1px solid var(--line);padding:10px 0}
+.br-plate-kind{grid-column:1/-1;font-size:11px}
+.br-plate-row>strong{grid-column:1;grid-row:2;font:650 16px ui-monospace,monospace;letter-spacing:.03em}
+.br-plate-row>.br-check{grid-column:2;grid-row:2;padding:6px 8px;min-height:44px;border:none;background:transparent;font-size:12px;justify-content:flex-start}
+.br-plate-change{grid-column:3;grid-row:2;min-height:44px;width:auto;padding:8px 12px;font-size:13px}
+.br-inline-choice{grid-column:1/3;grid-row:2;min-width:0}
+.br-inline-choice>label,.br-inline-plates #addExitTrailer,.br-inline-plates #removeExitTrailer{display:none}
+.br-inline-choice select{width:100%;min-width:0;min-height:44px;margin:0;padding:8px 12px}
+#movementFields.br-exit-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.br-exit-fields #field-carregado,.br-exit-fields #brSealGroup{grid-column:auto}
+.br-exit-fields #brSealGroup{grid-template-columns:minmax(0,1fr);gap:12px}
+.br-exit-fields #brSealGroup .br-seal-fields{grid-column:auto}
+.br-exit-fields input,.br-exit-fields select{min-width:0;min-height:44px;padding:9px 12px;width:100%}
+.br-exit-fields input[type="checkbox"]{width:22px;min-height:22px;flex:none}
+.br-exit-fields .repeat-row{gap:8px}
+.br-exit-fields #exitObservacao{min-height:72px;height:72px}
+.br-exit-fields #entryPhotoFields{min-width:0}
+.br-exit-fields #fotoLacre{font-size:12px;max-width:100%;padding:8px}
+@media(max-width:559px){#movementFields.br-exit-fields{grid-template-columns:minmax(0,1fr)}.br-plate-row{grid-template-columns:minmax(0,1fr) auto}.br-plate-row>.br-check{grid-column:1/-1;grid-row:3}.br-plate-change{grid-column:2}.br-inline-choice{grid-column:1;grid-row:2}}
 </style>
+

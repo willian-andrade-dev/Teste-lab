@@ -1,3 +1,16 @@
+# v0.35 — troca de placas na própria linha e saída compacta
+
+- CPF inválido de ajudante mostra **CPF do ajudante inválido. Confira os 11 dígitos.** junto ao campo; não dispara consulta ao servidor com CPF inválido. Falha de consulta permanece uma mensagem distinta.
+- Conferência das placas no início do formulário de saída BR. **Trocar** abre o seletor dentro da mesma linha; **Concluir** recolhe o editor. Removido o seletor visual separado de troca de carretas. O campo técnico permanece oculto para compatibilidade com a fila existente.
+- Seleção limitada às carretas do pátio. Placa alterada perde sua confirmação, preservando as confirmações das outras. Carreta ausente abre a seleção local; duplicidade não fecha o editor. Cavalo permanece sem troca livre, conforme política existente.
+- Campos curtos em duas colunas a partir de 560 px; notas e lacres lado a lado, foto junto ao lacre e observação compacta. Telas menores usam uma coluna. Colômbia mantém seu fluxo.
+
+**Atualizar a partir de v0.34:** substituir **BrasilUI.html, Index.html e Estilos.html**, salvar e publicar **New version**. Conferir **teste 0.35**. Sem migração, preparação ou novas propriedades. [Passos em TXT](ATUALIZAR-SAIDA-COMPACTA.txt).
+
+**545 verificações aprovadas:** 540 Node simuladas e 5 Python/SQLite locais, incluindo 19 de interface BR, 40 de regras BR e regressões BR/CO/arquivamento. Sem validação visual real, Apps Script ou tablet físico: navegador Chromium local está incompleto. [Resultados](VALIDACAO-BR-RESUMO.json).
+
+---
+
 # v0.34 — controles de pessoas e HUD compactos
 
 Contador `3/207` junto ao título **Carretas na planta**, sem o cadastro duplicado no cabeçalho. Bloqueio em ícone vermelho junto a cada documento; ajudantes com rótulos corretos, campos alinhados e botão compacto na seção Ajudantes. Janela de bloqueio com ações espaçadas. Avisos vazios permanecem ocultos; bloqueios e falhas continuam visíveis.
@@ -1015,4 +1028,5 @@ Relatórios de acesso, chegada e operação estão no pacote, com testes execut�
 Testes adicionais de sessão: testes/sessao.cjs e VALIDACAO-SESSAO.txt. Documentação do armazenamento por conta: https://developers.google.com/apps-script/guides/properties.
 
 Testes adicionais de gravação incremental: testes/gravacao.cjs e VALIDACAO-GRAVACAO.txt.
+
 

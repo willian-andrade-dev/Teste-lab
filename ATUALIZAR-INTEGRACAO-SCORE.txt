@@ -1,0 +1,53 @@
+ATUALIZACAO 0.37 - INTEGRACAO PELO SCORE, MINIMO 100%
+
+Partindo de 0.36, substituir juntos:
+- Script IntegracoesBR
+- HTML BrasilUI
+- HTML Index
+Salvar e publicar New version. Conferir teste 0.37.
+Nao executar preparacao/migracao nem apagar cadastros ou fila.
+
+Na propriedade INTEGRACAO_BR, usar o JSON abaixo, ajustando ID e os titulos
+exatos da aba/colunas. Ele substitui questoes pelo Score da propria planilha.
+{
+  "ativo": true,
+  "exigir": false,
+  "homologada": false,
+  "planilhaId": "ID_DA_PLANILHA_DE_RESPOSTAS",
+  "aba": "Form Responses 1",
+  "linhaCabecalho": 1,
+  "colunas": {
+    "documento": "Informe seu CPF:",
+    "nome": "Informe seu nome completo:",
+    "data": "Timestamp",
+    "pontuacao": "Score"
+  },
+  "avaliacao": {
+    "modo": "PONTUACAO",
+    "minimoPercentual": 100
+  },
+  "maxIdadeHoras": 24,
+  "limitePorExecucao": 100
+}
+
+1. Executar sincronizarIntegracaoBrasil como ADMINISTRADOR no Brasil.
+2. Executar consultarIntegracoesBrasil e conferir SUCESSO/concluida:true.
+3. Verificar CPF com 3/3, 2/3 e nota vazia na interface.
+4. Para testar impedimento efetivo, alterar exigir:true e homologada:true.
+   Sem essa alteracao, modo de teste NAO impede a entrada pela nota.
+5. Reprovado permanece cadastrado, mas nao entra quando a exigencia esta ativa.
+   A mensagem pede para refazer. Ajudante segue a mesma regra.
+6. Refazer Forms com 100%, sincronizar novamente e reabrir a vistoria para
+   atualizar o aviso. A resposta mais recente determina a situacao.
+
+Se Score trouxer so numero, acrescentar avaliacao.total com o total real.
+Nao preencher total se a nota ja vier como obtidos/total e o total variar.
+Formatos invalidos nao aprovam; corrigir a fonte/configuracao e sincronizar.
+maxIdadeHoras=24 e prazo da sincronizacao, nao validade do treinamento.
+Gabaritos anteriores continuam funcionando sem mudanca de propriedade.
+
+VALIDACAO
+562 verificacoes Node simuladas + 5 Python/SQLite passaram.
+Sem Google/Forms/planilha corporativa ou tablet real nesta entrega.
+RECUPERACAO: restaurar os tres arquivos e a propriedade anterior juntos e
+publicar outra versao. Preservar dados e solicitacoes pendentes.

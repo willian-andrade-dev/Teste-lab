@@ -66,6 +66,52 @@ function brDataFonte_(value) {
     falhar_("BR_FONTE_DATA_INVALIDA");
   return date.toISOString();
 }
+/** O modo antigo continua aceitando gabarito; pontuação dispensa perguntas. */
+function brAvaliacaoIntegracao_(cfg) {
+  const modo = cfg.avaliacao?.modo || (cfg.colunas?.pontuacao ? "PONTUACAO" : "QUESTOES");
+  if (modo === "QUESTOES") {
+    if (!Array.isArray(cfg.questoes) || !cfg.questoes.length)
+      falhar_("BR_CONFIGURACAO");
+    return { modo, criterio: cfg.questoes };
+  }
+  if (modo !== "PONTUACAO" || typeof cfg.colunas?.pontuacao !== "string" || !cfg.colunas.pontuacao)
+    falhar_("BR_CONFIGURACAO");
+  const minimo = cfg.avaliacao?.minimoPercentual ?? 100,
+    total = cfg.avaliacao?.total ?? null;
+  if (!Number.isFinite(minimo) || minimo <= 0 || minimo > 100 ||
+      (total !== null && (!Number.isFinite(total) || total <= 0)))
+    falhar_("BR_CONFIGURACAO");
+  return { modo, minimo, total, criterio: { modo, coluna: cfg.colunas.pontuacao, minimo, total } };
+}
+function brAvaliarPontuacao_(texto, raw, criterio) {
+  const valor = String(texto ?? "").trim();
+  if (!valor && (raw === "" || raw === null || raw === undefined))
+    return { estado: "PENDENTE", pontuacao: null };
+  const numero = "(\\d+(?:[.,]\\d+)?)",
+    fracao = valor.match(new RegExp("^" + numero + "\\s*/\\s*" + numero + "$"));
+  let obtidos, total;
+  if (fracao) {
+    obtidos = Number(fracao[1].replace(",", "."));
+    total = Number(fracao[2].replace(",", "."));
+    if (criterio.total !== null && total !== criterio.total)
+      falhar_("BR_PONTUACAO_TOTAL_DIVERGENTE");
+  } else {
+    if (criterio.total === null) falhar_("BR_PONTUACAO_TOTAL_OBRIGATORIO");
+    total = criterio.total;
+    if (typeof raw === "number") obtidos = raw;
+    else if (new RegExp("^" + numero + "$", "u").test(valor))
+      obtidos = Number(valor.replace(",", "."));
+    else falhar_("BR_PONTUACAO_INVALIDA");
+  }
+  if (!Number.isFinite(obtidos) || !Number.isFinite(total) || total <= 0 || obtidos < 0 || obtidos > total)
+    falhar_("BR_PONTUACAO_INVALIDA");
+  const percentual = obtidos / total * 100;
+  return {
+    estado: (criterio.minimo === 100 ? obtidos === total : percentual >= criterio.minimo)
+      ? "APROVADO" : "REPROVADO",
+    pontuacao: { obtidos, total, percentual },
+  };
+}
 function brSituacaoIntegracao_(ss, doc) {
   const cfg = brConfigFonte_("INTEGRACAO_BR");
   if (cfg.estado === "DESATIVADA")
@@ -74,10 +120,12 @@ function brSituacaoIntegracao_(ss, doc) {
     rows = brBuscar_(ss, "Integracoes_BR_v1", doc);
   const latest = rows.sort((a, b) => a[3].localeCompare(b[3])).at(-1);
   const data = latest ? JSON.parse(latest[7]) : null;
+  const criterioHash = hashV3_(brAvaliacaoIntegracao_(cfg).criterio);
   const indisponivel =
     !sync ||
     sync[6] !== "SUCESSO" ||
-    Date.now() - Date.parse(sync[3]) > cfg.maxIdadeHoras * 3600000;
+    Date.now() - Date.parse(sync[3]) > cfg.maxIdadeHoras * 3600000 ||
+    (!!data && data.criterioHash !== criterioHash);
   return {
     estado: indisponivel
       ? "ORIGEM_INDISPONIVEL"
@@ -86,6 +134,7 @@ function brSituacaoIntegracao_(ss, doc) {
     origemUTC: data?.origemUTC || "",
     sincronizadoUTC: sync?.[3] || "",
     ultimaSituacao: data?.estado || "",
+    pontuacao: data?.pontuacao || null,
   };
 }
 function brPublicarSync_(ss, c, nome, acao, dados, key) {
@@ -114,12 +163,12 @@ function sincronizarIntegracaoBrasil() {
     source = brLerFonte_(cfg);
     if (
       !source.idx.hasOwnProperty("documento") ||
-      !source.idx.hasOwnProperty("data") ||
-      !Array.isArray(cfg.questoes) ||
-      !cfg.questoes.length
+      !source.idx.hasOwnProperty("data")
     )
       falhar_("BR_CONFIGURACAO");
-    const qs = cfg.questoes.map((q) => {
+    const avaliacao = brAvaliacaoIntegracao_(cfg),
+      criterioHash = hashV3_(avaliacao.criterio);
+    const qs = avaliacao.modo === "PONTUACAO" ? [] : cfg.questoes.map((q) => {
       const i = source.header.indexOf(q.coluna);
       if (
         i < 0 ||
@@ -141,20 +190,22 @@ function sincronizarIntegracaoBrasil() {
           doc = documentoChegada_(get("documento"), "BR"),
           utc = brDataFonte_(source.raw[i][source.idx.data]);
         const respostas = qs.map((q) => String(row[q.i] || "").trim());
-        const estado = respostas.some((x) => !x)
+        const resultado = avaliacao.modo === "PONTUACAO"
+          ? brAvaliarPontuacao_(get("pontuacao"), source.raw[i][source.idx.pontuacao], avaliacao)
+          : { estado: respostas.some((x) => !x)
           ? "PENDENTE"
           : qs.every((q, j) => respostas[j] === q.correta)
             ? "APROVADO"
-            : "REPROVADO";
+            : "REPROVADO" };
         return {
           documento: doc,
           nome: get("nome"),
           empresa: get("empresa"),
           telefone: get("telefone"),
-          estado,
+          ...resultado,
           origemUTC: utc,
           id: get("identificador"),
-          criterioHash: hashV3_(cfg.questoes),
+          criterioHash,
         };
       });
   } catch (e) {
@@ -535,3 +586,4 @@ function brMotoristasAtualizarLote_(ss, incoming) {
       .setNumberFormat("@")
       .setValues([row.map(celulaTexto_)]);
 }
+

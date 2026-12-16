@@ -42,4 +42,13 @@ PASS Fila revalida bloqueio criado depois da consulta sem autorizar entrada do s
 PASS Fila recusa ocorrência nova ainda não conferida
 PASS Ocorrência restritiva de caminhão sem carreta bloqueia entrada em Jaguaré
 PASS Busca pontual de motorista não lê cadastro completo e filtra país
+PASS Score 3/3 aprova e 2/3 cadastra motorista mas impede entrada pelo servidor
+PASS Score percentual exige 100% sem arredondar e aceita vírgula decimal
+PASS Nota vazia fica pendente; formato inválido, total zero e nota acima do total nunca aprovam
+PASS Score numérico só aprova quando o total é explicitamente configurado
+PASS Refazer integração com 100% atualiza situação sem duplicar motorista; resposta posterior errada revoga aprovação
+PASS Score reprovado do ajudante também impede entrada de prestação de serviço
+PASS Modo de teste mostra reprovação mas não impõe bloqueio; score aprovado não remove bloqueio manual
+PASS Mudança do critério invalida aprovação antiga até nova sincronização
+PASS Configuração de pontuação inválida é rejeitada; coluna Score dispensa gabarito e assume 100%
 Sheets, Drive, identidade e relógio simulados. Sem configuração Google real.

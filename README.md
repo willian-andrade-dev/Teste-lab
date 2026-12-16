@@ -1,3 +1,15 @@
+# v0.37 — integração pelo Score do Forms
+
+A integração pode ler apenas CPF, nome, data e **Score**, sem listar perguntas no JSON. O critério confirmado é **100% dos pontos**: `3 / 3` aprova, `2 / 3` reprova, vazio fica pendente. Frações aceitam decimais com ponto/vírgula; nota somente numérica exige total real declarado em `avaliacao.total`. Formato inválido, total zero, nota acima do total ou divergência de total configurado não aprovam. O modo anterior por questões continua disponível.
+
+A importação cadastra o motorista mesmo reprovado, mas não registra chegada ou entrada física. Com **exigir:true e homologada:true**, a entrada de motorista/ajudante não aprovado é recusada no servidor, inclusive no processamento da fila. A interface mostra a nota, orienta a refazer o formulário e diferencia o modo de teste, que não impede entrada. A resposta mais recente determina o estado; aprovação não remove bloqueio manual. Mudança do critério exige nova sincronização antes de reutilizar aprovação.
+
+**Atualizar de v0.36:** substituir **IntegracoesBR.gs, BrasilUI.html e Index.html** juntos; salvar e publicar **New version**, conferindo **teste 0.37**. Sem migração ou preparação. Gabaritos instalados continuam funcionando. Para usar pontuação, atualizar somente a propriedade **INTEGRACAO_BR** conforme o [modelo e passos](ATUALIZAR-INTEGRACAO-SCORE.txt) ou [guia completo](OPERACAO_BR.txt). O exemplo começa em modo de teste; ativar a exigência depois da conferência. Configurações reais permanecem privadas nas Script Properties.
+
+**567 verificações locais aprovadas:** 562 Node com serviços/DOM simulados + 5 Python/SQLite; inclui 53 de servidor BR e 28 de interface BR. Cobertura de cadastro reprovado, impedimento no servidor/fila, ajudante, nova tentativa, idempotência, nota vazia/inválida, total explícito e mudança de critério. Não houve Google/Forms/planilha corporativa ou tablet real. [Resultados](VALIDACAO-BR-RESUMO.json).
+
+---
+
 # v0.36 — troca de carretas, ocorrências e envio em segundo plano
 
 - Botões Trocar/Concluir alinhados com largura fixa; × remove a linha adicionada ou deixa a carreta na unidade. O editor abre antes da resposta do pátio. Estoque recente da própria unidade pode ser reutilizado por até 30 segundos; a data do estoque não se renova ao atualizar apenas uma viagem. Seleção e conferência continuam obrigatórias.

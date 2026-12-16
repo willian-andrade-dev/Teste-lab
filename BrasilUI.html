@@ -22,6 +22,21 @@
       (v?.finalidade === "SERVICO" || v?.operacaoBR?.tipo === "SERVICO")
     );
   }
+  function brIntegrationBlocks(integracao) {
+    return integracao?.exigir === true && integracao.estado !== "APROVADO" && integracao.estado !== "DESATIVADA";
+  }
+  function brIntegrationMessage(integracao) {
+    if (!integracao || integracao.estado === "DESATIVADA") return t("brIntegrationOff");
+    const parts = [t("brIntegration") + ": " + t("br_" + integracao.estado)];
+    if (["APROVADO", "REPROVADO"].includes(integracao.estado) && integracao.pontuacao)
+      parts.push(integracao.pontuacao.obtidos + " / " + integracao.pontuacao.total);
+    if (integracao.estado === "REPROVADO") parts.push(t("brIntegrationRetake"));
+    if (integracao.estado === "PENDENTE") parts.push(t("brIntegrationPending"));
+    if (integracao.estado === "NAO_ENCONTRADO") parts.push(t("brIntegrationMissing"));
+    if (brIntegrationBlocks(integracao)) parts.push(t("brIntegrationNoEntry"));
+    else if (integracao.estado !== "APROVADO") parts.push(t("brIntegrationTestMode"));
+    return parts.join(" · ");
+  }
   function brCheck(root, id, key, required = true) {
     const wrap = document.createElement("label");
     wrap.className = "choice br-check";
@@ -82,13 +97,11 @@
           (r) => {
             if (epoch !== brArrivalEpoch || watch.value !== doc) return;
             hint.textContent = [
-              r.integracao?.estado === "DESATIVADA"
-                ? t("brIntegrationOff")
-                : t("brIntegration") + ": " + t("br_" + r.integracao.estado),
+              brIntegrationMessage(r.integracao),
               ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
             ].join(" · ");
             hint.hidden = !hint.textContent;
-            hint.classList.toggle("br-danger", r.bloqueios.length > 0);
+            hint.classList.toggle("br-danger", r.bloqueios.length > 0 || brIntegrationBlocks(r.integracao));
           },
           {
             background: true,
@@ -230,11 +243,11 @@
           if (!name.value && name.value === previous && r.pessoa)
             name.value = r.pessoa.nome;
           note.textContent = [
-            t("brIntegration") + ": " + t("br_" + r.integracao.estado),
+            brIntegrationMessage(r.integracao),
             ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
           ].join(" · ");
           note.hidden = !note.textContent;
-          note.classList.toggle("br-danger", r.bloqueios.length > 0);
+          note.classList.toggle("br-danger", r.bloqueios.length > 0 || brIntegrationBlocks(r.integracao));
         },
         {
           background: true,
@@ -521,7 +534,7 @@
         brRestoreControls();
         for (const p of data.pessoas) {
           const line = document.createElement("p");
-          line.className = p.bloqueios.length ? "notice br-danger" : "muted";
+          line.className = p.bloqueios.length || brIntegrationBlocks(p.integracao) ? "notice br-danger" : "muted";
           line.textContent =
             (p.documento === current.viagem.documento
               ? current.viagem.motorista
@@ -531,7 +544,7 @@
             " · " +
             p.documento +
             " · " +
-            t("br_" + p.integracao.estado);
+            brIntegrationMessage(p.integracao);
           for (const b of p.bloqueios) {
             line.textContent += " · " + t("brBlocked") + ": " + b.motivo;
             if (config.operacaoBR.podeResolver)

@@ -39,31 +39,50 @@ uma politica aprovada. Nao preencha sem decidir os limites da operacao.
 
 5. INTEGRACAO FORMS — DESATIVADA POR PADRAO.
 Sem nenhuma propriedade INTEGRACAO_BR, o sistema opera normalmente.
-Modelo futuro (substituir ID, aba, colunas e respostas ANTES de ativar):
+A partir da v0.37, a pontuacao do Forms dispensa o gabarito no JSON.
 Property: INTEGRACAO_BR
-Value:
-{"ativo":false,"exigir":false,"homologada":false,"planilhaId":"ID_PRIVADO_DA_ORIGEM","aba":"Respostas","linhaCabecalho":1,"colunas":{"documento":"CPF","nome":"Nome","empresa":"Empresa","telefone":"Telefone","data":"DataUTC","identificador":"IDResposta"},"questoes":[{"coluna":"Pergunta 1","correta":"RESPOSTA_CORRETA"},{"coluna":"Pergunta 2","correta":"RESPOSTA_CORRETA"}],"maxIdadeHoras":24,"limitePorExecucao":100}
+Value (substituir ID, aba e cabecalhos; exemplo da planilha de teste):
+{"ativo":true,"exigir":false,"homologada":false,"planilhaId":"ID_DA_PLANILHA_DE_RESPOSTAS","aba":"Form Responses 1","linhaCabecalho":1,"colunas":{"documento":"Informe seu CPF:","nome":"Informe seu nome completo:","data":"Timestamp","pontuacao":"Score"},"avaliacao":{"modo":"PONTUACAO","minimoPercentual":100},"maxIdadeHoras":24,"limitePorExecucao":100}
 
-Mapear TODAS as perguntas obrigatorias e suas respostas corretas; nenhuma
-pontuacao maxima e presumida. Campo vazio gera PENDENTE; errado, REPROVADO;
-todos corretos, APROVADO. Comparacao das respostas e textual, apos trim.
-Campos nao existentes e opcionais (empresa, telefone, identificador) devem ser
-removidos do mapa. Documento e data sao obrigatorios. Nome deve ser mapeado
-para preencher o cadastro quando disponivel. Telefone/documento sao texto.
-Data: celula Date do Sheets ou texto ISO UTC, ex. 2026-12-12T12:00:00.000Z.
-Datas ambiguas em texto precisam de normalizacao na origem antes de ativar.
-Nenhuma pergunta, ID, nome real, resposta corporativa ou planilha deve ser
-publicada neste repositorio.
+Avaliacao PONTUACAO:
+- Score "3 / 3" ou "30 / 30": APROVADO com minimoPercentual 100.
+- Score "2 / 3": REPROVADO, mesmo que os dados sejam cadastrados.
+- Score vazio: PENDENTE. Pontuacao invalida ou acima do total gera falha de
+  sincronizacao; nunca vira aprovacao. Numeros decimais aceitam ponto/virgula.
+- Se Score trouxer so o numero obtido (ex. 3), declarar avaliacao.total com
+  o total real do formulario. Nunca se infere o total da maior nota observada.
+- O total da fracao e lido por resposta: nao precisa listar as perguntas.
+- Mudanca no criterio exige nova sincronizacao antes de reutilizar aprovacao.
 
-Apos configurar ativo:true, execute sincronizarIntegracaoBrasil manualmente.
-A funcao importa ate 100 respostas por chamada (maximo configuravel 200),
-retomando proximoIndice ate concluida:true. Limite de origem: 5.000 respostas
-ou 100.000 celulas; volumes maiores exigem particionamento da origem.
-execute consultarIntegracoesBrasil para verificar resultados.
-Inicialmente deixe exigir:false. So mudar exigir:true e homologada:true
-apos homologacao operacional. Isso impede entrada de pessoa sem aprovacao
-comprovada ou origem disponivel. A aprovacao nao remove bloqueios manuais.
-A ultima resposta por instante da origem determina o estado da pessoa.
+Compatibilidade com o gabarito anterior:
+Sem colunas.pontuacao e sem avaliacao.modo, permanece QUESTOES. Mapear
+questoes:[{"coluna":"Pergunta 1","correta":"RESPOSTA_CORRETA"}, ...] com
+TODAS as perguntas obrigatorias. Campo vazio gera PENDENTE; errado, REPROVADO;
+todos corretos, APROVADO. Comparacao textual apos trim.
+
+Campos opcionais (empresa, telefone, identificador) podem ser omitidos do mapa.
+Documento e data sao obrigatorios. Nome permite preencher o cadastro. Documento
+precisa ser texto com todos os 11 digitos, inclusive zeros iniciais.
+Data: celula Date do Sheets ou texto ISO UTC. Nao converter a coluna Timestamp
+em texto ambiguo. Nao publicar IDs, documentos ou gabaritos corporativos no Git.
+
+Apos configurar ativo:true, executar sincronizarIntegracaoBrasil manualmente,
+como ADMINISTRADOR com Brasil selecionado, e consultarIntegracoesBrasil.
+Importa ate 100 respostas por chamada (maximo configuravel 200), retomando
+proximoIndice ate concluida:true. Origem limitada a 5.000 respostas ou
+100.000 celulas; volumes maiores exigem particionamento da origem.
+
+A importacao atualiza Pessoas_BR_v1 e Motoristas_v3 independentemente da nota.
+Cadastro nao autoriza entrada e a importacao nao cria chegada/entrada fisica.
+Inicialmente manter exigir:false e homologada:false para conferir resultados.
+Para efetivamente impedir entrada sem aprovacao, usar exigir:true e
+homologada:true depois da conferencia. A regra inclui ajudantes.
+A ultima resposta por instante da origem determina o estado da pessoa;
+aprovacao nao remove bloqueios manuais. A UI orienta reprovado a refazer e
+explica quando o resultado esta apenas em modo de teste.
+Depois de cada nova resposta, repetir a sincronizacao ou usar o agendamento
+opcional descrito abaixo. maxIdadeHoras limita a idade da sincronizacao, nao
+estabelece validade do treinamento.
 
 6. TRANSPORTADORAS — ORIGEM OPCIONAL.
 Sem TRANSPORTADORAS_BR, mantem Transportadoras_v2 atual.
@@ -121,3 +140,4 @@ Voltar para versao antiga que desconhece SERVICO pode reconstruir estoque
 incorreto. Nao fazer downgrade operacional sem reconciliacao das visitas.
 
 Guia completo/matriz/homologacao: docs/OPERACAO-BR.md.
+

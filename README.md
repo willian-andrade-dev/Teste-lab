@@ -1,3 +1,15 @@
+# v0.34 — controles de pessoas e HUD compactos
+
+Contador `3/207` junto ao título **Carretas na planta**, sem o cadastro duplicado no cabeçalho. Bloqueio em ícone vermelho junto a cada documento; ajudantes com rótulos corretos, campos alinhados e botão compacto na seção Ajudantes. Janela de bloqueio com ações espaçadas. Avisos vazios permanecem ocultos; bloqueios e falhas continuam visíveis.
+
+A chegada não exige selecionar categoria da pessoa. O servidor recupera a categoria do cadastro de pessoas existente; desconhecidos entram como MOTORISTA, sem inferir fornecedor pelo nome da empresa. Snapshots e solicitações antigas preservam sua categoria. Transportadoras continuam vindo do catálogo atual; nenhuma base externa de fornecedores foi conectada nesta mudança. Empresa de serviço continua aceitando preenchimento livre.
+
+**Atualização sobre v0.33:** substituir **BrasilUI.html, Estilos.html, Index.html, OperacaoBR.gs e Chegada.gs** e publicar **New version**. Conferir **teste 0.34**. Não precisa executar preparação, migração ou alterar propriedades. Instruções copiáveis: [ATUALIZAR-UI-COMPACTA.txt](ATUALIZAR-UI-COMPACTA.txt).
+
+**Validação:** 541 verificações aprovadas (536 Node com serviços/DOM simulados, 5 Python/SQLite locais), incluindo 15 de interface BR e 40 de regras BR. Regressões BR/CO e arquivamento passaram. Não houve renderização em navegador real, Google ou tablet físico; Chromium local está incompleto. [Resultados](VALIDACAO-BR-RESUMO.json).
+
+---
+
 # v0.33 — operação brasileira, pessoas e integrações opcionais
 
 **Instalação e JSONs copiáveis:** [OPERACAO_BR.txt](OPERACAO_BR.txt). **Arquitetura, matriz dos 21 requisitos, recuperação e homologação:** [docs/OPERACAO-BR.md](docs/OPERACAO-BR.md). **Contrato dos dados:** [docs/DADOS-BR3.md](docs/DADOS-BR3.md).
@@ -1003,3 +1015,4 @@ Relatórios de acesso, chegada e operação estão no pacote, com testes execut�
 Testes adicionais de sessão: testes/sessao.cjs e VALIDACAO-SESSAO.txt. Documentação do armazenamento por conta: https://developers.google.com/apps-script/guides/properties.
 
 Testes adicionais de gravação incremental: testes/gravacao.cjs e VALIDACAO-GRAVACAO.txt.
+

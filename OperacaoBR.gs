@@ -164,10 +164,24 @@ function brConfiguracaoPublica_(ss, c, u) {
     ),
   };
 }
-function brValidarVisita_(d, c, reenvio = false) {
+/** Reenvios antigos conservam seu contrato; a UI atual resolve a categoria no cadastro.
+ * O snapshot da visita prevalece sobre alterações posteriores do cadastro. */
+function brCategoriaVisita_(d, ss) {
+  if (d.categoriaPessoa) return textoChegada_(d.categoriaPessoa, "categoriaPessoa", 20, true);
+  if (ss) {
+    const visit = brBuscar_(ss, "Visitas_BR_v1", String(d.solicitacao || ""), 3)
+      .find(r => r[1] === d.unidade);
+    if (visit) return JSON.parse(visit[4]).categoria;
+    const person = brBuscar_(ss, "Pessoas_BR_v1", documentoChegada_(d.documento, "BR")).at(-1);
+    const category = person ? JSON.parse(person[7]).categoria : "";
+    if (["MOTORISTA", "FORNECEDOR", "TERCEIRO", "VISITANTE"].includes(category)) return category;
+  }
+  return "MOTORISTA";
+}
+function brValidarVisita_(d, c, reenvio = false, ss = null) {
   if (c.pais.Pais !== "BR" || d.versaoOperacaoBR !== "BR-3") return null;
   const servico = d.finalidade === "SERVICO",
-    categoria = textoChegada_(d.categoriaPessoa, "categoriaPessoa", 20, true);
+    categoria = brCategoriaVisita_(d, ss);
   if (!["MOTORISTA", "FORNECEDOR", "TERCEIRO", "VISITANTE"].includes(categoria))
     falhar_("BR_CATEGORIA_INVALIDA");
   const cfg = brConfig_(),
@@ -816,3 +830,4 @@ function simularMelhoriasBrasil() {
   console.log(JSON.stringify(r));
   return r;
 }
+

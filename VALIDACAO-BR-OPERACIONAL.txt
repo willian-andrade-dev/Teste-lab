@@ -1,5 +1,7 @@
 PASS Preparação é aditiva, repetível e não exige origem externa
 PASS Visita BR-3 preserva ajudantes, categoria e serviço sem duplicar reenvio
+PASS Categoria vem do cadastro sem campo manual e reenvio preserva snapshot após atualização
+PASS Pessoa nova não exige escolha manual de categoria
 PASS Documentos duplicados e opções provisórias inválidas são impedidos antes de gravar
 PASS Paletes exigem direção explícita e campos ocultos são descartados
 PASS Bloqueio é pelo CPF normalizado e impede entrada independentemente do nome

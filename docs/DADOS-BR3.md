@@ -1,6 +1,6 @@
 # Contrato de dados BR-3
 
-Versão de aplicação 0.33; snapshot `operacaoBR.versao = BR-3`; pacotes históricos continuam H1 com campo opcional adicional. Não usar textos traduzidos como códigos. Instantes em UTC ISO; exibir no fuso America/Sao_Paulo. Identificadores/documentos/telefones/placas/códigos são texto.
+Versão de aplicação 0.34; snapshot `operacaoBR.versao = BR-3`; pacotes históricos continuam H1 com campo opcional adicional. Não usar textos traduzidos como códigos. Instantes em UTC ISO; exibir no fuso America/Sao_Paulo. Identificadores/documentos/telefones/placas/códigos são texto.
 
 | Estrutura/campo | Tipo e valores | Fonte / significado de vazio |
 |---|---|---|
@@ -8,7 +8,7 @@ Versão de aplicação 0.33; snapshot `operacaoBR.versao = BR-3`; pacotes histó
 | Visitas_BR_v1.InstanteUTC | ISO UTC | Instante original da chegada/transferência. |
 | Visitas_BR_v1.Dados | JSON | Snapshot operacaoBR; não é atualizado por mudança de catálogo ou cadastro. |
 | operacaoBR.tipo | TRANSPORTE / SERVICO | Derivado no servidor da finalidade, não do nome da empresa. |
-| operacaoBR.categoria | MOTORISTA / FORNECEDOR / TERCEIRO / VISITANTE | Categoria da pessoa principal selecionada na chegada. |
+| operacaoBR.categoria | MOTORISTA / FORNECEDOR / TERCEIRO / VISITANTE | Categoria obtida do cadastro atual no servidor; MOTORISTA quando não houver categoria. Snapshot preservado em reenvios. Solicitações antigas explícitas mantêm compatibilidade. |
 | operacaoBR.subtipo/descricao | string | Código configurado ou OUTRO + descrição; vazios fora de serviço. |
 | operacaoBR.ajudantes | array de {documento,nome,categoria:AJUDANTE} | Vínculo da visita; [] quando não há ajudante ou não se aplica. |
 | operacaoBR.direcaoPallets | TRAZENDO / LEVANDO / vazio | Escolha explícita apenas em MOV_PALLET. |
@@ -55,3 +55,4 @@ Versão de aplicação 0.33; snapshot `operacaoBR.versao = BR-3`; pacotes histó
 Os registros permanentes novos não são exportados por padrão para a base analítica pseudonimizada H1. Checklists/qualidade contêm placas e identidade do agente por exigência operacional; aplicar os acessos corporativos existentes ao destino. Não compartilhar publicamente. Para análise nova de ajudantes ou bloqueios será necessário um contrato analítico específico que exclua documentos/fotos/assinaturas desnecessários.
 
 O campo opcional `operacaoBR` acompanha os pacotes de arquivo completos para auditoria. As consultas analíticas anteriores mantêm seu contrato e pseudonimização. `Checklists_BR_v1` não substitui os eventos como fonte oficial, e `Tempos_BR_v1` não substitui os instantes originais.
+

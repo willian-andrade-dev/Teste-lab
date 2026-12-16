@@ -244,11 +244,40 @@ body:has(dialog[open]) { overflow: hidden; }
 .operation-card.br-service{border-left:5px solid #a16207;background:color-mix(in srgb,var(--surface,#fff) 92%,#d97706 8%)}
 .br-danger{border:2px solid #dc2626;color:#b91c1c;background:#fff1f2}
 [data-theme="dark"] .br-danger{color:#fecaca;background:#421b27}
-.helper-card,.plate-verification{border:1px solid var(--line,#94a3b8);border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.helper-card label{flex:1;min-width:160px}.helper-card input{width:100%}.helper-card .notice{flex-basis:100%}
+.plate-verification{border:1px solid var(--line,#94a3b8);border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
 .br-check{min-height:48px;display:flex;align-items:center;gap:12px}.br-check input{width:24px;height:24px;flex:none}
 .br-seal-group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}#entryPhotoFields.br-seal-photo{margin-top:0!important}.br-seal-photo{min-width:0;align-self:start}.br-seal-fields{min-width:0}
 #brEntrySearch,#brExitSearch{width:100%;margin:12px 0;min-height:48px}
 #brControlDialog textarea,#brControlDialog select{display:block;width:100%;margin:12px 0;min-height:48px}
 @media(max-width:700px){.br-seal-group{grid-template-columns:1fr}.br-seal-photo,.br-seal-fields{grid-column:1/-1}.helper-card label{flex-basis:100%}}
+/* Controles compactos de pessoas: ação no próprio documento, sem avisos vazios. */
+.br-document-row{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
+.br-document-row input{flex:1;min-width:0;width:0}
+.br-block-icon{color:#c62828;background:transparent;border-color:transparent;flex:0 0 44px;width:44px;min-height:44px;padding:8px}
+.br-block-icon:hover{background:#dc262618;border-color:#dc2626}
+[data-theme="dark"] .br-block-icon{color:#fca5a5}
+.br-block-icon svg{display:block;margin:auto}
+.br-helpers{margin-top:8px;min-width:0}
+.br-helper-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1}
+.br-helper-heading h3,.br-helper-heading h4{margin:0;font-size:14px}
+.br-helper-add{min-height:44px;padding:8px 12px;width:auto}
+.helper-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;background:var(--surface-soft)}
+.helper-card label{display:block;min-width:0;font-size:13px}
+.helper-card input{display:block;width:100%;margin-top:7px}
+.helper-card .br-document-row input{width:0}
+.helper-card .notice{grid-column:1/-1;margin:0}
+.br-patio-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.br-occupancy{font-size:12px;font-weight:700;color:var(--text);background:var(--surface-soft);border:1px solid var(--line);border-radius:20px;padding:4px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#brControlDialog{width:min(480px,94vw)}
+#brControlDialog h2{font-size:18px;overflow-wrap:anywhere;margin:0 0 20px}
+#brControlDialog form{display:grid;gap:16px}
+#brControlDialog label{display:block;font-size:14px}
+#brControlDialog textarea,#brControlDialog select{box-sizing:border-box;margin:8px 0 0}
+#brControlDialog textarea{min-height:100px;resize:vertical}
+#brControlDialog .notice{margin:0}
+.br-dialog-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding-top:4px}
+.br-dialog-actions button{width:auto;min-height:44px;padding:10px 16px}
+.br-block-submit{background:#b91c1c;color:#fff;border-color:#b91c1c}
+@media(max-width:700px){.helper-card{grid-template-columns:minmax(0,1fr)}}
 </style>

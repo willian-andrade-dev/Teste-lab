@@ -136,7 +136,7 @@ function validarChegada_(d,c,ss,placasLegadas=false) {
   if(req('container')&&!out.containerConfirmado)falhar_('CONTAINER_NAO_CONFIRMADO');
   out.observacao=textoChegada_(d.observacao,'observacao',2000,false);
   if(pais==='BR'&&d.finalidade==='SERVICO'&&d.versaoOperacaoBR!=='BR-3')falhar_('BR_ATUALIZACAO_NECESSARIA');
-  if(typeof brValidarVisita_==='function'){const meta=brValidarVisita_(d,c,placasLegadas);if(meta)out.operacaoBR=meta;}
+  if(typeof brValidarVisita_==='function'){const meta=brValidarVisita_(d,c,placasLegadas,ss);if(meta)out.operacaoBR=meta;}
   out.status=out.infracao==='SIM'||out.seguridadeSocial==='NAO'?'PENDENTE_AVALIACAO':'AGUARDANDO_ENTRADA';
   return out;
 }
@@ -220,3 +220,4 @@ const MOTORISTA_HEADERS_=['Pais','Documento','Motorista','Empresa','Telefone','A
 function validarCadastroMotoristas_(ss){const sh=ss.getSheetByName('Motoristas_v3');if(sh&&sh.getLastRow())conferirCabecalho_(sh,MOTORISTA_HEADERS_);}
 function atualizarMotorista_(ss,row){validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3')||ss.insertSheet('Motoristas_v3');if(!sh.getLastRow()){sh.getRange(1,1,1,MOTORISTA_HEADERS_.length).setValues([MOTORISTA_HEADERS_]).setFontWeight('bold');sh.setFrozenRows(1);}const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues():[];const index=rows.findIndex(x=>x[0]===row[3]&&String(x[1]).replace(/[.\s-]/g,'').toUpperCase()===row[13]);if(index>=0&&rows[index][5]>=row[6])return;const values=[row[3],row[13],row[14],row[16],row[15],row[6],row[0]];sh.getRange(index>=0?index+2:sh.getLastRow()+1,1,1,values.length).setNumberFormat('@').setValues([values.map(celulaTexto_)]);}
 function buscarMotoristaBackend(codigo,documento){const r=contextoUnidade_(codigo),c=r.contexto,ss=planilhaPais_(c);const doc=documentoChegada_(documento,c.pais.Pais);validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3');if(!sh||sh.getLastRow()<2)return null;const row=sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues().find(x=>x[0]===c.pais.Pais&&x[1]===doc);return row?{documento:row[1],motorista:row[2],empresa:row[3],telefone:row[4]}:null;}
+

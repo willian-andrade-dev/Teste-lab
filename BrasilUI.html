@@ -36,30 +36,42 @@
     root.append(wrap);
     return el;
   }
+  function brBlockIcon(fn) {
+    const button = actionButton("brBlock", fn);
+    button.className = "icon-button br-block-icon";
+    button.removeAttribute("data-t");
+    button.dataset.iconLabel = "brBlock";
+    button.setAttribute("aria-label", t("brBlock"));
+    button.title = t("brBlock");
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M3 3l18 18"/></svg>';
+    return button;
+  }
+  function brDocumentAction(input, fn) {
+    const row = document.createElement("div");
+    row.className = "br-document-row";
+    input.parentElement.insertBefore(row, input);
+    row.append(input, brBlockIcon(fn));
+  }
   function brArrival() {
     brArrivalEpoch++;
     brHelpers = [];
     if (!brUi()) return;
-    field("categoriaPessoa", {
-      required: true,
-      options: ["MOTORISTA", "FORNECEDOR", "TERCEIRO", "VISITANTE"].map(
-        (key) => ({ value: key, key: "br_" + key }),
-      ),
-    });
     const hint = document.createElement("p");
     hint.id = "brArrivalStatus";
     hint.className = "notice wide";
+    hint.hidden = true;
     hint.setAttribute("aria-live", "polite");
     $("common").append(hint);
     const wrap = document.createElement("div");
     wrap.id = "brHelpers";
-    wrap.className = "wide";
+    wrap.className = "wide br-helpers";
     $("common").append(wrap);
     const watch = $("documento");
     watch.addEventListener("input", () => {
       const epoch = ++brArrivalEpoch,
         doc = watch.value;
       hint.textContent = "";
+      hint.hidden = true;
       const cleaned = doc.replace(/\D/g, "");
       if (cleaned.length !== 11) return;
       setTimeout(() => {
@@ -75,28 +87,25 @@
                 : t("brIntegration") + ": " + t("br_" + r.integracao.estado),
               ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
             ].join(" · ");
+            hint.hidden = !hint.textContent;
             hint.classList.toggle("br-danger", r.bloqueios.length > 0);
           },
           {
             background: true,
             valid: () => epoch === brArrivalEpoch,
             onError: () => {
-              if (epoch === brArrivalEpoch)
+              if (epoch === brArrivalEpoch) {
                 hint.textContent = t("brLookupFailed");
+                hint.hidden = false;
+              }
             },
           },
         );
       }, 350);
     });
     if (config.operacaoBR.podeBloquear) {
-      const b = actionButton("brBlock", () =>
-        brControlDialog(
-          { documento: value("documento"), nome: value("motorista") },
-          "BLOQUEAR",
-        ),
-      );
-      b.className = "secondary";
-      $("field-documento").append(b);
+      brDocumentAction($("documento"), () =>
+        brControlDialog({ documento: value("documento"), nome: value("motorista") }, "BLOQUEAR"));
     }
     brPurpose();
   }
@@ -110,8 +119,14 @@
       root.hidden = !service;
       if (service) {
         const add = actionButton("brAddHelper", () => brAddHelper(root));
-        add.className = "secondary";
-        root.append(add);
+        add.className = "secondary br-helper-add";
+        const heading = document.createElement("div");
+        heading.className = "br-helper-heading";
+        const title = document.createElement("h3");
+        title.dataset.t = "brHelpersTitle";
+        title.textContent = t("brHelpersTitle");
+        heading.append(title, add);
+        root.append(heading);
       }
     }
     if (service) {
@@ -160,23 +175,31 @@
     card.className = "helper-card";
     const title = document.createElement("h4");
     title.textContent = t("brHelper");
+    title.dataset.t = "brHelper";
+    const heading = document.createElement("div");
+    heading.className = "br-helper-heading";
     const labelDoc = document.createElement("label"),
       doc = document.createElement("input");
     doc.required = true;
     doc.maxLength = 14;
     doc.inputMode = "numeric";
-    doc.setAttribute("aria-label", t("documento"));
-    labelDoc.textContent = t("documento") + " *";
-    labelDoc.append(doc);
+    doc.setAttribute("aria-label", t("brHelperDocument"));
+    const docText = document.createElement("span");
+    docText.dataset.t = "brHelperDocument";
+    docText.textContent = t("brHelperDocument");
+    labelDoc.append(docText, " *", doc);
     const labelName = document.createElement("label"),
       name = document.createElement("input");
     name.required = true;
     name.maxLength = 160;
-    name.setAttribute("aria-label", t("motorista"));
-    labelName.textContent = t("brHelperName") + " *";
-    labelName.append(name);
+    name.setAttribute("aria-label", t("brHelperName"));
+    const nameText = document.createElement("span");
+    nameText.dataset.t = "brHelperName";
+    nameText.textContent = t("brHelperName");
+    labelName.append(nameText, " *", name);
     const note = document.createElement("p");
     note.className = "notice";
+    note.hidden = true;
     let epoch = 0;
     doc.oninput = () => {
       doc.setCustomValidity(
@@ -185,6 +208,7 @@
       const own = ++epoch,
         raw = doc.value;
       note.textContent = "";
+      note.hidden = true;
       if (raw.replace(/\D/g, "").length !== 11) return;
       const previous = name.value;
       rpc(
@@ -199,12 +223,13 @@
             t("brIntegration") + ": " + t("br_" + r.integracao.estado),
             ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
           ].join(" · ");
+          note.hidden = !note.textContent;
           note.classList.toggle("br-danger", r.bloqueios.length > 0);
         },
         {
           background: true,
           onError: () => {
-            if (own === epoch) note.textContent = t("brLookupFailed");
+            if (own === epoch) { note.textContent = t("brLookupFailed"); note.hidden = false; }
           },
         },
       );
@@ -216,17 +241,14 @@
     });
     remove.textContent = "×";
     remove.className = "secondary compact-add";
-    card.append(title, labelDoc, labelName, note);
+    remove.setAttribute("aria-label", t("brRemoveHelper"));
+    remove.title = t("brRemoveHelper");
+    remove.dataset.iconLabel = "brRemoveHelper";
+    heading.append(title, remove);
+    card.append(heading, labelDoc, labelName, note);
     if (config.operacaoBR.podeBloquear)
-      card.append(
-        actionButton("brBlock", () =>
-          brControlDialog(
-            { documento: doc.value, nome: name.value },
-            "BLOQUEAR",
-          ),
-        ),
-      );
-    card.append(remove);
+      brDocumentAction(doc, () => brControlDialog(
+        { documento: doc.value, nome: name.value }, "BLOQUEAR"));
     state.doc = doc;
     state.name = name;
     brHelpers.push(state);
@@ -236,7 +258,6 @@
     if (!brUi()) return d;
     Object.assign(d, {
       versaoOperacaoBR: "BR-3",
-      categoriaPessoa: value("categoriaPessoa"),
       subtipoServico: value("subtipoServico"),
       descricaoServico: value("descricaoServico"),
       direcaoPallets: value("direcaoPallets"),
@@ -265,6 +286,12 @@
     return true;
   }
   function brControlDialog(person, acao, reference = "") {
+    if (acao === "BLOQUEAR" && !brCpfValido(person.documento || "")) {
+      message("DOC_ERROR");
+      const input = brHelpers.find(x => x.doc.value === person.documento)?.doc || $("documento");
+      input?.focus();
+      return;
+    }
     const old = $("brControlDialog");
     if (old) old.remove();
     const dialog = document.createElement("dialog");
@@ -274,6 +301,8 @@
       t("br_" + acao) +
       " · " +
       (person.nome || person.documento || person.placa);
+    h.id = "brControlTitle";
+    dialog.setAttribute("aria-labelledby", h.id);
     const form = document.createElement("form");
     form.noValidate = true;
     const motivo = document.createElement("textarea");
@@ -307,19 +336,27 @@
       prazo.append(opt("", "select"));
       for (const k of ["6_MESES", "1_ANO", "PERMANENTE"])
         prazo.append(opt(k, "br_" + k));
-      form.append(prazo);
+      const periodLabel = document.createElement("label");
+      periodLabel.textContent = t("brPeriod") + " *";
+      periodLabel.append(prazo);
+      form.append(periodLabel);
     }
     if (acao === "ALERTAR" && config.operacaoBR.podeBloquear)
       restritivo = brCheck(form, "brRestritivo", "brRestrictive", false);
     const send = document.createElement("button");
     send.type = "submit";
     send.textContent = t("brRegister");
-    form.append(
-      send,
-      actionButton("cancel", () => closeDialog("brControlDialog")),
-    );
+    const actions = document.createElement("div");
+    actions.className = "br-dialog-actions";
+    const cancel = actionButton("cancel", () => closeDialog("brControlDialog"));
+    cancel.className = "secondary";
+    if (acao === "BLOQUEAR") send.className = "br-block-submit";
+    actions.append(cancel, send);
+    form.append(actions);
     const status = document.createElement("p");
     status.className = "notice";
+    status.hidden = true;
+    status.setAttribute("role", "alert");
     form.append(status);
     const key = newKey();
     form.onsubmit = (e) => {
@@ -354,6 +391,7 @@
           onError: (code) => {
             send.disabled = false;
             status.textContent = t(code);
+            status.hidden = false;
           },
         },
       );
@@ -477,12 +515,6 @@
             p.documento +
             " · " +
             t("br_" + p.integracao.estado);
-          if (config.operacaoBR.podeBloquear)
-            root.append(
-              actionButton("brBlock", () =>
-                brControlDialog({ documento: p.documento }, "BLOQUEAR"),
-              ),
-            );
           for (const b of p.bloqueios) {
             line.textContent += " · " + t("brBlocked") + ": " + b.motivo;
             if (config.operacaoBR.podeResolver)
@@ -496,6 +528,12 @@
                 ),
               );
           }
+          if (config.operacaoBR.podeBloquear)
+            line.append(
+              brBlockIcon(() =>
+                brControlDialog({ documento: p.documento }, "BLOQUEAR"),
+              ),
+            );
           root.append(line);
         }
         for (const o of data.ocorrencias) {
@@ -657,34 +695,20 @@
   }
   function brPanel() {
     if ($("brOccupancy")) $("brOccupancy").hidden = config?.pais !== "BR";
-    if ($("brRegisterPlate"))
-      $("brRegisterPlate").hidden =
-        config?.pais !== "BR" || !painel.podeAutorizar;
     if (config?.pais !== "BR") return;
     let box = $("brOccupancy");
     if (!box) {
-      box = document.createElement("p");
+      box = document.createElement("span");
       box.id = "brOccupancy";
-      box.className = "notice";
-      $("unitTitle").parentElement?.append(box);
+      box.className = "br-occupancy";
+      box.setAttribute("aria-live", "polite");
+      $("patioHeading").append(box);
     }
-    if (box) {
-      if (brUi() && painel.podeAutorizar && !$("brRegisterPlate")) {
-        const b = actionButton("brRegisterPlate", () =>
-          brControlDialog({}, "CADASTRAR_PLACA"),
-        );
-        b.id = "brRegisterPlate";
-        b.className = "secondary";
-        $("unitTitle").parentElement?.append(b);
-      }
-      const x = painel.ocupacao || { carretas: painel.patio?.length || 0 },
-        cap = x.capacidade || config.operacaoBR?.capacidade;
-      box.textContent =
-        t("brOccupancy") +
-        ": " +
-        (painel.patio?.length ?? x.carretas) +
-        (cap?.limite ? "/" + cap.limite : "");
-    }
+    const x = painel.ocupacao || { carretas: painel.patio?.length || 0 },
+      cap = x.capacidade || config.operacaoBR?.capacidade;
+    box.textContent = (painel.patio?.length ?? x.carretas) +
+      (cap?.limite ? "/" + cap.limite : "");
+    box.setAttribute("aria-label", t("brOccupancy") + ": " + box.textContent);
     for (const [target, key] of [
       ["queueEntry", "brEntrySearch"],
       ["queueExit", "brExitSearch"],
@@ -786,3 +810,4 @@
     }
   }
 </script>
+

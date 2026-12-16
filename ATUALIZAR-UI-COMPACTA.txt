@@ -1,0 +1,32 @@
+ATUALIZACAO 0.34 - INTERFACE COMPACTA
+
+1. No mesmo projeto Apps Script, substituir o conteudo de:
+   HTML BrasilUI
+   HTML Estilos
+   HTML Index
+   Script OperacaoBR
+   Script Chegada
+
+2. Salvar. Deploy > Manage deployments > Edit > New version > Deploy.
+3. Reabrir o aplicativo e conferir "teste 0.34".
+
+Nao criar novas Script Properties. Nao executar preparacao/migracao.
+Nao apagar a fila de sincronizacao nem dados das planilhas.
+
+CONTROLES
+- 3/207 no titulo Carretas na planta. O + existente continua incluindo carretas.
+- Bloqueio em icone vermelho ao lado do documento, respeitando o perfil.
+- Ajudantes: botao compacto na secao Ajudantes; documento e nome proprios.
+- Categoria manual removida. Cadastro atual fornece categoria; novos motoristas
+  usam MOTORISTA. Snapshots antigos e reenvios conservam seus dados.
+- Avisos vazios escondidos. Avisos reais de bloqueio/falha preservados.
+- Transportadoras usam fonte atual. Nenhuma fonte de fornecedores foi conectada.
+
+TESTAR EM TABLET
+Abrir coleta e conferir contador; abrir servico e adicionar dois ajudantes;
+conferir documentos, icones, remover e cancelar bloqueio; alternar temas;
+verificar entrada/saida e trocar para Colombia.
+
+RECUPERACAO
+Reverter os cinco arquivos em conjunto e publicar nova versao anterior.
+Nao remover dados ou comandos pendentes. Nao houve migracao de esquema.

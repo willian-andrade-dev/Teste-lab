@@ -1,4 +1,7 @@
-PASS Prestação de serviço mostra categoria e vários ajudantes sem dados de veículo próprios
+PASS Prestação de serviço permite vários ajudantes sem seletor manual de categoria
+PASS Documentos têm bloqueio compacto, ajudante identificado e avisos inicialmente ocultos
+PASS Contador fica no HUD de carretas sem cadastro duplicado e respeita país
+PASS Janela de bloqueio separa ações e não mostra aviso vazio
 PASS Trocar serviço por coleta limpa ajudantes e campos não aplicáveis
 PASS Consulta atrasada de documento não altera outro cadastro nem nome digitado
 PASS Ocorrência e bloqueio aparecem antes do envio, com consulta de outro registro ignorada

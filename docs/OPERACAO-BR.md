@@ -1,3 +1,20 @@
+## Revisão de interface v0.34
+
+Substituir BrasilUI.html, Estilos.html, Index.html, OperacaoBR.gs e Chegada.gs juntos; publicar New version. Sem alteração de esquema, nova preparação ou propriedades. Não limpar fila pendente.
+
+- Ocupação no HUD de carretas, apenas número/capacidade; inclusão física continua no botão + existente.
+- Ícone vermelho de pessoa com corte ao lado do documento, com nome acessível e alvo de toque de 44 px; permissões mantidas. Documento inválido deve ser corrigido antes de abrir bloqueio.
+- Ajudantes em seção própria: botão + na cabeceira, documento/nome corretos, remover na cabeceira de cada cartão e bloquear ao lado do documento.
+- Janela de bloqueio com motivo, prazo identificado e ações separadas. Avisos sem conteúdo não ocupam espaço; mensagens de erro/bloqueio continuam disponíveis.
+- Categoria sem escolha manual. Para novos envios sem categoria, servidor usa Pessoas_BR_v1; sem cadastro categorizado, MOTORISTA. O snapshot da visita prevalece em reenvios. Contrato antigo explícito continua aceito para preservar solicitações já persistidas; categoria não concede permissão.
+- Transportadoras mantêm sua fonte existente. Não há origem nova de fornecedores configurada nem classificação presumida pelo texto da empresa. Serviço mantém empresa livre até conexão de origem homologada.
+
+Homologar em tablet: abrir chegada/coleta e conferir contador no HUD; selecionar serviço, adicionar/remover dois ajudantes; conferir rótulos e ícones; abrir bloqueio com documento válido e cancelar; enviar serviço e transporte e verificar estoque; alternar tema/país e conferir que Colômbia permanece com seu fluxo. Não criar bloqueios em pessoas reais apenas para testar.
+
+Testes simulados não comprovam aparência no tablet. Roteiro de navegador atualizado em testes/visual/br-operacional.cjs; não executado nesta revisão por falta de Chromium funcional.
+
+---
+
 # Operação brasileira BR-3 — instalação e decisões
 
 Implementação sobre a v0.32, sem alteração nos cabeçalhos de Chegadas_v2, Eventos_v3 ou no esquema H1 existente. O pacote histórico passa a admitir o campo opcional `operacaoBR`. Nenhuma planilha corporativa, Drive ou Forms real foi acessado nesta entrega.
@@ -138,3 +155,4 @@ Resultado reproduzível em [VALIDACAO-BR-RESUMO.json](../VALIDACAO-BR-RESUMO.jso
 Foi tentado Chromium/Playwright para retrato, paisagem, temas, ajudantes, foto ao lado do lacre e confirmações. O launcher local não possui o executável; download falhou com HTTP 403/400. Portanto não há validação visual real nesta sessão, apenas testes de lógica em DOM simulado. O roteiro está em testes/visual/br-operacional.cjs; para executar em ambiente preparado: `node testes/visual/br-operacional.cjs`, com Playwright e Chromium instalados, ou CHROMIUM_PATH apontando para navegador compatível. Não são medições de latência Google nem teste de carga para 50–100 usuários.
 
 Em análises de carga/descarga, filtrar SERVICO: sua duração representa permanência para serviço, não operação de carga. Os instantes originais continuam sendo a evidência para qualquer recálculo.
+

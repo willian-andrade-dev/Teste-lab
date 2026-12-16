@@ -36,7 +36,7 @@ exatos da aba/colunas. Ele substitui questoes pelo Score da propria planilha.
 4. Para testar impedimento efetivo, alterar exigir:true e homologada:true.
    Sem essa alteracao, modo de teste NAO impede a entrada pela nota.
 5. Reprovado permanece cadastrado, mas nao entra quando a exigencia esta ativa.
-   A mensagem pede para refazer. Ajudante segue a mesma regra.
+   O indicador mostra reprovacao. Ajudante segue a mesma regra.
 6. Refazer Forms com 100%, sincronizar novamente e reabrir a vistoria para
    atualizar o aviso. A resposta mais recente determina a situacao.
 

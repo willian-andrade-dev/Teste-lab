@@ -1,5 +1,5 @@
 {
-  "aplicacao": "0.37",
+  "aplicacao": "0.38",
   "nodeSimulados": 562,
   "pythonSQLiteLocais": 5,
   "total": 567,
@@ -60,5 +60,6 @@
   "googleReal": false,
   "tabletFisico": false,
   "visualReal": "NAO_EXECUTADO: /usr/bin/chromium aponta para /usr/lib/chromium/chromium ausente",
-  "limites": "Testes funcionais com Sheets/Drive/identidade/relogio/DOM simulados; nao representam carga, latencia Google ou capacidade para 50-100 usuarios."
+  "limites": "Testes funcionais com Sheets/Drive/identidade/relogio/DOM simulados; nao representam carga, latencia Google ou capacidade para 50-100 usuarios.",
+  "verificacaoDestaRevisao": "28 testes de interface BR e 119 de navegação executados; servidor não alterado; demais suítes correspondem à v0.37."
 }

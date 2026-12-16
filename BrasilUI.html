@@ -22,20 +22,31 @@
       (v?.finalidade === "SERVICO" || v?.operacaoBR?.tipo === "SERVICO")
     );
   }
-  function brIntegrationBlocks(integracao) {
-    return integracao?.exigir === true && integracao.estado !== "APROVADO" && integracao.estado !== "DESATIVADA";
+  function brIntegrationBadge(id) {
+    const badge = document.createElement("span");
+    if (id) badge.id = id;
+    badge.className = "br-integration-badge";
+    badge.hidden = true;
+    badge.setAttribute("role", "status");
+    badge.setAttribute("aria-live", "polite");
+    return badge;
   }
-  function brIntegrationMessage(integracao) {
-    if (!integracao || integracao.estado === "DESATIVADA") return t("brIntegrationOff");
-    const parts = [t("brIntegration") + ": " + t("br_" + integracao.estado)];
-    if (["APROVADO", "REPROVADO"].includes(integracao.estado) && integracao.pontuacao)
-      parts.push(integracao.pontuacao.obtidos + " / " + integracao.pontuacao.total);
-    if (integracao.estado === "REPROVADO") parts.push(t("brIntegrationRetake"));
-    if (integracao.estado === "PENDENTE") parts.push(t("brIntegrationPending"));
-    if (integracao.estado === "NAO_ENCONTRADO") parts.push(t("brIntegrationMissing"));
-    if (brIntegrationBlocks(integracao)) parts.push(t("brIntegrationNoEntry"));
-    else if (integracao.estado !== "APROVADO") parts.push(t("brIntegrationTestMode"));
-    return parts.join(" · ");
+  function brSetIntegrationBadge(badge, integracao) {
+    const state = integracao?.estado;
+    badge.hidden = !state || state === "DESATIVADA";
+    delete badge.dataset.t;
+    badge.textContent = "";
+    if (badge.hidden) return;
+    const key = ({
+      APROVADO: "brIntegrationPassedShort",
+      REPROVADO: "brIntegrationFailedShort",
+      NAO_ENCONTRADO: "brIntegrationNotDoneShort",
+      PENDENTE: "brIntegrationPendingShort",
+    })[state] || "brIntegrationUnavailableShort";
+    badge.dataset.t = key;
+    badge.dataset.integrationState = state;
+    badge.className = "br-integration-badge " + (state === "APROVADO" ? "br-integration-pass" : state === "REPROVADO" ? "br-integration-fail" : "br-integration-wait");
+    badge.textContent = t(key);
   }
   function brCheck(root, id, key, required = true) {
     const wrap = document.createElement("label");
@@ -81,12 +92,16 @@
     wrap.id = "brHelpers";
     wrap.className = "wide br-helpers";
     $("common").append(wrap);
-    const watch = $("documento");
+    const watch = $("documento"), badge = brIntegrationBadge("brDriverIntegration");
+    const docLabel = $("field-documento").children[0];
+    docLabel.classList.add("br-document-heading");
+    docLabel.append(badge);
     watch.addEventListener("input", () => {
       const epoch = ++brArrivalEpoch,
         doc = watch.value;
       hint.textContent = "";
       hint.hidden = true;
+      brSetIntegrationBadge(badge, null);
       const cleaned = doc.replace(/\D/g, "");
       if (cleaned.length !== 11) return;
       setTimeout(() => {
@@ -96,20 +111,17 @@
           [unit, { documento: doc }],
           (r) => {
             if (epoch !== brArrivalEpoch || watch.value !== doc) return;
-            hint.textContent = [
-              brIntegrationMessage(r.integracao),
-              ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
-            ].join(" · ");
+            brSetIntegrationBadge(badge, r.integracao);
+            hint.textContent = r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo).join(" · ");
             hint.hidden = !hint.textContent;
-            hint.classList.toggle("br-danger", r.bloqueios.length > 0 || brIntegrationBlocks(r.integracao));
+            hint.classList.toggle("br-danger", r.bloqueios.length > 0);
           },
           {
             background: true,
             valid: () => epoch === brArrivalEpoch,
             onError: () => {
               if (epoch === brArrivalEpoch) {
-                hint.textContent = t("brLookupFailed");
-                hint.hidden = false;
+                brSetIntegrationBadge(badge, { estado: "ORIGEM_INDISPONIVEL" });
               }
             },
           },
@@ -200,7 +212,10 @@
     const docText = document.createElement("span");
     docText.dataset.t = "brHelperDocument";
     docText.textContent = t("brHelperDocument");
-    labelDoc.append(docText, " *", doc);
+    const docHeading = document.createElement("span"), badge = brIntegrationBadge();
+    docHeading.className = "br-document-heading";
+    docHeading.append(docText, " *", badge);
+    labelDoc.append(docHeading, doc);
     const labelName = document.createElement("label"),
       name = document.createElement("input");
     name.required = true;
@@ -225,6 +240,7 @@
         raw = doc.value;
       note.textContent = "";
       note.hidden = true;
+      brSetIntegrationBadge(badge, null);
       if (!brCpfValido(raw)) {
         note.textContent = raw ? t("brHelperCpfInvalid") : "";
         note.hidden = !raw;
@@ -242,17 +258,15 @@
             return;
           if (!name.value && name.value === previous && r.pessoa)
             name.value = r.pessoa.nome;
-          note.textContent = [
-            brIntegrationMessage(r.integracao),
-            ...r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo),
-          ].join(" · ");
+          brSetIntegrationBadge(badge, r.integracao);
+          note.textContent = r.bloqueios.map((x) => t("brBlocked") + ": " + x.motivo).join(" · ");
           note.hidden = !note.textContent;
-          note.classList.toggle("br-danger", r.bloqueios.length > 0 || brIntegrationBlocks(r.integracao));
+          note.classList.toggle("br-danger", r.bloqueios.length > 0);
         },
         {
           background: true,
           onError: () => {
-            if (own === epoch) { note.textContent = t("brLookupFailed"); note.hidden = false; }
+            if (own === epoch) brSetIntegrationBadge(badge, { estado: "ORIGEM_INDISPONIVEL" });
           },
         },
       );
@@ -274,6 +288,7 @@
         { documento: doc.value, nome: name.value }, "BLOQUEAR"));
     state.doc = doc;
     state.name = name;
+    state.integrationBadge = badge;
     brHelpers.push(state);
     root.append(card);
   }
@@ -534,19 +549,18 @@
         brRestoreControls();
         for (const p of data.pessoas) {
           const line = document.createElement("p");
-          line.className = p.bloqueios.length || brIntegrationBlocks(p.integracao) ? "notice br-danger" : "muted";
-          line.textContent =
-            (p.documento === current.viagem.documento
-              ? current.viagem.motorista
-              : current.viagem.operacaoBR?.ajudantes?.find(
-                  (a) => a.documento === p.documento,
-                )?.nome || t("brHelper")) +
-            " · " +
-            p.documento +
-            " · " +
-            brIntegrationMessage(p.integracao);
+          line.className = "br-person-line";
+          const name = document.createElement("span"), documentLabel = document.createElement("span"), badge = brIntegrationBadge();
+          name.textContent = p.documento === current.viagem.documento ? current.viagem.motorista : current.viagem.operacaoBR?.ajudantes?.find(a => a.documento === p.documento)?.nome || t("brHelper");
+          documentLabel.textContent = p.documento;
+          documentLabel.className = "br-person-document";
+          brSetIntegrationBadge(badge, p.integracao);
+          line.append(name, documentLabel, badge);
           for (const b of p.bloqueios) {
-            line.textContent += " · " + t("brBlocked") + ": " + b.motivo;
+            const restriction = document.createElement("span");
+            restriction.className = "notice br-danger br-person-restriction";
+            restriction.textContent = t("brBlocked") + ": " + b.motivo;
+            line.append(restriction);
             if (config.operacaoBR.podeResolver)
               root.append(
                 actionButton("brUnlock", () =>
@@ -590,7 +604,7 @@
             );
           root.append(box);
         }
-        if (data.impedido) {
+        if (data.impedido && (data.pessoas.some(p => p.bloqueios.length) || data.ocorrencias.some(o => o.restritivo))) {
           const line = document.createElement("p");
           line.className = "notice br-danger";
           line.textContent = t("brEntryBlocked");

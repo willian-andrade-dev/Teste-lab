@@ -1,3 +1,19 @@
+# v0.38 — indicador de integração compacto
+
+Situação da integração em um indicador pequeno ao lado do documento, na chegada, nos ajudantes e na conferência de entrada:
+
+- **Integração aprovada**: verde.
+- **Integração reprovada**: vermelho.
+- **Não fez integração**: amarelo, quando não existe integração para o CPF.
+
+Nota e textos extensos foram removidos dessa área. Pendência e origem indisponível têm rótulos curtos amarelos distintos para não indicar ausência de integração quando a consulta não pôde confirmá-la. Integração desativada não ocupa espaço. Bloqueios manuais e erros de CPF continuam visíveis; impedimento de entrada e aprovação de 100% permanecem no servidor.
+
+**Atualizar de v0.37:** substituir **BrasilUI.html, Estilos.html e Index.html**, salvar e publicar **New version**, conferindo **teste 0.38**. Sem alteração do JSON, da sincronização ou das propriedades. [Passos](ATUALIZAR-INTEGRACAO-COMPACTA.txt).
+
+**Validação desta revisão:** 28 testes de interface BR e 119 de navegação simulados passaram; sem renderização real no navegador/tablet. Servidor não alterado; resultados das demais suítes da v0.37 preservados.
+
+---
+
 # v0.37 — integração pelo Score do Forms
 
 A integração pode ler apenas CPF, nome, data e **Score**, sem listar perguntas no JSON. O critério confirmado é **100% dos pontos**: `3 / 3` aprova, `2 / 3` reprova, vazio fica pendente. Frações aceitam decimais com ponto/vírgula; nota somente numérica exige total real declarado em `avaliacao.total`. Formato inválido, total zero, nota acima do total ou divergência de total configurado não aprovam. O modo anterior por questões continua disponível.

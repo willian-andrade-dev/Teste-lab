@@ -1,0 +1,28 @@
+ATUALIZACAO 0.38 - INTEGRACAO COMPACTA
+
+Partindo de 0.37, substituir:
+- HTML BrasilUI
+- HTML Estilos
+- HTML Index
+Salvar e publicar New version. Conferir teste 0.38.
+Nao precisa alterar o JSON INTEGRACAO_BR, sincronizacao ou propriedades.
+Nao executar preparacao/migracao nem apagar dados ou fila.
+
+Aprovada: indicador pequeno verde junto do documento.
+Reprovada: indicador pequeno vermelho junto do documento.
+Sem integracao encontrada: Nao fez integracao, em amarelo.
+Pendencia e indisponibilidade de consulta: indicadores curtos amarelos.
+Integracao desativada: indicador oculto.
+Sem nota, explicacao extensa ou painel de integracao na chegada/entrada.
+Ajudantes seguem o mesmo visual. Bloqueio manual/erro de CPF continuam visiveis.
+A exigencia de integracao aprovada e as regras do servidor nao mudaram.
+
+CONFERENCIA NO TABLET
+- Conferir tres cores junto ao documento na chegada e na entrada.
+- Trocar CPF: indicador antigo some antes da resposta da nova consulta.
+- Conferir ajudante, bloqueio manual, CPF invalido e tema escuro.
+- Conferir que reprovado continua impedido se exigir:true.
+
+VALIDACAO LOCAL: 28 testes de interface BR + 119 de navegacao simulados.
+Sem renderizacao real no navegador/tablet nesta revisao.
+RECUPERACAO: restaurar os tres HTMLs anteriores juntos e publicar nova versao.

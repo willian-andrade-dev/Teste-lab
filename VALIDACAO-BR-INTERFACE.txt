@@ -24,6 +24,6 @@ PASS Consultas de foto, histórico e transferência deixam navegação disponív
 PASS Entrada de serviço fecha após persistência local sem esperar nova consulta
 PASS Atualizar viagem não renova validade do estoque antigo
 PASS Remoção antes da resposta do pátio não ressuscita a placa
-PASS Reprovação mostra nota, orienta refazer e mantém entrada desabilitada
-PASS Aviso diferencia modo de teste, aprovação, pendência e ausência de integração nos três idiomas
+PASS Integração fica compacta junto do documento e reprovação mantém entrada desabilitada
+PASS Indicadores curtos distinguem ausência, pendência e indisponibilidade e não reutilizam estado anterior
 VM/DOM simulados. Sem renderização real ou tablet físico.

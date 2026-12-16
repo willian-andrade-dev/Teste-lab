@@ -78,8 +78,8 @@ Inicialmente manter exigir:false e homologada:false para conferir resultados.
 Para efetivamente impedir entrada sem aprovacao, usar exigir:true e
 homologada:true depois da conferencia. A regra inclui ajudantes.
 A ultima resposta por instante da origem determina o estado da pessoa;
-aprovacao nao remove bloqueios manuais. A UI orienta reprovado a refazer e
-explica quando o resultado esta apenas em modo de teste.
+aprovacao nao remove bloqueios manuais. A UI mostra a situacao em indicador compacto junto ao documento.
+A partir de 0.38, nao mostra nota nem explicacoes longas nessa area.
 Depois de cada nova resposta, repetir a sincronizacao ou usar o agendamento
 opcional descrito abaixo. maxIdadeHoras limita a idade da sincronizacao, nao
 estabelece validade do treinamento.

@@ -38,4 +38,8 @@ PASS Configuração periódica é explícita, não duplica gatilhos e pode ser d
 PASS Rotina agendada usa autor efetivo e não altera país/sessão web
 PASS Falha após copiar integração retoma projeções de cadastro sem duplicar resposta
 PASS Falha de chegada após snapshot retoma mesma viagem sem perder ajudantes ou duplicar fonte
+PASS Fila revalida bloqueio criado depois da consulta sem autorizar entrada do serviço
+PASS Fila recusa ocorrência nova ainda não conferida
+PASS Ocorrência restritiva de caminhão sem carreta bloqueia entrada em Jaguaré
+PASS Busca pontual de motorista não lê cadastro completo e filtra país
 Sheets, Drive, identidade e relógio simulados. Sem configuração Google real.

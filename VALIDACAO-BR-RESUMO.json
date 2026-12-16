@@ -1,8 +1,8 @@
 {
-  "aplicacao": "0.35",
-  "nodeSimulados": 540,
+  "aplicacao": "0.36",
+  "nodeSimulados": 551,
   "pythonSQLiteLocais": 5,
-  "total": 545,
+  "total": 556,
   "suites": [
     {
       "suite": "arquivamento.cjs",
@@ -14,11 +14,11 @@
     },
     {
       "suite": "br-interface.cjs",
-      "aprovados": 19
+      "aprovados": 26
     },
     {
       "suite": "br-operacional.cjs",
-      "aprovados": 40
+      "aprovados": 44
     },
     {
       "suite": "chegada.cjs",
@@ -59,6 +59,6 @@
   ],
   "googleReal": false,
   "tabletFisico": false,
-  "visualReal": "NAO_EXECUTADO: Chromium ausente/incompleto; download HTTP 403/400",
+  "visualReal": "NAO_EXECUTADO: /usr/bin/chromium aponta para /usr/lib/chromium/chromium ausente",
   "limites": "Testes funcionais com Sheets/Drive/identidade/relogio/DOM simulados; nao representam carga, latencia Google ou capacidade para 50-100 usuarios."
 }

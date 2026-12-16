@@ -1,3 +1,17 @@
+# v0.36 — troca de carretas, ocorrências e envio em segundo plano
+
+- Botões Trocar/Concluir alinhados com largura fixa; × remove a linha adicionada ou deixa a carreta na unidade. O editor abre antes da resposta do pátio. Estoque recente da própria unidade pode ser reutilizado por até 30 segundos; a data do estoque não se renova ao atualizar apenas uma viagem. Seleção e conferência continuam obrigatórias.
+- Ocorrências identificadas pela placa, sem repetir a mesma placa. Veículo de transporte sem carreta também permite ocorrência, inclusive em Jaguaré; restrição dessa placa é conferida no servidor. Serviço não ganha ação de ocorrência de carreta. Checkbox de restrição alinhado no modal.
+- Empresa de serviço oferece sugestões do catálogo atual e mantém digitação livre. Transporte mantém a lista selecionável.
+- Entradas e saídas seguem para a fila persistente após validação local, sem segunda consulta de entrada/pátio antes de fechar a tela. A transação no servidor revalida bloqueios, ocorrências, revisão e estoque sob a proteção existente; nenhuma pendência é tratada como registro confirmado. Histórico, fotos e consulta de transferência deixam de bloquear a navegação; respostas antigas são descartadas.
+- Busca de motorista usa TextFinder na coluna Documento e lê somente as linhas encontradas no Google Sheets. Não foi medida a latência nas planilhas reais.
+
+**Atualizar de v0.35:** substituir **BrasilUI.html, Index.html, Estilos.html, Chegada.gs e OperacaoBR.gs**, salvar e publicar **New version**; conferir **teste 0.36**. Sem preparação, migração ou mudança de Script Properties. [Passos de atualização](ATUALIZAR-FLUXO-OPERACIONAL.txt).
+
+**556 verificações aprovadas:** 551 Node simuladas e 5 Python/SQLite locais, incluindo 26 de interface BR e 44 de servidor BR. Restrição nova após abrir a vistoria é recusada no processamento da fila. Navegação, Colômbia, persistência e arquivamento passaram. **Validação visual real pendente:** o executável Chromium deste ambiente está incompleto; não houve Apps Script, planilha corporativa ou tablet físico. [Resultados](VALIDACAO-BR-RESUMO.json).
+
+---
+
 # v0.35 — troca de placas na própria linha e saída compacta
 
 - CPF inválido de ajudante mostra **CPF do ajudante inválido. Confira os 11 dígitos.** junto ao campo; não dispara consulta ao servidor com CPF inválido. Falha de consulta permanece uma mensagem distinta.
@@ -1028,5 +1042,6 @@ Relatórios de acesso, chegada e operação estão no pacote, com testes execut�
 Testes adicionais de sessão: testes/sessao.cjs e VALIDACAO-SESSAO.txt. Documentação do armazenamento por conta: https://developers.google.com/apps-script/guides/properties.
 
 Testes adicionais de gravação incremental: testes/gravacao.cjs e VALIDACAO-GRAVACAO.txt.
+
 
 

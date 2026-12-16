@@ -1,0 +1,35 @@
+ATUALIZACAO 0.36 - FLUXO OPERACIONAL
+
+Partindo de 0.35, substituir estes CINCO arquivos juntos:
+- HTML BrasilUI
+- HTML Index
+- HTML Estilos
+- Script Chegada
+- Script OperacaoBR
+
+Salvar e publicar: Deploy > Manage deployments > Edit > New version > Deploy.
+Reabrir o aplicativo e conferir teste 0.36.
+Nao executar preparacao/migracao nem alterar Script Properties.
+Nao apagar planilhas, fila persistente ou registros.
+
+CONFERENCIA NO TABLET / GOOGLE (PENDENTE)
+1. Saida: botoes Trocar/Concluir na mesma coluna; editor abre imediatamente.
+2. Adicionar segunda carreta e remover pelo x, antes e depois de selecionar.
+3. Remover primeira carreta com segunda preenchida: segunda passa para primeira.
+4. Pátio ainda carregando: editor abre; selecao aguarda resposta. Conferir indisponibilidade.
+5. Transferencia com duas carretas: cada acao de ocorrencia identifica sua placa.
+6. Jaguare: ocorrencia disponivel para carreta ou caminhao sem carreta; servico sem acao de carreta.
+7. Checkbox Restringir entrada ate resolucao alinhado com o texto.
+8. Servico: empresa mostra sugestoes e aceita nova empresa; transporte oferece selecao.
+9. Enviar entrada/saida/servico: tela fecha apos salvar na fila local. Acompanhar pendentes ate confirmacao.
+10. Bloqueio ou estoque alterado por outro operador: servidor recusa e mantem falha visivel na fila.
+11. Consultar historico, foto e transferencia sem bloquear navegacao. Trocar unidade durante consulta.
+12. Retrato/paisagem, celular estreito, temas claro/escuro, Brasil e Colombia.
+
+VALIDACAO LOCAL
+551 verificacoes Node simuladas + 5 Python/SQLite aprovadas.
+Sem teste real de latencia Google. Chromium local incompleto; visual real pendente.
+
+RECUPERACAO
+Restaurar os cinco arquivos anteriores juntos e publicar uma nova versao.
+Nao apagar a fila: envios nao confirmados precisam manter a identidade para reenvio seguro.

@@ -1,0 +1,36 @@
+AUTORIZAR MAILAPP E RECUPERAR ENVIO SEM PERMISSAO
+
+O erro "You do not have permission to call MailApp.sendEmail" indica que
+essa execucao nao recebeu a permissao de envio. Isso pode ocorrer com
+manifesto antigo, consentimento pendente ou deployment anterior.
+
+1. Substituir NotificacoesEHS.gs pela versao atual do repositorio.
+2. Conferir/substituir appsscript.json pelo manifesto atual do repositorio.
+   Nao apagar os outros escopos. Deve existir em oauthScopes:
+   https://www.googleapis.com/auth/script.send_mail
+   Para mostrar esse arquivo: Configuracoes do projeto > Mostrar arquivo
+   de manifesto appsscript.json no editor. Salvar o projeto.
+3. No seletor de funcoes do editor, selecionar verificarPermissaoEnvioEhs.
+4. Clicar Executar, Revisar permissoes, escolher a conta e permitir envio.
+   Essa funcao so consulta a cota de email; nao envia mensagem.
+5. Conferir no registro: autorizado:true e emailEnviado:false.
+6. Publicar Deploy > Manage deployments > Edit > New version > Deploy.
+7. Reabrir o aplicativo e clicar Solicitar e-mail ao EHS no pedido ja retido.
+   Nao precisa criar nova chegada/retencao ou apagar linha de notificacoes.
+
+Se a aplicacao executa como proprietario, a autorizacao precisa estar na
+conta proprietaria. Se executa como usuario, a conta que usa a aplicacao
+precisa conceder a permissao. Uma politica Workspace pode exigir suporte
+administrativo se a tela mostrar bloqueio em vez de consentimento.
+
+RECUPERACAO NA CORRECAO ATUAL
+Recusa explicita de permissao para chamar MailApp.sendEmail e registrada
+como SEM_PERMISSAO e pode ser repetida apos autorizar. Linhas antigas INCERTO
+com essa mesma recusa explicita tambem sao reconhecidas, sem excluir dados.
+ENVIADO, envio ainda em andamento e falhas genericamente incertas continuam
+sem novo disparo automatico. Erro ao registrar confirmacao depois de enviar
+nao pode ser confundido com falta de permissao anterior ao envio.
+
+VALIDACAO LOCAL: 73 testes de servidor BR passaram, com MailApp/Sheets
+simulados. Inclui falta de permissao, recuperacao, registro antigo, falha
+apos envio e diagnostico sem envio. Nenhum email real foi enviado pelo assistente.

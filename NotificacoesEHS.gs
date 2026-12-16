@@ -39,8 +39,20 @@ function brEhsMensagem_(c,v,event,config,url) {
     subject:'[EHS] Solicitação de liberação · '+v.unidade+' · '+v.placa1,
     body,htmlBody:'<p>'+brEhsHtml_(body).replace(/\n/g,'<br>')+'</p><p><a href="'+brEhsHtml_(aprovar)+'">APROVAR APÓS CONFERIR RESPOSTA</a> · <a href="'+brEhsHtml_(recusar)+'">MANTER FORA / RECUSAR</a></p>'};
 }
+/** Só a recusa explícita da chamada MailApp é prova de que não houve envio. */
+function brEhsSemPermissao_(erro) {
+  const text=String(erro?.message || erro || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return /^(?:Exception:\s*)?(?:You do not have permission to call|Specified permissions are not sufficient to call|Voce nao tem permissao para chamar|Nao tem permissao para chamar)\s+MailApp\.sendEmail\b/i.test(text);
+}
+/** Executar no editor para autorizar/verificar MailApp sem enviar mensagem. */
+function verificarPermissaoEnvioEhs() {
+  emailAtual_();
+  const quota=MailApp.getRemainingDailyQuota();
+  const r={autorizado:true,cotaDestinatariosDisponivel:quota,emailEnviado:false};
+  console.log(JSON.stringify(r));return r;
+}
 function brNotificarEhsRetencao_(d,resultado) {
-  let ss,sh,linha,event,c,config,msg;
+  let ss,sh,linha,event,c,config,msg,envioRetornou=false;
   try{
     const r=contextoUnidade_(d.unidade);c=r.contexto;if(c.pais.Pais!=='BR')return {estado:'NAO_APLICAVEL'};
     ss=planilhaPais_(c);const eventos=eventosV3_(ss);event=eventos.find(e=>e[1]===d.solicitacao&&e[3]===d.id&&e[4]===r.unidade.Codigo&&e[5]==='BR'&&e[6]==='RETER');
@@ -55,21 +67,24 @@ function brNotificarEhsRetencao_(d,resultado) {
     try{
       sh=brEhsLedger_(ss);const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,EHS_HEADERS_.length).getDisplayValues():[];
       const old=rows.findIndex(x=>x[0]===claim);
-      if(old>=0)return {estado:rows[old][5]==='ENVIADO'?'ENVIADO':'ENVIO_INCERTO',repetida:true};
-      linha=sh.getLastRow()+1;
+      const podeRepetir=old>=0&&(rows[old][5]==='SEM_PERMISSAO'||(rows[old][5]==='INCERTO'&&brEhsSemPermissao_(rows[old][7])));
+      if(old>=0&&!podeRepetir)return {estado:rows[old][5]==='ENVIADO'?'ENVIADO':'ENVIO_INCERTO',repetida:true};
+      linha=old>=0?old+2:sh.getLastRow()+1;
       sh.getRange(linha,1,1,EHS_HEADERS_.length).setNumberFormat('@').setValues([[claim,d.id,r.unidade.Codigo,config.to.join(','),config.cc.join(','),'ENVIANDO',new Date().toISOString(),'Solicitado por '+c.email].map(celulaTexto_)]);
       SpreadsheetApp.flush();
     }finally{lock.releaseLock();}
     msg=brEhsMensagem_(c,resultado.viagem,event,config,url);
     if(typeof MailApp==='undefined')falhar_('BR_EHS_ENVIO_INDISPONIVEL');
-    MailApp.sendEmail(msg);
+    MailApp.sendEmail(msg);envioRetornou=true;
     const finish=LockService.getScriptLock();finish.waitLock(30000);
     try{sh.getRange(linha,6,1,3).setValues([['ENVIADO',new Date().toISOString(),'']]);SpreadsheetApp.flush();}finally{finish.releaseLock();}
     return {estado:'ENVIADO'};
   }catch(e){
-    // Uma falha de e-mail não desfaz a retenção. Resultado incerto nunca é reenviado automaticamente.
-    if(sh&&linha){const lock=LockService.getScriptLock();let acquired=false;try{lock.waitLock(30000);acquired=true;sh.getRange(linha,6,1,3).setValues([['INCERTO',new Date().toISOString(),celulaTexto_(String(e.message||'ENVIO_INCERTO').slice(0,180))]]);SpreadsheetApp.flush();}catch{}finally{if(acquired)lock.releaseLock();}}
-    return {estado:'ENVIO_INCERTO',codigo:String(e.message||'ENVIO_INCERTO').slice(0,100)};
+    // Falha de permissão comprovadamente anterior ao envio pode ser repetida após autorizar.
+    const semPermissao=!envioRetornou&&brEhsSemPermissao_(e);
+    const detalhe=(envioRetornou?'APOS_ENVIO: ':'')+String(e.message||'ENVIO_INCERTO');
+    if(sh&&linha){const lock=LockService.getScriptLock();let acquired=false;try{lock.waitLock(30000);acquired=true;sh.getRange(linha,6,1,3).setValues([[semPermissao?'SEM_PERMISSAO':'INCERTO',new Date().toISOString(),celulaTexto_(detalhe.slice(0,180))]]);SpreadsheetApp.flush();}catch{}finally{if(acquired)lock.releaseLock();}}
+    return {estado:semPermissao?'SEM_PERMISSAO':'ENVIO_INCERTO',codigo:String(e.message||'ENVIO_INCERTO').slice(0,100)};
   }
 }
 function consultarNotificacaoEhsBackend(codigo,id) {
@@ -104,3 +119,4 @@ function prepararFluxosAuditadosBrasil() {
     const result={preparado:true,pais:'BR',colunas:['EmailEHS','EmailGestores'],destinatariosPreenchidos:false,emailEnviado:false};console.log(JSON.stringify(result));return result;
   }finally{lock.releaseLock();}
 }
+

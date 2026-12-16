@@ -67,4 +67,8 @@ PASS Aprovação EHS não supera bloqueio de documento ou integração exigida
 PASS Corrigir grupo retido gera nova solicitação EHS e invalida os links anteriores sem duplicar reenvio
 PASS Destinatário inválido ou unidade alheia não dispara e-mail e não desfaz retenção
 PASS Preparação de EHS adiciona somente cabeçalhos, não envia mensagens e preserva destinatários existentes
+PASS Permissão ausente não envia; depois de autorizar a mesma retenção pode ser solicitada sem apagar dados
+PASS Falha antiga INCERTO por permissão do MailApp pode recuperar envio, sem repetir falha genérica
+PASS Erro depois de MailApp retornar sucesso continua incerto e não pode gerar disparo duplicado
+PASS Diagnóstico de permissão só consulta cota, não envia email e deixa erro de autorização aparecer
 Sheets, Drive, identidade e relógio simulados. Sem configuração Google real.

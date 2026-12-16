@@ -1,3 +1,11 @@
+## Correção de permissão do e-mail EHS — v0.39
+
+Para erro **“You do not have permission to call MailApp.sendEmail”**, substituir **NotificacoesEHS.gs**, conferir **appsscript.json**, executar **verificarPermissaoEnvioEhs** no editor e autorizar. A função só consulta a cota; não envia e-mail. Publicar **New version** e usar **Solicitar e-mail ao EHS** no pedido já registrado. [Passo a passo copiável](AUTORIZAR-EMAIL-EHS.txt).
+
+A recusa explícita de permissão agora fica como **SEM_PERMISSAO** e pode ser repetida depois do consentimento. Registros antigos **INCERTO** com essa mesma recusa também podem recuperar o envio, sem excluir histórico. Envios confirmados, em andamento ou genericamente incertos continuam protegidos contra duplicação. **73 testes de servidor BR simulados passaram**; nenhum envio real foi feito pelo assistente.
+
+---
+
 # v0.39 — solicitações EHS e correções auditadas
 
 - **EHS:** a retenção confirmada gera e-mail aos destinatários da unidade, com gestores em cópia. EHS responde normalmente; gestor/admin confere a resposta e usa o link de aprovar/recusar, com nome, referência e justificativa. Links abrem conferência autenticada e não decidem por GET. A portaria continua sem poder aprovar/rejeitar. Aprovação não confirma entrada física nem supera integração/bloqueios.
@@ -1084,6 +1092,7 @@ Relatórios de acesso, chegada e operação estão no pacote, com testes execut�
 Testes adicionais de sessão: testes/sessao.cjs e VALIDACAO-SESSAO.txt. Documentação do armazenamento por conta: https://developers.google.com/apps-script/guides/properties.
 
 Testes adicionais de gravação incremental: testes/gravacao.cjs e VALIDACAO-GRAVACAO.txt.
+
 
 
 

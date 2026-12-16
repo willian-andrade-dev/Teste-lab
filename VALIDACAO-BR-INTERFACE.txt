@@ -15,6 +15,13 @@ PASS Vistoria aprovada oculta checklist e assinaturas e preserva justificativa
 PASS Pesquisa de entrada e saída é local e considera empresa/documento/placas
 PASS Tema e rótulos distinguem transporte e serviço; Colômbia mantém comportamento próprio
 PASS Novas mensagens estão disponíveis nos três idiomas
-PASS Conferência final de entrada detecta bloqueio novo antes de enviar para a fila
-PASS Conferência final exige confirmação de ocorrência criada depois de abrir vistoria
+PASS Trocar abre editor antes da resposta; consulta tardia mantém o editor aberto
+PASS Pátio recente permite troca imediata sem consulta duplicada
+PASS Remover linha adicionada vazia ou preenchida funciona e preserva outra placa
+PASS Ocorrências identificam placas únicas e incluem caminhão sem carreta em Jaguaré
+PASS Empresa de serviço oferece catálogo e permite texto livre
+PASS Consultas de foto, histórico e transferência deixam navegação disponível e ignoram unidade anterior
+PASS Entrada de serviço fecha após persistência local sem esperar nova consulta
+PASS Atualizar viagem não renova validade do estoque antigo
+PASS Remoção antes da resposta do pátio não ressuscita a placa
 VM/DOM simulados. Sem renderização real ou tablet físico.

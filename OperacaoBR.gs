@@ -580,10 +580,9 @@ function brImpedimentos_(ss, row) {
       bloqueios: brRestricoes_(ss, "DOC|" + doc),
       integracao: brSituacaoIntegracao_(ss, doc),
     })),
-    ocorrencias = row
-      .slice(18, 20)
-      .filter(Boolean)
-      .flatMap((p) => brRestricoes_(ss, "PLACA|" + p));
+    trailers = [...new Set(row.slice(18, 20).filter(Boolean))],
+    plates = meta?.tipo === "SERVICO" || row[12] === "SERVICO" ? [] : trailers.length ? trailers : [row[17]].filter(Boolean),
+    ocorrencias = plates.flatMap((p) => brRestricoes_(ss, "PLACA|" + p));
   return {
     pessoas,
     ocorrencias,
@@ -830,4 +829,5 @@ function simularMelhoriasBrasil() {
   console.log(JSON.stringify(r));
   return r;
 }
+
 

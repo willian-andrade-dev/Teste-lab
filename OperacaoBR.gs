@@ -149,6 +149,8 @@ function brConfiguracaoPublica_(ss, c, u) {
   const cfg = brConfig_();
   return {
     versao: "BR-3",
+    fluxosAuditados: typeof brPodeCorrigir_ === "function",
+    podeCorrigir: typeof brPodeCorrigir_ === "function" && brPodeCorrigir_(c),
     preparado: brEstruturaPronta_(ss),
     servicos: cfg.servicos,
     capacidade:
@@ -572,8 +574,8 @@ function consultarControlesBrasilBackend(codigo, filtro) {
     servidorUTC: new Date().toISOString(),
   };
 }
-function brImpedimentos_(ss, row) {
-  const meta = row.operacaoBR,
+function brImpedimentos_(ss, row, eventos = null) {
+  const meta = typeof brMetaEfetiva_ === "function" ? brMetaEfetiva_(row, eventos || eventosV3_(ss)) : row.operacaoBR,
     docs = [row[13], ...(meta?.ajudantes || []).map((a) => a.documento)],
     pessoas = docs.map((doc) => ({
       documento: doc,
@@ -601,8 +603,17 @@ function conferirEntradaBrasilBackend(codigo, id) {
   brAnexarVisitas_(ss, [row]);
   return brImpedimentos_(ss, row);
 }
-function brValidarMovimento_(ss, c, row, s, d, dados, acao, reenvio) {
+function brValidarMovimento_(ss, c, row, s, d, dados, acao, reenvio, eventos = []) {
   if (c.pais.Pais !== "BR") return;
+  if (typeof brValidarTrocaCavalo_ === "function" && acao === "SAIDA") brValidarTrocaCavalo_(ss,c,row,eventos,d,dados,reenvio);
+  if (typeof brValidarDecisaoEmail_ === "function" && ["APROVAR","REJEITAR"].includes(acao)) {
+    if (!reenvio) brValidarDecisaoEmail_(c,s,d,dados);
+    else if (d.canalAutorizacao === "EMAIL_EHS") {
+      const original = eventos.find(e=>e[1]===d.solicitacao);
+      const previous = original ? JSON.parse(original[10]) : null;
+      brValidarDecisaoEmail_(c,{retencaoEvento:previous?.eventoRetencao},d,dados);
+    }
+  }
   const novo = !!row.operacaoBR || d.versaoOperacaoBR === "BR-3";
   if (row.operacaoBR && d.versaoOperacaoBR !== "BR-3")
     falhar_("BR_ATUALIZACAO_NECESSARIA");
@@ -614,7 +625,7 @@ function brValidarMovimento_(ss, c, row, s, d, dados, acao, reenvio) {
       160,
       true,
     );
-    dados.canalAutorizacao = "EMAIL_INFORMADO";
+    dados.canalAutorizacao = d.canalAutorizacao === "EMAIL_EHS" ? "EMAIL_EHS" : "EMAIL_INFORMADO";
     dados.referenciaEmail = textoChegada_(
       d.referenciaEmail,
       "referenciaEmail",
@@ -624,7 +635,7 @@ function brValidarMovimento_(ss, c, row, s, d, dados, acao, reenvio) {
   }
   if (acao === "ENTRADA") {
     if (!reenvio) {
-      const check = brImpedimentos_(ss, row);
+      const check = brImpedimentos_(ss, row, eventos);
       if (check.impedido) falhar_("BR_ENTRADA_IMPEDIDA");
       if (
         check.ocorrencias.length &&
@@ -655,7 +666,7 @@ function brValidarMovimento_(ss, c, row, s, d, dados, acao, reenvio) {
     if (dados.carregado !== "SIM" && d.vazioConfirmado !== true)
       falhar_("BR_VAZIO_CONFIRMAR");
     dados.vazioConfirmado = d.vazioConfirmado === true;
-    const expected = [row[17], ...(dados.placasCarretasSaida || [])];
+    const expected = [dados.placaCavaloSaida || row[17], ...(dados.placasCarretasSaida || [])];
     if (
       !Array.isArray(d.placasConferidas) ||
       expected.some((p) => !d.placasConferidas.includes(p)) ||
@@ -688,7 +699,7 @@ function brChecklistProjecao_(ss, c, row, eventos) {
       {
         viagem: row[0],
         placas: [
-          row[17],
+          d.placaCavaloSaida || row[17],
           ...(d.placasCarretasSaida || row.slice(18, 20)),
         ].filter(Boolean),
         versao: d.versaoChecklist || d.versaoChecklistSaida || "LEGADO",
@@ -829,5 +840,6 @@ function simularMelhoriasBrasil() {
   console.log(JSON.stringify(r));
   return r;
 }
+
 
 

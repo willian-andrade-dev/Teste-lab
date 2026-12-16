@@ -1,0 +1,96 @@
+ATUALIZACAO 0.39 - EHS, AJUDANTES E TROCA DO CAVALO
+
+ATUALIZAR A PARTIR DE 0.38
+Substituir Scripts: Operacao, OperacaoBR, Patio, Chegada, ArquivoDados,
+ArquivoLoteDados e ArquivoConsulta.
+Substituir HTMLs: BrasilUI, Index e Estilos.
+Criar Scripts: CorrecoesBR e NotificacoesEHS.
+Criar HTML: CorrecoesBRUI.
+Atualizar appsscript.json com o manifesto do repositorio. Novo escopo:
+https://www.googleapis.com/auth/script.send_mail
+Se usa o manifesto periodico, o modelo docs/appsscript-periodico.json tambem
+foi atualizado, preservando os escopos existentes.
+
+Usar os arquivos juntos. Preservar IDs, Script Properties e fila persistente.
+Nao precisa refazer prepararOperacao nem migracao das chegadas.
+Nao alterar configuracao de Forms, transportadoras ou qualidade por esta feature.
+
+PREPARAR NA COPIA DE TESTES
+1. Salvar os arquivos no Apps Script.
+2. Como ADMINISTRADOR, selecionar Brasil no aplicativo e executar
+   obterSessaoBackend no editor; autorizar o novo escopo de envio de email.
+3. Executar prepararFluxosAuditadosBrasil. Cria, sem preencher destinatarios,
+   EmailEHS e EmailGestores a direita das colunas atuais da aba Unidades,
+   na PLANILHA DE CONTROLE. Preserva outras colunas e valores existentes.
+   Tambem prepara Notificacoes_EHS_v1 na planilha operacional BR.
+4. Na linha da unidade de teste, preencher EmailEHS e EmailGestores com os
+   enderecos de TESTE que receberao as mensagens. Aceita ; ou , para listas.
+   EmailEHS recebe o pedido; EmailGestores recebe copia. Responder direciona
+   ao primeiro gestor configurado; EHS pode usar Responder a todos.
+5. Publicar New version e reabrir o aplicativo. Conferir teste 0.39.
+6. Validar os roteiros abaixo antes de preencher destinatarios/base reais.
+
+FLUXO EHS
+- Vigilante registra motivo/checklist e envia para avaliacao (RETER).
+- A retencao fica registrada antes da tentativa de email. Veiculo fica fora.
+- O email pede parecer do EHS e leva links de APROVAR ou MANTER FORA/RECUSAR.
+- EHS responde pelo proprio email. O sistema NAO le a caixa de entrada.
+- Depois de conferir a resposta, GERENTE/ADMINISTRADOR abre o link, entra
+  com sua conta autorizada e confirma nome do autorizador EHS, referencia
+  da resposta e justificativa. Sem anexo obrigatorio.
+- Abrir o link nao registra decisao. Links antigos ou de outra unidade nao
+  permitem decidir um pedido alterado. Vigilante nao aprova nem rejeita.
+- Aprovar deixa LIBERADO; a portaria ainda precisa confirmar a entrada fisica.
+- Integracao reprovada, bloqueio de documento ou restricao de placa continuam
+  impedindo a entrada mesmo com autorizacao EHS de checklist.
+- Envio ausente/incerto e mostrado na confirmacao; nao e sucesso de entrega.
+  Solicitar e-mail ao EHS no painel tenta pedidos ainda nao enviados.
+- Reenvio da mesma revisao nao dispara mensagem duplicada. Envio incerto exige
+  conferir caixa de enviados/tratar manualmente; nao apagar notificacoes.
+
+CORRIGIR AJUDANTES
+- Portaria, gerente e administrador podem usar Corrigir ajudantes na entrada
+  de SERVICO, apos a chegada e ANTES da entrada fisica.
+- Pode incluir, retirar ou corrigir nomes/documentos. Motivo obrigatorio.
+- Guarda grupo anterior/novo, autor e instante em evento CORR_AJUDANTES;
+  nao reescreve Visitas_BR_v1 nem o snapshot da chegada.
+- CPF invalido, documento repetido e lista acima de 20 sao recusados.
+- Depois de salvar, os participantes efetivos sao conferidos novamente.
+- Se ja havia autorizacao, uma nova decisao e necessaria. Se a viagem estava
+  retida, o grupo corrigido gera solicitacao EHS atualizada; links antigos
+  deixam de valer. Reenvio nao duplica correcao ou email da mesma revisao.
+- Dentro da planta/concluido/recusado nao se altera grupo por este editor.
+
+TROCAR CAVALO NA SAIDA
+- Portaria, gerente e administrador podem usar Trocar na linha do cavalo.
+- Informar nova placa valida, motivo e conferir novamente a placa fisica.
+- Registra placa anterior/nova, motivo, autor e instante no evento de saida.
+- A placa original da chegada permanece no historico. Estoque de carretas
+  nao e usado como catalogo de cavalos.
+- Placa em outro registro ativo, igual a carreta selecionada ou em estoque
+  de carretas e recusada. Cavalo novo segue para o destino em transferencia.
+- Historico ativo/arquivado pode ser consultado pela placa de saida; as
+  correcoes e dados originais sobrevivem ao arquivamento.
+
+TESTES LOCAIS E LIMITES
+Servicos Google, MailApp, Sheets, Drive, identidade e DOM simulados.
+Nenhum email real foi enviado pelo assistente. Nao houve acesso a base
+corporativa, leitura de Gmail, homologacao de entregabilidade ou tablet real.
+Resultados por suite: VALIDACAO-BR-RESUMO.json.
+
+ROTEIRO DE TESTE REAL
+A. Reter viagem: receber email de teste e verificar nome/motivo/placas/unidade.
+B. EHS responder; gestor abrir link, conferir resposta e aprovar/recusar.
+C. Vigilante abrir link: nao deve conseguir decidir.
+D. Aprovar e depois confirmar entrada; conferir autoria da portaria e do EHS.
+E. Corrigir grupo antes da entrada; conferir CPF/bloqueios e historico.
+F. Corrigir grupo ja retido: receber pedido atualizado; link velho recusado.
+G. Saida com cavalo novo: conferir motivo, estoque, historico e transferencia.
+H. Repetir solicitacao, usar dois operadores e simular falha de rede.
+I. Temas claro/escuro, retrato/paisagem e regressao Colombia.
+
+RECUPERACAO
+Nao apagar eventos, notificacoes, fontes, carretas ou fila persistente.
+Depois de existirem CORR_AJUDANTES/trocas, nao voltar a codigo que ignore esses
+fatos: isso esconderia alteracoes ja registradas. Desligar destinatarios novos
+na copia de testes para suspender emails; preservar registros para analise.

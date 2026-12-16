@@ -1,0 +1,86 @@
+<script>
+function brCorrectionsUi(){return brUi()&&config.operacaoBR.fluxosAuditados===true&&config.operacaoBR.podeCorrigir===true;}
+function brOutgoingTractor(){return movement?.acao==='SAIDA'&&brCorrectionsUi()?(value('placaCavaloSaida')||movement.viagem.placa1):movement?.viagem?.placa1||'';}
+function brBuildTractorFields(){
+  if(!brCorrectionsUi())return;
+  const input=field('placaCavaloSaida',{max:12},'movementFields');
+  input.value=movement.viagem.placa1;input.autocapitalize='characters';input.style.textTransform='uppercase';
+  input.oninput=()=>{input.setCustomValidity('');if($('brPlate-0'))$('brPlate-0').checked=false;};
+  input.onchange=()=>{input.value=input.value.replace(/[\s-]/g,'').toUpperCase();brPlateChecks();};
+  field('motivoTrocaCavalo',{type:'textarea',max:1000,wide:true},'movementFields');
+  $('field-motivoTrocaCavalo').hidden=true;
+}
+function brToggleTractorEdit(){
+  if(!brCorrectionsUi())return;
+  movement.brEditing=movement.brEditing||{};
+  if(movement.brEditing[0]){
+    const input=$('placaCavaloSaida');input.value=input.value.replace(/[\s-]/g,'').toUpperCase();
+    if(!validatePlateField(input,true)||outgoingTrailers().includes(input.value)){message('PLATE_ERROR');input.focus();return;}
+  }
+  movement.brEditing[0]=!movement.brEditing[0];brPlateChecks();
+  if(movement.brEditing[0])$('placaCavaloSaida').focus();
+}
+function brOpenHelperCorrection(){
+  const current=movement;if(!brCorrectionsUi()||!current||!brService()||!['ENTRADA','RETER'].includes(current.acao))return;
+  $('brHelperCorrectionDialog')?.remove();
+  const dialog=document.createElement('dialog');dialog.id='brHelperCorrectionDialog';
+  const title=document.createElement('h2');title.textContent=t('brCorrectHelpers');dialog.append(title);
+  const form=document.createElement('form'),list=document.createElement('div'),rows=[];
+  const note=document.createElement('p');note.textContent=t('brCorrectionReview');note.className='muted';form.append(note,list);
+  const addRow=(person={})=>{
+    if(rows.length>=20)return;
+    const row=document.createElement('div');row.className='br-correction-person';
+    const doc=document.createElement('input'),name=document.createElement('input');doc.required=true;doc.maxLength=14;doc.inputMode='numeric';doc.setAttribute('aria-label',t('brHelperDocument'));doc.placeholder=t('brHelperDocument');name.required=true;name.maxLength=160;name.setAttribute('aria-label',t('brHelperName'));name.placeholder=t('brHelperName');
+    doc.value=person.documento||'';name.value=person.nome||'';
+    const item={row,doc,name};rows.push(item);
+    const remove=actionButton('brRemoveHelper',()=>{rows.splice(rows.indexOf(item),1);row.remove();});remove.textContent='×';remove.setAttribute('aria-label',t('brRemoveHelper'));remove.className='secondary';row.append(doc,name,remove);list.append(row);
+  };
+  for(const p of current.viagem.operacaoBR?.ajudantes||[])addRow(p);
+  const add=actionButton('brAddHelper',()=>addRow());add.className='secondary';form.append(add);
+  const label=document.createElement('label');label.textContent=t('brCorrectionReason');const reason=document.createElement('textarea');reason.required=true;reason.maxLength=1000;label.append(reason);form.append(label);
+  const send=document.createElement('button');send.type='submit';send.textContent=t('brSaveCorrection');
+  const cancel=actionButton('cancel',()=>closeDialog(dialog.id));cancel.className='secondary';const actions=document.createElement('div');actions.className='toolbar';actions.append(send,cancel);form.append(actions);
+  const status=document.createElement('p');status.className='notice';status.hidden=true;form.append(status);dialog.append(form);document.body.append(dialog);
+  const key=newKey();let sent=null;
+  form.onsubmit=e=>{
+    e.preventDefault();if(busy||movement!==current||!form.reportValidity())return;
+    const helpers=rows.map(x=>({documento:x.doc.value.trim(),nome:x.name.value.trim()}));
+    for(const item of rows){item.doc.setCustomValidity(brCpfValido(item.doc.value)?'':t('brHelperCpfInvalid'));if(!brCpfValido(item.doc.value)){item.doc.reportValidity();return;}}
+    const docs=[current.viagem.documento,...helpers.map(x=>x.documento)].map(x=>x.replace(/\D/g,''));if(new Set(docs).size!==docs.length){status.textContent=t('brDuplicatePerson');status.hidden=false;return;}
+    const d={id:current.viagem.id,unidade:unit,solicitacao:key,revisao:current.viagem.revisao,acao:'CORR_AJUDANTES',versaoOperacaoBR:'BR-3',ajudantes:helpers,motivo:reason.value.trim()};
+    if(sent&&JSON.stringify(sent)!==JSON.stringify(d)){status.textContent=t('brCorrectionRetrySame');status.hidden=false;return;}sent=d;
+    rpc('registrarMovimentoBackend',[d],r=>{closeDialog(dialog.id);applyTrip(r.viagem);if(movement===current)openMovement(r.viagem,'ENTRADA');message('done',r.notificacaoEHS&&r.notificacaoEHS.estado!=='ENVIADO'?t('brEhsMailPending'):'',true);},{onError:code=>{status.textContent=t(code);status.hidden=false;}});
+  };
+  showDialog(dialog.id);
+}
+function brAuditMovement(){
+  if(!brCorrectionsUi()||!movement)return;
+  if(['ENTRADA','RETER'].includes(movement.acao)&&brService()){
+    const b=actionButton('brCorrectHelpers',brOpenHelperCorrection);b.className='secondary';b.id='brCorrectHelpers';$('movementButtons').append(b);
+  }
+  if(movement.emailContext&&['APROVAR','REJEITAR'].includes(movement.acao)){
+    for(const key of ['autorizadorExterno','referenciaEmail']){
+      if(!$(key))field(key,{required:true,max:key==='referenciaEmail'?500:160,wide:true},'movementFields');
+      $(key).required=true;$('required-'+key).hidden=false;
+    }
+    const note=document.createElement('p');note.className='notice wide';note.textContent=t('brEmailDecisionNotice');$('movementFields').append(note);
+  }
+  brRenderCorrectionHistory(movement.viagem);
+}
+function brRenderCorrectionHistory(v){
+  if(!v.historicoCorrecoes?.length)return;
+  const box=document.createElement('details');box.className='wide';const title=document.createElement('summary');title.textContent=t('brCorrectionHistory');box.append(title);
+  for(const x of v.historicoCorrecoes){const line=document.createElement('p'),d=x.dados;line.textContent=formatTransferTime(x.utc)+' · '+x.nome+' <'+x.autor+'> · '+(x.acao==='SAIDA'?d.trocaCavalo.anterior+' → '+d.trocaCavalo.nova+' · '+d.trocaCavalo.motivo:((d.ajudantesAntes||[]).map(a=>a.nome+' ('+a.documento+')').join(', ')||'—')+' → '+((d.ajudantesDepois||[]).map(a=>a.nome+' ('+a.documento+')').join(', ')||'—')+' · '+d.motivo);box.append(line);}
+  $('movementFields').append(box);
+}
+function brOpenEmailDecision(link){
+  if(!brUi()||!['APROVAR','REJEITAR'].includes(link.acao)||!['GERENTE','ADMINISTRADOR'].includes(session?.perfil)){message('ACCESS');return;}
+  const v=painel.entrada.find(x=>x.id===link.viagem);
+  if(!v||v.retencaoEvento!==link.retencao||v.revisao!==link.revisao||v.status!=='AGUARDANDO_AUTORIZACAO'){message('brEmailStale');return;}
+  openMovement(v,link.acao,{emailContext:{eventoRetencao:link.retencao,revisaoEmail:link.revisao}});
+}
+function brAppendEhsAction(actions,v){
+  if(!brUi()||!config.operacaoBR.fluxosAuditados||v.status!=='AGUARDANDO_AUTORIZACAO'||pendingFor(v))return;
+  const b=actionButton('brRequestEhs',()=>rpc('solicitarNotificacaoEhsBackend',[unit,v.id],r=>message(r.estado==='ENVIADO'?'brEhsSent':'brEhsMailPending','',r.estado==='ENVIADO')));b.className='secondary';actions.append(b);
+}
+</script>

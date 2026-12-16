@@ -254,6 +254,7 @@ function arqObservacoesVarios_(ss, items) {
           ...new Set([
             ...r.slice(17, 20).filter(Boolean),
             ...(v.saida?.placasCarretasSaida || []),
+        ...(v.saida?.placaCavaloSaida ? [v.saida.placaCavaloSaida] : []),
           ]),
         ].map((x) => "P|" + x),
       ];
@@ -370,3 +371,4 @@ function arqPublicarVarios_(hist, c, items) {
       .setValues(Array.from({ length: count }, () => ["CONFIRMADO"]));
   }
 }
+

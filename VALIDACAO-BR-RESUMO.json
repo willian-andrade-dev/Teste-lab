@@ -1,12 +1,12 @@
 {
-  "aplicacao": "0.38",
-  "nodeSimulados": 562,
+  "aplicacao": "0.39",
+  "nodeSimulados": 584,
   "pythonSQLiteLocais": 5,
-  "total": 567,
+  "total": 589,
   "suites": [
     {
       "suite": "arquivamento.cjs",
-      "aprovados": 113
+      "aprovados": 114
     },
     {
       "suite": "autorizacao.cjs",
@@ -14,11 +14,11 @@
     },
     {
       "suite": "br-interface.cjs",
-      "aprovados": 28
+      "aprovados": 33
     },
     {
       "suite": "br-operacional.cjs",
-      "aprovados": 53
+      "aprovados": 69
     },
     {
       "suite": "chegada.cjs",
@@ -60,6 +60,6 @@
   "googleReal": false,
   "tabletFisico": false,
   "visualReal": "NAO_EXECUTADO: /usr/bin/chromium aponta para /usr/lib/chromium/chromium ausente",
-  "limites": "Testes funcionais com Sheets/Drive/identidade/relogio/DOM simulados; nao representam carga, latencia Google ou capacidade para 50-100 usuarios.",
-  "verificacaoDestaRevisao": "28 testes de interface BR e 119 de navegação executados; servidor não alterado; demais suítes correspondem à v0.37."
+  "limites": "Serviços Google/Drive/Sheets/MailApp, identidade, relógio e DOM simulados. Não houve envio/recebimento real, leitura de caixa de entrada, base corporativa, homologação visual em tablet ou medição de carga/latência Google.",
+  "emailRealEnviado": false
 }

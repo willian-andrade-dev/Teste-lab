@@ -26,4 +26,9 @@ PASS Atualizar viagem não renova validade do estoque antigo
 PASS Remoção antes da resposta do pátio não ressuscita a placa
 PASS Integração fica compacta junto do documento e reprovação mantém entrada desabilitada
 PASS Indicadores curtos distinguem ausência, pendência e indisponibilidade e não reutilizam estado anterior
+PASS Troca do cavalo usa editor na própria linha, motivo obrigatório e invalida somente a placa alterada
+PASS Correção de ajudantes envia comando distinto com revisão e motivo e recarrega conferência
+PASS Link de e-mail abre conferência autenticada sem gravar decisão e exige nome e referência
+PASS Link antigo ou aberto pela portaria não oferece aprovação
+PASS Solicitar EHS está disponível para portaria sem expor decisão de gestor
 VM/DOM simulados. Sem renderização real ou tablet físico.

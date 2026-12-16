@@ -353,7 +353,7 @@ function arqConfirmarReenvio_(a, hash, c, unit) {
   arqEscopo_(a.ref, c, unit);
   if (a.ref[7] !== hash || a.ref[8] !== c.email)
     falhar_("SOLICITACAO_CONFLITANTE");
-  return Object.assign(viagemPublica_(a.pacote.viagem, a.pacote.eventos), {
+  return Object.assign(arqResumo_(a.pacote), {
     repetida: true,
     arquivada: true,
   });
@@ -591,6 +591,7 @@ function arqObservacoesSalvar_(ss, p) {
         ...new Set([
           ...r.slice(17, 20).filter(Boolean),
           ...(v.saida?.placasCarretasSaida || []),
+        ...(v.saida?.placaCavaloSaida ? [v.saida.placaCavaloSaida] : []),
         ]),
       ].map((x) => "P|" + x),
     ],
@@ -698,8 +699,10 @@ function arqIndexarFontes_(rows, events) {
 
 /** Resumo histórico inclui a saída efetiva; o DTO operacional mantém seu contrato anterior. */
 function arqResumo_(p) {
+  const row = Object.assign(p.viagem.slice(), {operacaoBR:p.operacaoBR || p.viagem.operacaoBR || null});
   return {
-    ...viagemPublica_(p.viagem, p.eventos),
+    ...viagemPublica_(row, p.eventos),
     saida: entradaPublica_(estadoViagem_(p.viagem, p.eventos).saida),
   };
 }
+

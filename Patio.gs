@@ -14,7 +14,7 @@ function carretasPatio_(rows,eventos,pais,unidade){
 }
 function listarCarretasPatioBackend(codigo){const r=contextoUnidade_(codigo),ss=planilhaPais_(r.contexto);return carretasPatio_(rowsChegadas_(ss).rows,eventosV3_(ss),r.contexto.pais.Pais,r.unidade.Codigo);}
 function placasSaida_(d,row,rows,eventos){if(row[3]==='BR'&&(row[12]==='SERVICO'||row.operacaoBR?.tipo==='SERVICO')){if(d.trocarCarretas==='SIM'||d.placasCarretasSaida?.length)falhar_('BR_SERVICO_SEM_ESTOQUE');return row.slice(18,20).filter(Boolean);}const originais=row.slice(18,20).filter(Boolean);let placas=originais;if(d.trocarCarretas==='SIM'){if(!Array.isArray(d.placasCarretasSaida)||d.placasCarretasSaida.length>2)falhar_('CARRETA_INVALIDA');placas=d.placasCarretasSaida.map(p=>placaPatio_(p));}else if(d.trocarCarretas&&d.trocarCarretas!=='NAO')falhar_('CARRETA_INVALIDA');
- if(new Set(placas).size!==placas.length||placas.includes(row[17]))falhar_('CARRETA_INVALIDA');
+ if(new Set(placas).size!==placas.length||placas.includes(dadosCavaloSaida_(d,row)))falhar_('CARRETA_INVALIDA');
  const dentro=carretasPatio_(rows,eventos,row[3],row[4]);if(placas.some(p=>!dentro.some(c=>c.placa===p)))falhar_('CARRETA_INDISPONIVEL');return placas;
 }
 
@@ -43,3 +43,6 @@ function adicionarCarretaPatioBackend(d){
   SpreadsheetApp.flush();return {patio:carretasPatio_(rows,eventos,c.pais.Pais,r.unidade.Codigo),servidorUTC:new Date().toISOString(),repetida:!!anterior};
  }finally{lock.releaseLock();}
 }
+
+
+function dadosCavaloSaida_(d,row){return row[3]==='BR'&&d.placaCavaloSaida?placaChegada_(d.placaCavaloSaida,'BR',true):row[17];}

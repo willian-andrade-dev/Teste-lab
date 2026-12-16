@@ -211,7 +211,7 @@ function buscarHistoricoChegadaBackend(codigo,filtro) {
   if(!documento&&!placa)falhar_('FILTRO_OBRIGATORIO');
   const ss=planilhaPais_(r.contexto),eventos=eventosV3_(ss);
   const atuais=rowsChegadas_(ss).rows.filter(row=>row[3]===pais&&row[4]===r.unidade.Codigo&&
-    ((documento&&row[13]===documento)||(placa&&row.slice(17,20).includes(placa)))).slice(-20).reverse().map(row=>viagemPublica_(row,eventos));
+    ((documento&&row[13]===documento)||(placa&&(row.slice(17,20).includes(placa)||estadoViagem_(row,eventos).saida?.placaCavaloSaida===placa)))).slice(-20).reverse().map(row=>viagemPublica_(row,eventos));
   const antigos=typeof arqObservacoes_==='function'?arqObservacoes_(ss,r.contexto,[r.unidade.Codigo],{documento,placa}):[];return [...atuais,...antigos].sort((a,b)=>(b.chegadaUTC||'').localeCompare(a.chegadaUTC||'')).slice(0,20);
 }
 
@@ -220,5 +220,6 @@ const MOTORISTA_HEADERS_=['Pais','Documento','Motorista','Empresa','Telefone','A
 function validarCadastroMotoristas_(ss){const sh=ss.getSheetByName('Motoristas_v3');if(sh&&sh.getLastRow())conferirCabecalho_(sh,MOTORISTA_HEADERS_);}
 function atualizarMotorista_(ss,row){validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3')||ss.insertSheet('Motoristas_v3');if(!sh.getLastRow()){sh.getRange(1,1,1,MOTORISTA_HEADERS_.length).setValues([MOTORISTA_HEADERS_]).setFontWeight('bold');sh.setFrozenRows(1);}const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues():[];const index=rows.findIndex(x=>x[0]===row[3]&&String(x[1]).replace(/[.\s-]/g,'').toUpperCase()===row[13]);if(index>=0&&rows[index][5]>=row[6])return;const values=[row[3],row[13],row[14],row[16],row[15],row[6],row[0]];sh.getRange(index>=0?index+2:sh.getLastRow()+1,1,1,values.length).setNumberFormat('@').setValues([values.map(celulaTexto_)]);}
 function buscarMotoristaBackend(codigo,documento){const r=contextoUnidade_(codigo),c=r.contexto,ss=planilhaPais_(c);const doc=documentoChegada_(documento,c.pais.Pais);validarCadastroMotoristas_(ss);const sh=ss.getSheetByName('Motoristas_v3');if(!sh||sh.getLastRow()<2)return null;const range=sh.getRange(2,2,sh.getLastRow()-1,1),matches=typeof range.createTextFinder==='function'?range.createTextFinder(doc).matchEntireCell(true).matchCase(true).findAll().map(x=>sh.getRange(x.getRow(),1,1,MOTORISTA_HEADERS_.length).getDisplayValues()[0]):sh.getRange(2,1,sh.getLastRow()-1,MOTORISTA_HEADERS_.length).getDisplayValues();const row=matches.find(x=>x[0]===c.pais.Pais&&x[1]===doc);return row?{documento:row[1],motorista:row[2],empresa:row[3],telefone:row[4]}:null;}
+
 
 

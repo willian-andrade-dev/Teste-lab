@@ -20,6 +20,7 @@ function arqConsultaLinha_(p) {
       ...new Set([
         ...r.slice(17, 20).filter(Boolean),
         ...(v.saida?.placasCarretasSaida || []),
+        ...(v.saida?.placaCavaloSaida ? [v.saida.placaCavaloSaida] : []),
       ]),
     ]),
     JSON.stringify(v),
@@ -603,3 +604,4 @@ function arqPublicarRelatorio_(hist, c, p, job) {
           .build(),
       );
 }
+

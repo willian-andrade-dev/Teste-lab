@@ -111,4 +111,5 @@ PASS Pacote H1 conserva classificação e ajudantes BR e cadastro atual permanec
 PASS Arquivar serviço não faz surgir carreta e checklist separado sobrevive à remoção de eventos
 PASS Bloqueio e ocorrência persistem após arquivar a viagem relacionada
 PASS Medicao de chamadas do arquivamento com foto
+PASS Histórico H1 preserva ajudantes corrigidos, placa de saída e reenvio da correção sem reescrever origem
 Serviços Google/Drive/Sheets simulados; sem migração real.

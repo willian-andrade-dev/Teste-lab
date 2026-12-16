@@ -497,6 +497,7 @@
       plates.id = "brPlateChecks";
       plates.className = "wide";
       root.insertBefore(plates, root.children[0]);
+      if (typeof brBuildTractorFields === "function") brBuildTractorFields();
       brPlateChecks();
       brCheck(root, "brEmptyVerified", "brEmptyVerified");
       brLoaded();
@@ -651,6 +652,7 @@
     return brUi() && movement?.acao === "SAIDA" && !!$("brPlateChecks");
   }
   function brBeginPlateEdit(index) {
+    if (index === 0 && typeof brToggleTractorEdit === "function") { brToggleTractorEdit(); return; }
     if (!movement || index < 1 || index > 2) return;
     if (brService()) return;
     if (movement.brEditing?.[index]) {
@@ -743,6 +745,7 @@
           row.append(remove);
         }
         let field;
+        if (i === 0 && $("field-placaCavaloSaida")) { field = $("field-placaCavaloSaida"); field.classList.add("br-inline-choice"); row.append(field); }
         if (i > 0) {
           field = $("field-saidaCarreta" + i);
           field.classList.add("br-inline-choice"); row.append(field);
@@ -752,8 +755,8 @@
       }
     }
     const selected = change ? [value("saidaCarreta1"), value("saidaCarreta2")] : [current.viagem.placa2 || "", current.viagem.placa3 || ""];
-    const plates = [current.viagem.placa1, ...selected];
-    const duplicate = selected[0] && selected[0] === selected[1];
+    const plates = [typeof brOutgoingTractor === "function" ? brOutgoingTractor() : current.viagem.placa1, ...selected];
+    const duplicate = (selected[0] && selected[0] === selected[1]) || selected.some(p => p && p === plates[0]);
     for (const [i, slot] of current.brPlateRows.entries()) {
       const plate = plates[i] || "";
       const original = i === 0 ? plate : current.viagem[i === 1 ? "placa2" : "placa3"];
@@ -765,16 +768,16 @@
         }
         if (!current.brPlateResolved?.[i]) current.brEditing[i] = true;
       }
-      const editing = i > 0 && !brService() && current.brEditing[i] === true;
+      const editing = (i === 0 ? !!$("placaCavaloSaida") : !brService()) && current.brEditing[i] === true;
       slot.row.hidden = i > 0 && !plate && (!original || current.brRemoved?.[i]) && !editing;
       slot.label.textContent = plate || t("noTrailer");
       slot.label.hidden = editing;
-      slot.toggle.hidden = i === 0 || brService();
+      slot.toggle.hidden = i === 0 ? !$("placaCavaloSaida") : brService();
       slot.toggle.disabled = false;
       slot.toggle.textContent = t(editing ? "brFinishPlateEdit" : "brChangePlate");
       slot.toggle.setAttribute("aria-expanded", String(editing));
       if (i > 0) $("saidaCarreta" + i).setAttribute("aria-label", t(i === 1 ? "placa2" : "placa3"));
-      if (slot.field) { slot.field.hidden = !editing; $("saidaCarreta" + i).disabled = !change || !current.patioPronto; }
+      if (slot.field) { slot.field.hidden = !editing; if(i === 0) $("placaCavaloSaida").disabled = !editing; else $("saidaCarreta" + i).disabled = !change || !current.patioPronto; }
       if (slot.check.dataset.plate !== plate) slot.check.checked = false;
       slot.check.dataset.plate = plate;
       slot.check.disabled = !plate || editing || !!duplicate || (i > 0 && !brService() && !current.placasPatio?.includes(plate));
@@ -791,6 +794,12 @@
       current.brPlateRows[1].field.hidden = false;
       $("saidaCarreta1").required = true;
     } else $("saidaCarreta1").required = false;
+    if ($("motivoTrocaCavalo")) {
+      const changed = plates[0] !== current.viagem.placa1;
+      $("field-motivoTrocaCavalo").hidden = !changed;
+      $("motivoTrocaCavalo").required = changed;
+      $("motivoTrocaCavalo").disabled = !changed;
+    }
     updateOutgoingPlateSummary();
   }
   function brLoaded() {
@@ -809,6 +818,9 @@
     if (d.acao === "APROVAR") {
       d.autorizadorExterno = value("autorizadorExterno");
       d.referenciaEmail = value("referenciaEmail");
+    }
+    if (movement.emailContext && ["APROVAR","REJEITAR"].includes(d.acao)) {
+      Object.assign(d, movement.emailContext, {canalAutorizacao:"EMAIL_EHS",autorizadorExterno:value("autorizadorExterno"),referenciaEmail:value("referenciaEmail")});
     }
     if (d.acao === "ENTRADA") {
       if (!movement.brChecked) {
@@ -842,7 +854,13 @@
     }
     if (d.acao === "SAIDA") {
       d.vazioConfirmado = $("brEmptyVerified")?.checked === true;
-      const placas = [movement.viagem.placa1, ...outgoingTrailers()];
+      const tractor = typeof brOutgoingTractor === "function" ? brOutgoingTractor() : movement.viagem.placa1;
+      if (tractor !== movement.viagem.placa1) {
+        if (movement.brEditing?.[0] || !value("motivoTrocaCavalo")) { message("brCorrectionReason"); return false; }
+        d.placaCavaloSaida = tractor;
+        d.motivoTrocaCavalo = value("motivoTrocaCavalo");
+      }
+      const placas = [tractor, ...outgoingTrailers()];
       d.placasConferidas = placas.filter((p, i) => $("brPlate-" + i)?.checked);
       if (d.placasConferidas.length !== placas.length) {
         message("brPlateVerified");
@@ -933,6 +951,7 @@
   }
 
 </script>
+
 
 
 

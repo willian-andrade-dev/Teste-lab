@@ -41,10 +41,11 @@ function estadoViagem_(row,eventos){
  // Registros antigos já vistoriados preservam sua história; sem atendimento, precisam chegar à portaria.
  const historicoAtendido=transfer&&own.some(e=>['RETER','APROVAR','REJEITAR','ENTRADA','SAIDA','CONF_CHEGADA'].includes(e[6]));
  const pendente=transfer&&!historicoAtendido;
- const s={status:pendente?'EM_TRANSITO':row[5],revisao:0,chegadaUTC:pendente?'':row[6],confirmacaoChegadaUTC:'',entradaUTC:'',saidaUTC:'',entrada:null,saida:null,retencao:null,autorizacao:null,divergencia:'',autorizadoPor:'',agenteChegada:pendente?'':row[11],agenteEntrada:'',agenteSaida:''};
+ const s={status:pendente?'EM_TRANSITO':row[5],revisao:0,chegadaUTC:pendente?'':row[6],confirmacaoChegadaUTC:'',entradaUTC:'',saidaUTC:'',entrada:null,saida:null,retencao:null,retencaoEvento:'',autorizacao:null,divergencia:'',autorizadoPor:'',agenteChegada:pendente?'':row[11],agenteEntrada:'',agenteSaida:''};
  own.forEach(e=>{const o=eventoObjeto_(e);s.revisao++;
   if(o.acao==='CONF_CHEGADA'){s.status='AGUARDANDO_ENTRADA';s.chegadaUTC=o.utc;s.confirmacaoChegadaUTC=o.utc;s.agenteChegada=o.nome+' <'+o.autor+'>';}
-  if(o.acao==='RETER'){s.status='AGUARDANDO_AUTORIZACAO';s.retencao=o.dados;s.divergencia=o.dados.divergencia;s.autorizacao=null;s.autorizadoPor='';}
+  if(o.acao==='RETER'){s.status='AGUARDANDO_AUTORIZACAO';s.retencao=o.dados;s.retencaoEvento=o.id;s.divergencia=o.dados.divergencia;s.autorizacao=null;s.autorizadoPor='';}
+  if(o.acao==='CORR_AJUDANTES'&&s.retencao){s.status='AGUARDANDO_AUTORIZACAO';s.autorizacao=null;s.autorizadoPor='';}
   if(o.acao==='APROVAR'){s.status='LIBERADO';s.autorizacao=o;s.autorizadoPor=o.dados.autorizadorExterno||o.nome+' <'+o.autor+'>';}
   if(o.acao==='REJEITAR'){s.status='RECUSADO';s.autorizacao=o;s.autorizadoPor=o.nome+' <'+o.autor+'>';s.divergencia=o.dados.justificativa;}
   if(o.acao==='ENTRADA'){s.status='DENTRO_UNIDADE';s.entrada=o.dados;s.entradaUTC=o.utc;s.agenteEntrada=o.nome+' <'+o.autor+'>';}
@@ -59,9 +60,9 @@ function viagemPublica_(row,eventos){
  const s=estadoViagem_(row,eventos),transfer=transferenciaAutomatica_(row),summary=resumoChegada_(row);
  // Só a reserva automática precisa substituir a data imutável da saída pela chegada confirmada.
  if(transfer){summary.data=s.chegadaUTC?Utilities.formatDate(new Date(s.chegadaUTC),'America/Sao_Paulo','yyyy-MM-dd'):'';summary.hora=s.chegadaUTC?Utilities.formatDate(new Date(s.chegadaUTC),'America/Sao_Paulo','HH:mm:ss'):'';}
- return Object.assign(summary,{operacaoBR:row.operacaoBR||null,telefone:row[15],chegadaUTC:s.chegadaUTC,oficial:s.agenteChegada,
+ return Object.assign(summary,{operacaoBR:typeof brMetaEfetiva_==='function'?brMetaEfetiva_(row,eventos):row.operacaoBR||null,historicoCorrecoes:typeof brHistoricoCorrecoes_==='function'?brHistoricoCorrecoes_(row,eventos):[],retencaoEvento:s.retencaoEvento||'',telefone:row[15],chegadaUTC:s.chegadaUTC,oficial:s.agenteChegada,
   transferenciaRecebida:transfer,origem:transfer?row[26]:'',saidaOrigemUTC:transfer?row[6]:'',transitoMin:transfer&&s.confirmacaoChegadaUTC?minutos_(row[6],s.confirmacaoChegadaUTC):'',
-  placa3:row[19],temFotoConjunto:!!(s.saida&&s.saida.fotoConjuntoHash),temFotoLacreSaida:!!(s.saida&&s.saida.fotoLacreHash),temFotoLacre:!!(s.entrada&&s.entrada.fotoLacreHash),faturas:JSON.parse(row[23]||'[]'),lacres:JSON.parse(row[24]||'[]'),status:s.status,revisao:s.revisao,entrada:entradaPublica_(s.entrada),retencao:entradaPublica_(s.retencao),divergencia:s.divergencia,autorizadoPor:s.autorizadoPor,autorizacaoJustificativa:s.autorizacao?.dados?.justificativa||'',entradaUTC:s.entradaUTC,saidaUTC:s.saidaUTC,retencaoMin:minutos_(s.chegadaUTC,s.entradaUTC),permanenciaMin:minutos_(s.entradaUTC,s.saidaUTC)});
+  placa3:row[19],temFotoConjunto:!!(s.saida&&s.saida.fotoConjuntoHash),temFotoLacreSaida:!!(s.saida&&s.saida.fotoLacreHash),temFotoLacre:!!(s.entrada&&s.entrada.fotoLacreHash),faturas:JSON.parse(row[23]||'[]'),lacres:JSON.parse(row[24]||'[]'),status:s.status,revisao:s.revisao,entrada:entradaPublica_(s.entrada),saida:entradaPublica_(s.saida),retencao:entradaPublica_(s.retencao),divergencia:s.divergencia,autorizadoPor:s.autorizadoPor,autorizacaoJustificativa:s.autorizacao?.dados?.justificativa||'',entradaUTC:s.entradaUTC,saidaUTC:s.saidaUTC,retencaoMin:minutos_(s.chegadaUTC,s.entradaUTC),permanenciaMin:minutos_(s.entradaUTC,s.saidaUTC)});
 }
 
 function viagemAutorizada_(ss,c,unit,id){
@@ -118,7 +119,7 @@ function dadosEntrada_(d,c,unidade,keysLegadas=null){
 }
 function assinatura_(v,required){const s=textoChegada_(v,'assinatura',16000,required);if(s&&!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(s))falhar_('ASSINATURA_INVALIDA');return s;}
 function hashV3_(obj){return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(obj),Utilities.Charset.UTF_8));}
-function registrarMovimentoBackend(d){return medirOperacao_(acaoMedicao_(d&&d.acao),d,registrarMovimentoCore_);}
+function registrarMovimentoBackend(d){const r=medirOperacao_(acaoMedicao_(d&&d.acao),d,registrarMovimentoCore_);if(d?.acao==='RETER'&&!r.arquivada&&typeof brNotificarEhsRetencao_==='function')r.notificacaoEHS=brNotificarEhsRetencao_(d,r);if(d?.acao==='CORR_AJUDANTES'&&r.viagem?.status==='AGUARDANDO_AUTORIZACAO'&&typeof solicitarNotificacaoEhsBackend==='function')r.notificacaoEHS=solicitarNotificacaoEhsBackend(d.unidade,d.id);return r;}
 function registrarMovimentoCore_(d,med){
   const lock=LockService.getScriptLock();lock.waitLock(30000);med.marcar('trava');
   try{
@@ -130,14 +131,15 @@ function registrarMovimentoCore_(d,med){
     const todas=rowsChegadas_(ss).rows,ativas=todas.filter(x=>x[0]===id);
     if(ativas.length>1)falhar_('ACESSO_NEGADO');
     const arquivada=typeof arqReenvio_==='function'?arqReenvio_(ss,c,r.unidade.Codigo,id,key,ativas.length===1):null;
-    const row=arquivada?arquivada.pacote.viagem:ativas[0];
+    const row=arquivada?Object.assign(arquivada.pacote.viagem.slice(),{operacaoBR:arquivada.pacote.operacaoBR||null}):ativas[0];
     if(!row||row[3]!==c.pais.Pais||row[4]!==r.unidade.Codigo)falhar_('ACESSO_NEGADO');
     const eventos=arquivada?arquivada.pacote.eventos:eventosV3_(ss),s=estadoViagem_(row,eventos);
     const acao=textoChegada_(d.acao,'acao',15,true),anterior=eventos.find(e=>e[1]===key);const dadosAnteriores=anterior?JSON.parse(anterior[10]):null;let dados;
     if(c.pais.Pais==='CO'&&['ENTRADA','RETER'].includes(acao)&&!anterior&&d.versaoChecklist!=='CO-2'&&!(acao==='ENTRADA'&&s.status==='LIBERADO'&&s.retencao))falhar_('CHECKLIST_ATUALIZADO');
     const keysLegadas=anterior&&anterior[8]===c.email&&['ENTRADA','RETER'].includes(acao)&&dadosAnteriores.checklist?Object.keys(dadosAnteriores.checklist):(c.pais.Pais==='CO'&&acao==='ENTRADA'&&s.status==='LIBERADO'&&d.versaoChecklist!=='CO-2'&&s.retencao?.checklist?Object.keys(s.retencao.checklist):null);
     if(['ENTRADA','RETER'].includes(acao)&&s.status==='EM_TRANSITO')falhar_('TRANSFERENCIA_NAO_RECEBIDA');
-    if(acao==='CONF_CHEGADA')dados={saidaOrigem:arquivada?dadosAnteriores?.saidaOrigem:origemTransferencia_(row,todas,eventos,ss,c)[0]};
+    if(acao==='CORR_AJUDANTES'){if(typeof brDadosCorrecaoAjudantes_!=='function')falhar_('ACAO_INVALIDA');if(!row.operacaoBR&&typeof brAnexarVisitas_==='function')brAnexarVisitas_(ss,[row]);dados=brDadosCorrecaoAjudantes_(ss,c,row,eventos,s,d,anterior);}
+    else if(acao==='CONF_CHEGADA')dados={saidaOrigem:arquivada?dadosAnteriores?.saidaOrigem:origemTransferencia_(row,todas,eventos,ss,c)[0]};
     else if(['ENTRADA','RETER'].includes(acao)){if(c.pais.Pais==='BR'&&acao==='ENTRADA'&&d.usarVistoriaAprovada===true){const saved=anterior?dadosAnteriores:s.retencao;if(!saved||(!anterior&&s.status!=='LIBERADO'))falhar_('APROVACAO_NECESSARIA');dados=JSON.parse(JSON.stringify(saved));delete dados.ocorrenciasConferidas;delete dados.lacresConferidos;delete dados.fotoLacreHash;delete dados.versaoOperacaoBR;}else dados=dadosEntrada_(d,c,r.unidade,keysLegadas);}
     else if(['APROVAR','REJEITAR'].includes(acao)){
       if(!['GERENTE','ADMINISTRADOR'].includes(c.usuario.Perfil))falhar_('ACESSO_NEGADO');
@@ -166,7 +168,7 @@ function registrarMovimentoCore_(d,med){
     if((acao==='ENTRADA'&&!exigeFoto&&foto)||(acao==='SAIDA'&&foto&&!dados.lacres.length)||(!['ENTRADA','SAIDA'].includes(acao)&&d.fotoLacre))falhar_('FOTO_NAO_APLICAVEL');
     if(foto)dados.fotoLacreHash=hashV3_(foto);
 
-    if(typeof brValidarMovimento_==='function')brValidarMovimento_(ss,c,row,s,d,dados,acao,!!anterior);
+    if(typeof brValidarMovimento_==='function')brValidarMovimento_(ss,c,row,s,d,dados,acao,!!anterior,eventos);
     const hash=hashV3_({acao,dados});const repetido=eventos.find(e=>e[1]===key);
     if(arquivada){if(arquivada.ref[1]!=='MOVIMENTO')falhar_('SOLICITACAO_CONFLITANTE');const v=arqConfirmarReenvio_(arquivada,hash,c,r.unidade.Codigo);if(!repetido||repetido[6]!==acao)falhar_('SOLICITACAO_CONFLITANTE');return {viagem:v,repetida:true,arquivada:true,servidorUTC:new Date().toISOString()};}
     if(repetido){if(repetido[3]!==id||repetido[4]!==r.unidade.Codigo||repetido[5]!==c.pais.Pais||repetido[8]!==c.email||repetido[2]!==hash)falhar_('SOLICITACAO_CONFLITANTE');med.marcar('validacao_leitura');med.gravacaoIniciada=true;if(fotoConjunto)salvarFotoLacre_(ss,row,fotoConjunto,key,true,'CONJUNTO');if(foto)salvarFotoLacre_(ss,row,foto,key,true,acao==='SAIDA'?'SAIDA':'ENTRADA');atualizarViagemVisoes_(ss,c,row,eventos);if(acao==='SAIDA')encaminharTransferencia_(ss,c,row,repetido||eventos[eventos.length-1],eventos);med.marcar('relatorios');SpreadsheetApp.flush();med.marcar('confirmacao');return {viagem:viagemPublica_(row,eventos),patio:carretasPatio_(todas,eventos,c.pais.Pais,r.unidade.Codigo),servidorUTC:new Date().toISOString(),repetida:true};}
@@ -222,7 +224,7 @@ function linhasVisoesViagem_(row,eventos,c,foto,urlFoto='',urlSaida=''){
   const chegada=resumoChegada_(row);if(transferenciaAutomatica_(row)){chegada.data=s.chegadaUTC?Utilities.formatDate(new Date(s.chegadaUTC),fusoOperacional_(c),'yyyy-MM-dd'):'';chegada.hora=s.chegadaUTC?Utilities.formatDate(new Date(s.chegadaUTC),fusoOperacional_(c),'HH:mm:ss'):'';}
   const base=[row[0],row[4],ESTADOS_TEXTO_[s.status]||s.status,chegada.data,chegada.hora,FIN_BR_[row[12]]||row[12],row[16],row[14],row[13],row[17],row[18],row[19],s.agenteChegada,JSON.parse(row[23]||'[]').join('; '),JSON.parse(row[24]||'[]').join('; '),foto?(urlFoto||'Foto antiga: executar atualizarLinksFotos'):''];
   const df=utc=>utc?Utilities.formatDate(new Date(utc),fusoOperacional_(c),'yyyy-MM-dd'):'',hf=utc=>utc?Utilities.formatDate(new Date(utc),fusoOperacional_(c),'HH:mm:ss'):'';
-  const ent=base.concat([df(s.entradaUTC),hf(s.entradaUTC),s.agenteEntrada,en?en.tag:'',duracao_(minutos_(s.chegadaUTC,s.entradaUTC)),en?({PROPRIO:'Próprio',EMPRESTADO:'Emprestado',NA:'Não se aplica'}[en.calco]||en.calco):'',s.divergencia+(s.autorizacao?' | '+s.autorizacao.dados.justificativa:''),s.autorizadoPor,checklistTexto_(en?en.checklist:s.retencao?s.retencao.checklist:null)]);
+  const ent=base.concat([df(s.entradaUTC),hf(s.entradaUTC),s.agenteEntrada,en?en.tag:'',duracao_(minutos_(s.chegadaUTC,s.entradaUTC)),en?({PROPRIO:'Próprio',EMPRESTADO:'Emprestado',NA:'Não se aplica'}[en.calco]||en.calco):'',s.divergencia+(s.autorizacao?' | '+s.autorizacao.dados.justificativa:'')+(ex?.trocaCavalo?' | Cavalo saída: '+ex.trocaCavalo.anterior+' → '+ex.trocaCavalo.nova+' · '+ex.trocaCavalo.motivo:''),s.autorizadoPor,checklistTexto_(en?en.checklist:s.retencao?s.retencao.checklist:null)]);
   const ext=ent.concat([df(s.saidaUTC),hf(s.saidaUTC),s.agenteSaida,duracao_(minutos_(s.entradaUTC,s.saidaUTC)),ex?ex.destino:'',ex?ex.faturas.join('; '):'',ex?ex.lacres.join('; '):'',checklistTexto_(ex?ex.checklist:null)]);
   const placas=ex?(Array.isArray(ex.placasCarretasSaida)?ex.placasCarretasSaida:row.slice(18,20).filter(Boolean)):[];return [base,ent,ext.concat([placas[0]||'',placas[1]||'',urlSaida])];
 }
@@ -328,7 +330,7 @@ function validarDestinoBR_(c,unidade,d,anterior){
 function destinoInterno_(dados){return dados.destinoCodigo&&!dados.destinoCodigo.startsWith('EXTERNO-')&&dados.destinoCodigo!=='OUTRO';}
 function conferirDestinoLivre_(rows,eventos,row,dados){
  if(!destinoInterno_(dados))return;
- const placas=[row[17],...(dados.placasCarretasSaida||[])];
+ const placas=[dados.placaCavaloSaida||row[17],...(dados.placasCarretasSaida||[])];
  if(rows.some(x=>x[3]===row[3]&&x[4]===dados.destinoCodigo&&!['CONCLUIDO','RECUSADO'].includes(estadoViagem_(x,eventos).status)&&(x[13]===row[13]||x.slice(17,20).filter(Boolean).some(p=>placas.includes(p)))))falhar_('DESTINO_REGISTRO_ATIVO');
 }
 function chaveTransferencia_(event){return 'transf-'+hashV3_(event[1]).replace(/[^a-zA-Z0-9]/g,'').slice(0,40);}
@@ -336,10 +338,10 @@ function encaminharTransferencia_(ss,c,origem,event,eventos){
  const dados=JSON.parse(event[10]);if(origem[3]!=='BR'||origem[12]==='SERVICO'||origem.operacaoBR?.tipo==='SERVICO'||!destinoInterno_(dados))return;
  const table=rowsChegadas_(ss),key=chaveTransferencia_(event);let row=table.rows.find(x=>x[1]===key);
  if(!row){
-  row=origem.slice();row[0]='receb-'+key;row[1]=key;row[2]=hashV3_({origem:origem[0],saida:event[0]});row[4]=dados.destinoCodigo;row[5]='EM_TRANSITO';row[6]=event[7];row[7]=Utilities.formatDate(new Date(event[7]),fusoOperacional_(c),'yyyy-MM-dd');row[8]=Utilities.formatDate(new Date(event[7]),fusoOperacional_(c),'HH:mm:ss');row[10]=event[8];row[11]=event[9];row[12]='TRANSFERENCIA';row[18]=(dados.placasCarretasSaida||[])[0]||'';row[19]=(dados.placasCarretasSaida||[])[1]||'';row[23]=JSON.stringify(dados.faturas);row[24]=JSON.stringify(dados.lacres);row[26]=origem[4];row[31]='';row[34]=dados.observacao||'';
+  row=origem.slice();row[0]='receb-'+key;row[1]=key;row[2]=hashV3_({origem:origem[0],saida:event[0]});row[4]=dados.destinoCodigo;row[5]='EM_TRANSITO';row[6]=event[7];row[7]=Utilities.formatDate(new Date(event[7]),fusoOperacional_(c),'yyyy-MM-dd');row[8]=Utilities.formatDate(new Date(event[7]),fusoOperacional_(c),'HH:mm:ss');row[10]=event[8];row[11]=event[9];row[12]='TRANSFERENCIA';row[17]=dados.placaCavaloSaida||origem[17];row[18]=(dados.placasCarretasSaida||[])[0]||'';row[19]=(dados.placasCarretasSaida||[])[1]||'';row[23]=JSON.stringify(dados.faturas);row[24]=JSON.stringify(dados.lacres);row[26]=origem[4];row[31]='';row[34]=dados.observacao||'';
   table.sheet.getRange(table.sheet.getLastRow()+1,1,1,row.length).setNumberFormat('@').setValues([row.map(celulaTexto_)]);
  }
- if(origem.operacaoBR&&typeof brSalvarVisita_==='function')brSalvarVisita_(ss,row,origem.operacaoBR);
+ if(origem.operacaoBR&&typeof brSalvarVisita_==='function')brSalvarVisita_(ss,row,typeof brMetaEfetiva_==='function'?brMetaEfetiva_(origem,eventos):origem.operacaoBR);
  atualizarViagemVisoes_(ss,c,row,eventos);
 }
 function origemTransferencia_(row,rows,eventos,ss,c){
@@ -357,3 +359,4 @@ function obterInformacoesTransferenciaBackend(codigo,id){
 
 /** Compara os dados da vistoria, sem depender da ordem das propriedades do JSON. */
 function checklistsEquivalentes_(a,b){if(!a||!b)return false;const keys=Object.keys(a).sort(),other=Object.keys(b).sort();return keys.length===other.length&&keys.every((k,i)=>k===other[i]&&a[k]?.estado===b[k]?.estado&&String(a[k]?.causa||'').trim()===String(b[k]?.causa||'').trim());}
+

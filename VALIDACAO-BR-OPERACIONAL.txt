@@ -51,4 +51,20 @@ PASS Score reprovado do ajudante também impede entrada de prestação de servi�
 PASS Modo de teste mostra reprovação mas não impõe bloqueio; score aprovado não remove bloqueio manual
 PASS Mudança do critério invalida aprovação antiga até nova sincronização
 PASS Configuração de pontuação inválida é rejeitada; coluna Score dispensa gabarito e assume 100%
+PASS Portaria corrige ajudantes por evento com motivo e mantém snapshot original da chegada
+PASS Remover ajudante impedido não apaga bloqueio e permite reavaliar só o grupo efetivo
+PASS Correção rejeita CPF inválido, duplicidade, falta de motivo e serviço inexistente
+PASS Alterar ajudantes depois da aprovação exige nova decisão sem apagar vistoria
+PASS Troca de cavalo na saída exige motivo e nova conferência e preserva placa da chegada
+PASS Cavalo de outro registro ativo, de estoque ou igual à carreta não pode ser escolhido
+PASS Transferência interna leva o cavalo efetivo da saída mantendo a origem intacta
+PASS Retenção envia EHS depois de gravar, com gestores em cópia e links sem executar decisão
+PASS Sem destinatário retenção permanece registrada; configurar depois permite solicitar EHS uma vez
+PASS Falha de envio não libera caminhão nem duplica email em reenvio incerto
+PASS Gestor decide por email com referência e justificativa; portaria não decide nem entra automaticamente
+PASS Link de email antigo e decisão sem perfil/unidade válidos são recusados
+PASS Aprovação EHS não supera bloqueio de documento ou integração exigida
+PASS Corrigir grupo retido gera nova solicitação EHS e invalida os links anteriores sem duplicar reenvio
+PASS Destinatário inválido ou unidade alheia não dispara e-mail e não desfaz retenção
+PASS Preparação de EHS adiciona somente cabeçalhos, não envia mensagens e preserva destinatários existentes
 Sheets, Drive, identidade e relógio simulados. Sem configuração Google real.

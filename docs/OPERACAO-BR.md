@@ -1,3 +1,13 @@
+## Revisão v0.39 — EHS e correções
+
+O fluxo acordado nesta revisão mantém a decisão com GERENTE/ADMINISTRADOR: retenção pela portaria envia solicitação ao EHS; após a resposta, o gestor usa os links do e-mail para abrir a decisão autenticada. Nome, referência da resposta e justificativa são obrigatórios, sem anexo. O conteúdo da resposta é conferido manualmente, sem leitura de Gmail. Abrir link não decide; requisição antiga, perfil e unidade são revalidados. Aprovação não supera integração/bloqueios nem confirma presença física.
+
+Portaria/gerente/admin corrigem ajudantes de serviço entre chegada e entrada, com motivo, antes/depois e autoria em CORR_AJUDANTES. Snapshot original permanece. Grupo alterado invalida autorização anterior e gera novo pedido EHS se estava retido. Na saída, troca do cavalo exige motivo e nova conferência; conflitos de placa/estoque são recusados. Histórico e transferência preservam chegada e saída efetiva, inclusive H1.
+
+Destinatários são EmailEHS e EmailGestores, à direita da aba Unidades do controle; preparação aditiva e envio MailApp separados. Instruções atuais: [ATUALIZAR-FLUXOS-AUDITADOS.txt](../ATUALIZAR-FLUXOS-AUDITADOS.txt). Testes de código não comprovam entregabilidade nem o tablet real.
+
+---
+
 ## Revisão de saída v0.35
 
 Instalar BrasilUI.html, Index.html e Estilos.html juntos e publicar New version. Não altera esquemas, propriedades, permissões, eventos ou conteúdo de comandos pendentes. Não limpar armazenamento do navegador.
@@ -74,7 +84,7 @@ Sem preparação, a interface nova não é ativada. A finalidade SERVICO não po
 
 Motorista, fornecedor, terceiro e visitante são categorias da pessoa principal; ajudantes têm categoria própria no vínculo. A visita tem, separadamente, empresa, finalidade e tipo. Serviço não é inferido pela ausência da empresa no catálogo. Serviço usa empresa livre, subtipo único configurável e Outro/descrever enquanto a lista definitiva não existe.
 
-Um grupo pode ter até 20 ajudantes, identificados somente por documento e nome. A regra inicial é **entrada conjunta somente se todos os participantes estiverem aptos**. Pessoa impedida é identificada no formulário; os demais não ganham bloqueios próprios por associação. Para retirar alguém do grupo após chegada será necessário um fluxo de correção auditado, não uma alteração silenciosa do snapshot; isso não é implementado nesta versão. Não há entrada de pedestre sem veículo neste fluxo.
+Um grupo pode ter até 20 ajudantes, identificados somente por documento e nome. A regra inicial é **entrada conjunta somente se todos os participantes estiverem aptos**. Pessoa impedida é identificada no formulário; os demais não ganham bloqueios próprios por associação. Desde a v0.39, Correção de ajudantes registra o grupo anterior/novo antes da entrada física sem reescrever o snapshot; depois da entrada esse editor não é permitido. Não há entrada de pedestre sem veículo neste fluxo.
 
 Integração ausente/desativada nunca impede entrada. Configurada, pode funcionar em observação (`exigir:false`) até homologação. Para exigir aprovação, deve ter `exigir:true` e `homologada:true`. A falta de evidência, resposta pendente/reprovada ou origem indisponível impede entrada quando a exigência está ativa. Aguardando avaliação de checklist não supera um bloqueio de pessoa ou placa.
 
@@ -92,7 +102,7 @@ Bloqueios são do documento normalizado, com motivo, autor real e início/fim. S
 | GERENTE | Também bloqueia documentos, cria restrição de carreta e registra resolução/desbloqueio; mantém decisão de aprovação/rejeição. |
 | ADMINISTRADOR | Mesmas ações e preparação/configuração/sincronização. |
 
-Não foi ampliada a aprovação para segurança. `Autorizado por` destaca o nome informado do autorizador externo; o evento mantém separadamente o autor/nome reais do operador autenticado, justificativa, `EMAIL_INFORMADO` e referência opcional. O sistema não comprova o conteúdo do e-mail, não lê nem envia mensagens. Um nome digitado nunca concede permissão.
+Não foi ampliada a aprovação para segurança. `Autorizado por` destaca o nome informado do autorizador externo; o evento mantém separadamente o autor/nome reais do operador autenticado, justificativa, `EMAIL_INFORMADO` e referência opcional. O sistema não comprova o conteúdo da resposta nem lê a caixa de entrada. Desde a v0.39 envia a solicitação EHS a destinatários configurados, com decisão autenticada por links. Um nome digitado nunca concede permissão.
 
 A vistoria aprovada fica preservada no servidor. Ao confirmar entrada, reutiliza checklist, causas e assinaturas da retenção, mantendo identidade/data da nova entrada. O formulário mostra justificativa e autorização, sem pedir nova assinatura nem exibir novamente as perguntas. Há opção de reabrir vistoria para nova avaliação. Novos bloqueios e ocorrências são consultados ao abrir e revalidados sob lock ao gravar; respostas atrasadas não alteram outra viagem.
 
@@ -102,7 +112,7 @@ O estoque continua resultando de entrada/saída efetivas e checkpoints, e não d
 
 **A capacidade de Imigrantes foi confirmada pelo usuário como 207 carretas individuais.** Um conjunto com duas ocupa duas vagas. Carreta deixada na planta continua ocupando vaga. Usar o estoque físico também inclui carretas manuais já verificadas na planta; reenvios não somam duas vezes. Outras unidades mostram quantidade sem capacidade inventada. Nenhuma lotação bloqueia entrada automaticamente.
 
-Cada placa de saída exige confirmação explícita, invalidada quando a seleção muda. Carretas só são selecionadas do estoque disponível e são revalidadas antes do envio e no servidor. A placa do cavalo permanece imutável pela política atual; o botão Trocar informa que exige gestão/correção, sem aplicar indevidamente o estoque de carretas. Habilitar substituição do cavalo depende de definir a política de correção autorizada e seus efeitos na identidade do veículo.
+Cada placa de saída exige confirmação explícita, invalidada quando a seleção muda. Carretas só são selecionadas do estoque disponível e são revalidadas antes do envio e no servidor. Desde a v0.39, a saída pode registrar cavalo substituto com motivo e nova conferência por portaria/gerente/admin. A placa de chegada permanece original; outra placa ativa/ocupada ou igual à carreta é recusada e transferência usa a placa efetiva da saída.
 
 Saída vazia exige confirmação explícita. Notas/lacres opcionais continuam disponíveis nas exceções anteriores. Foto ao lado dos lacres em telas largas, abaixo em estreitas, com prévia/remover/refazer e obrigatoriedade preservadas. Foto conjunta colombiana permanece separada. Na entrada de transferência com lacre, confirmar conferência física; mostrar os números e consultar documentos/foto da origem. Divergência exige retenção e avaliação; abrir foto não confirma nada.
 
@@ -148,7 +158,7 @@ Para reversão, desligar sincronização e exigências opcionais primeiro. Não 
 | 1. Preservação e arquitetura | Implementado e testado | Fontes existentes preservadas; homologação Google real pendente. |
 | 2. Integração Forms | Implementado e testado | Origem, gabarito e cabeçalhos reais pendentes; desativada sem configuração. |
 | 3. Bloqueio por documento | Implementado e testado | Criação/desbloqueio por gerente/admin; expiração derivada do prazo registrado. |
-| 4. Pessoas e ajudantes | Implementado e testado | Até 20; grupo entra somente se todos aptos; correção auditada posterior do grupo é dependência futura. |
+| 4. Pessoas e ajudantes | Implementado e testado | Até 20; grupo entra somente se todos aptos; correção auditada antes da entrada implementada na v0.39; grupo dentro da planta não é editado por esse fluxo. |
 | 5–6. Transporte/serviço e subtipo | Implementado e testado | Lista definitiva e classificação dos exemplos ainda pendentes; Outro provisório. |
 | 7. Transportadoras externas | Implementado e testado | Fonte/ID/status reais pendentes; cópia e periodicidade opcionais. |
 | 8. Estoque físico | Implementado e testado | Mantém algoritmo/checkpoint; serviço não altera estoque. |
@@ -160,8 +170,8 @@ Para reversão, desligar sincronização e exigências opcionais primeiro. Não 
 | 14. Tempos | Implementado e testado | Limites opcionais; agendamento/docas diretas não existentes. |
 | 15. Checklist/qualidade | Implementado e testado | Projeção JSON por evento; origem real de qualidade e retroimportação de históricos antigos não executadas. |
 | 16. Entrada aprovada | Implementado e testado | Reutiliza vistoria privada; novos impedimentos continuam sendo verificados. |
-| 17. Autorizador externo | Implementado e testado | Nome informado, não identidade comprovada do e-mail. Segurança não ganhou aprovação. |
-| 18. Placas de saída | Implementado para política existente | Confirmação individual e troca de carretas; troca do cavalo requer decisão de gestão. |
+| 17. Autorizador externo | Implementado e testado | Solicitação EHS por e-mail e decisão autenticada implementadas na v0.39; nome/referência informados, resposta conferida manualmente. Segurança não aprova. |
+| 18. Placas de saída | Implementado para política existente | Confirmação individual e troca de carretas; cavalo com motivo/autoria/conferência implementado na v0.39 para portaria/gerente/admin. |
 | 19. Foto/vazio/transferência | Implementado e testado | Foto conjunta CO preservada; sem Drive/tablet real nesta sessão. |
 | 20. Migração/confiabilidade | Implementado e testado | Preparação aditiva; crescimento das fontes permanentes e limites do Sheets continuam. |
 | 21. Entrega | Código/testes/configuração documentados | Implantação, fontes e homologação real cabem ao administrador. |
@@ -173,5 +183,6 @@ Resultado reproduzível em [VALIDACAO-BR-RESUMO.json](../VALIDACAO-BR-RESUMO.jso
 Foi tentado Chromium/Playwright para retrato, paisagem, temas, ajudantes, foto ao lado do lacre e confirmações. O launcher local não possui o executável; download falhou com HTTP 403/400. Portanto não há validação visual real nesta sessão, apenas testes de lógica em DOM simulado. O roteiro está em testes/visual/br-operacional.cjs; para executar em ambiente preparado: `node testes/visual/br-operacional.cjs`, com Playwright e Chromium instalados, ou CHROMIUM_PATH apontando para navegador compatível. Não são medições de latência Google nem teste de carga para 50–100 usuários.
 
 Em análises de carga/descarga, filtrar SERVICO: sua duração representa permanência para serviço, não operação de carga. Os instantes originais continuam sendo a evidência para qualquer recálculo.
+
 
 

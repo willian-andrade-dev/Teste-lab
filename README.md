@@ -1,3 +1,17 @@
+# v0.39 — solicitações EHS e correções auditadas
+
+- **EHS:** a retenção confirmada gera e-mail aos destinatários da unidade, com gestores em cópia. EHS responde normalmente; gestor/admin confere a resposta e usa o link de aprovar/recusar, com nome, referência e justificativa. Links abrem conferência autenticada e não decidem por GET. A portaria continua sem poder aprovar/rejeitar. Aprovação não confirma entrada física nem supera integração/bloqueios.
+- **Ajudantes:** portaria, gerente e administrador podem corrigir o grupo de serviço depois da chegada e antes da entrada. Motivo obrigatório; antes/depois, autor e instante em evento, mantendo a chegada original. Alteração exige nova conferência e invalida autorização anterior; grupo retido gera solicitação EHS atualizada.
+- **Cavalo na saída:** editor na própria linha, placa válida, motivo e nova confirmação. Colisão com registro ativo/carreta é recusada. Guarda original e substituição; transferência usa a placa efetiva. Busca ativa/arquivada e pacotes H1 conservam as correções.
+
+**Instalação e teste:** [ATUALIZAR-FLUXOS-AUDITADOS.txt](ATUALIZAR-FLUXOS-AUDITADOS.txt). Criar Scripts **CorrecoesBR**, **NotificacoesEHS** e HTML **CorrecoesBRUI**, atualizar os arquivos relacionados e o manifesto juntos. Novo escopo de envio de e-mail. Como ADMINISTRADOR/BR, executar **prepararFluxosAuditadosBrasil**; ele adiciona **EmailEHS** e **EmailGestores** na aba **Unidades da planilha de controle**, sem preencher endereços, e prepara a tabela de notificações. Preencher apenas destinatários de teste antes de publicar **New version**; conferir **teste 0.39**. As demais integrações/base real não são ativadas por esta mudança.
+
+O envio acontece depois da gravação da retenção e fora do lock. Uma falha não libera o veículo nem apaga o pedido. O registro de notificações impede disparo duplicado na mesma revisão; resultado incerto não é reenviado automaticamente. Não há acesso à caixa de entrada nem verificação automática do conteúdo da resposta EHS. Os testes usam MailApp simulado; envio/recebimento e tablet reais precisam de homologação na cópia de teste.
+
+**589 verificações locais aprovadas:** 584 Node simuladas + 5 Python/SQLite, incluindo 69 de servidor BR, 33 de interface BR e 114 de arquivamento. Cobrem mensagens duplicadas/incertas, decisão por perfil, link antigo, correção concorrente, nova conferência de placa e reenvio após arquivar. [Resultados](VALIDACAO-BR-RESUMO.json).
+
+---
+
 # v0.38 — indicador de integração compacto
 
 Situação da integração em um indicador pequeno ao lado do documento, na chegada, nos ajudantes e na conferência de entrada:
@@ -1070,6 +1084,7 @@ Relatórios de acesso, chegada e operação estão no pacote, com testes execut�
 Testes adicionais de sessão: testes/sessao.cjs e VALIDACAO-SESSAO.txt. Documentação do armazenamento por conta: https://developers.google.com/apps-script/guides/properties.
 
 Testes adicionais de gravação incremental: testes/gravacao.cjs e VALIDACAO-GRAVACAO.txt.
+
 
 
 

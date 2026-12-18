@@ -23,12 +23,12 @@ function brEhsLedger_(ss) {
 function brEhsHtml_(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function brEhsMensagem_(c,v,event,config,url) {
   const placas=[v.placa1,v.placa2,v.placa3].filter(Boolean).join(' / ');
-  const ajudantes=(v.operacaoBR?.ajudantes||[]).map(x=>x.nome+' ('+x.documento+')').join('; ');
+  const ajudantes=(v.operacaoBR?.ajudantes||[]).map(x=>x.nome).join('; ');
   const motivo=v.divergencia||JSON.parse(event[10]).divergencia||'';
   const registrado=event[9]+' <'+event[8]+'>';
   const aviso='O veículo deve permanecer fora da planta até a decisão e posterior confirmação de entrada.';
   const resposta='Responda este e-mail indicando se o veículo pode ser liberado ou deve permanecer fora da planta. Mantenha os gestores em cópia.';
-  const fields=[['Unidade',v.unidade],['Motorista',v.motorista],['Documento',v.documento],['Placas',placas]];
+  const fields=[['Unidade',v.unidade],['Motorista',v.motorista],['Transportadora',v.empresa||'Não informada'],['Placas',placas]];
   if(ajudantes)fields.push(['Ajudantes',ajudantes]);
   const body=['Solicitação EHS — avaliação de veículo','VEÍCULO RETIDO FORA DA PLANTA','',
     ...fields.map(x=>x[0]+': '+x[1]),'','Motivo da retenção: '+motivo,'',

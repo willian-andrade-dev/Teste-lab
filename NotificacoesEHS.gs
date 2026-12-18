@@ -22,22 +22,35 @@ function brEhsLedger_(ss) {
 }
 function brEhsHtml_(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function brEhsMensagem_(c,v,event,config,url) {
-  const query='?pais=BR&unidade='+encodeURIComponent(v.unidade)+'&viagem='+encodeURIComponent(v.id)+'&retencao='+encodeURIComponent(event[0])+'&revisao='+v.revisao;
-  const aprovar=url+query+'&acao=APROVAR',recusar=url+query+'&acao=REJEITAR';
-  const body=['Solicitação EHS — veículo retido fora da planta',
-    'Unidade: '+v.unidade,'Motorista: '+v.motorista,'Documento: '+v.documento,
-    'Placas: '+[v.placa1,v.placa2,v.placa3].filter(Boolean).join(' / '),
-    'Ajudantes: '+(v.operacaoBR?.ajudantes||[]).map(x=>x.nome+' ('+x.documento+')').join('; '),
-    'Motivo: '+(v.divergencia||JSON.parse(event[10]).divergencia||''),
-    'Registrado por: '+event[9]+' <'+event[8]+'>',
-    'O veículo deve permanecer fora da planta até a decisão e posterior confirmação de entrada.',
-    'EHS: responda este e-mail indicando liberar ou manter fora da planta; mantenha os gestores em cópia.',
-    'Gestor/administrador: depois de conferir a resposta, use um dos links e confirme nome, referência do e-mail e justificativa.',
-    'Aprovar: '+aprovar,'Recusar: '+recusar,
-    'Os links exigem acesso autenticado e perfil autorizado. Abrir o link não registra decisão.'].join('\n');
+  const placas=[v.placa1,v.placa2,v.placa3].filter(Boolean).join(' / ');
+  const ajudantes=(v.operacaoBR?.ajudantes||[]).map(x=>x.nome+' ('+x.documento+')').join('; ');
+  const motivo=v.divergencia||JSON.parse(event[10]).divergencia||'';
+  const registrado=event[9]+' <'+event[8]+'>';
+  const aviso='O veículo deve permanecer fora da planta até a decisão e posterior confirmação de entrada.';
+  const resposta='Responda este e-mail indicando se o veículo pode ser liberado ou deve permanecer fora da planta. Mantenha os gestores em cópia.';
+  const fields=[['Unidade',v.unidade],['Motorista',v.motorista],['Documento',v.documento],['Placas',placas]];
+  if(ajudantes)fields.push(['Ajudantes',ajudantes]);
+  const body=['Solicitação EHS — avaliação de veículo','VEÍCULO RETIDO FORA DA PLANTA','',
+    ...fields.map(x=>x[0]+': '+x[1]),'','Motivo da retenção: '+motivo,'',
+    'Registrado por: '+registrado,'',aviso,'',resposta].join('\n');
+  const htmlText=value=>brEhsHtml_(value).replace(/\r?\n/g,'<br>');
+  const rows=fields.map(x=>'<tr><td style="padding:10px 0;color:#64748b;font-size:13px;vertical-align:top;width:110px">'+brEhsHtml_(x[0])+'</td><td style="padding:10px 0;color:#0f172a;font-size:14px;font-weight:600;word-break:break-word">'+htmlText(x[1])+'</td></tr>').join('');
+  const htmlBody='<div style="margin:0;padding:24px 12px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a">'+
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px"><tr><td style="padding:24px;background:#0f2742;border-radius:12px 12px 0 0">'+
+    '<p style="margin:0 0 8px;color:#a5d8ff;font-size:12px;font-weight:700;letter-spacing:1px">CONTROLE LOGÍSTICO · EHS</p>'+
+    '<h1 style="margin:0;color:#ffffff;font-size:22px;line-height:1.3">Solicitação de avaliação</h1></td></tr>'+
+    '<tr><td style="padding:24px"><p style="margin:0 0 16px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:12px;border-radius:8px;font-size:13px;font-weight:700">Veículo retido fora da planta</p>'+
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">'+rows+'</table>'+
+    '<div style="margin:20px 0;padding:16px;background:#fff7ed;border-left:4px solid #f59e0b;border-radius:4px">'+
+    '<h2 style="margin:0 0 8px;color:#9a3412;font-size:14px">Motivo da retenção</h2>'+
+    '<p style="margin:0;font-size:15px;line-height:1.6;word-break:break-word">'+htmlText(motivo)+'</p></div>'+
+    '<p style="margin:0 0 20px;color:#64748b;font-size:12px;line-height:1.6">Registrado por: '+htmlText(registrado)+'</p>'+
+    '<p style="margin:0 0 16px;font-size:13px;line-height:1.6">'+brEhsHtml_(aviso)+'</p>'+
+    '<div style="padding:16px;background:#eff6ff;border-radius:8px"><h2 style="margin:0 0 8px;color:#1e40af;font-size:14px">Resposta do EHS</h2>'+
+    '<p style="margin:0;font-size:14px;line-height:1.6">'+brEhsHtml_(resposta)+'</p></div>'+
+    '</td></tr></table></div>';
   return {to:config.to.join(','),...(config.cc.length?{cc:config.cc.join(',')}:{}),replyTo:config.cc[0]||c.email,
-    subject:'[EHS] Solicitação de liberação · '+v.unidade+' · '+v.placa1,
-    body,htmlBody:'<p>'+brEhsHtml_(body).replace(/\n/g,'<br>')+'</p><p><a href="'+brEhsHtml_(aprovar)+'">APROVAR APÓS CONFERIR RESPOSTA</a> · <a href="'+brEhsHtml_(recusar)+'">MANTER FORA / RECUSAR</a></p>'};
+    subject:'[EHS] Solicitação de liberação · '+v.unidade+' · '+v.placa1,body,htmlBody};
 }
 /** Só a recusa explícita da chamada MailApp é prova de que não houve envio. */
 function brEhsSemPermissao_(erro) {

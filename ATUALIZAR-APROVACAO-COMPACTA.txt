@@ -1,0 +1,20 @@
+ATUALIZACAO 0.40 - PAINEL AGUARDANDO APROVACAO
+
+Substituir somente HTML Index e HTML Estilos.
+Salvar e publicar Deploy > Manage deployments > Edit > New version > Deploy.
+Reabrir o aplicativo e conferir teste 0.40.
+Nao precisa executar preparacao ou alterar planilhas/Script Properties.
+
+A lista passa a mostrar cartoes de duas linhas como entrada/saida:
+- Nome e placa.
+- Empresa e tempo de espera.
+Toque no cartao para ver motivo, documento, placas e checklist retido.
+Os botoes ficam dentro da janela do registro, com espaco para o texto.
+Autorizar/recusar abre a confirmacao existente; tocar no cartao nao decide.
+Portaria continua sem permissao de aprovacao/rejeicao.
+Solicitar email ao EHS continua disponivel no detalhe para os perfis permitidos.
+Pedido com envio pendente fica desabilitado. Trocar unidade fecha os detalhes.
+
+TESTES LOCAIS: 33 de interface BR + 120 de navegacao simulados aprovados.
+Conferir aparencia em tablet retrato/paisagem e temas claro/escuro apos publicar.
+Backend, remetentes, destinatarios e autorizacao do MailApp nao mudaram.

@@ -1,3 +1,13 @@
+# v0.40 — painel de aprovação compacto
+
+“Aguardando aprovação” usa o mesmo cartão de duas linhas da entrada/saída: nome e placa; empresa e tempo de espera. Motivo, checklist e botões saem da lista e aparecem somente ao abrir o registro. As ações de autorizar/recusar continuam levando ao formulário de confirmação; abrir o cartão não decide nada. Portaria mantém apenas suas ações permitidas, incluindo solicitar EHS. Pedidos com envio pendente ficam desabilitados e trocar unidade fecha os detalhes abertos.
+
+**Atualizar:** substituir somente **Index.html e Estilos.html**, salvar e publicar **New version**. Conferir **teste 0.40**. Sem alteração de permissões, JSON, planilhas, destinatários ou envio de e-mail. [Passos copiáveis](ATUALIZAR-APROVACAO-COMPACTA.txt).
+
+**153 testes locais de interface/navegação passaram** (33 BR + 120 navegação), com DOM/RPC simulados. Sem renderização real em navegador/tablet nesta revisão.
+
+---
+
 ## Correção de permissão do e-mail EHS — v0.39
 
 Para erro **“You do not have permission to call MailApp.sendEmail”**, substituir **NotificacoesEHS.gs**, conferir **appsscript.json**, executar **verificarPermissaoEnvioEhs** no editor e autorizar. A função só consulta a cota; não envia e-mail. Publicar **New version** e usar **Solicitar e-mail ao EHS** no pedido já registrado. [Passo a passo copiável](AUTORIZAR-EMAIL-EHS.txt).
@@ -1092,6 +1102,7 @@ Relatórios de acesso, chegada e operação estão no pacote, com testes execut�
 Testes adicionais de sessão: testes/sessao.cjs e VALIDACAO-SESSAO.txt. Documentação do armazenamento por conta: https://developers.google.com/apps-script/guides/properties.
 
 Testes adicionais de gravação incremental: testes/gravacao.cjs e VALIDACAO-GRAVACAO.txt.
+
 
 
 
